@@ -1,0 +1,4 @@
+# Table 2 row 'empirical_slope' alone (same settings as configs/rq5.yaml).
+extends: ../rq5.yaml
+rq: rq5_empirical_slope
+only_variants: [empirical_slope]

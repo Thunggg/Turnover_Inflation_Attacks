@@ -1,0 +1,33 @@
+# Tiny smoke version of configs/rq5.yaml (one seed, tiny PPO budget, short episodes).
+# Output: synthetic smoke-test output, not a paper result. Hopper needs the [mujoco] extra.
+extends: ../rq5.yaml
+rq: rq5_smoke
+result_type: synthetic_smoke_test
+checkpoint_root: outputs/checkpoints_smoke
+seeds: [0]
+train:
+  total_timesteps: 256
+  ppo: {n_steps: 128, batch_size: 64, n_epochs: 1}
+critic: {episodes: 1, iterations: 2}
+envs:
+  portfolio:
+    dts: [0.0625]
+    kwargs: {T: 2.0}
+  inventory_one_sided:
+    dts: [0.25]
+    kwargs: {T: 8.0}
+  inventory_two_sided:
+    dts: [0.25]
+    kwargs: {T: 8.0}
+  market_making:
+    dts: [0.0625]
+    kwargs: {T: 2.0}
+  pendulum:
+    dts: [0.05]
+    kwargs: {T: 1.0}
+  hopper:
+    dts: [0.008]
+    kwargs: {T: 0.4}
+eval:
+  episodes: 4
+  detection: {onset_fraction: 0.5, alpha: 0.25, k_ref: 0.5}

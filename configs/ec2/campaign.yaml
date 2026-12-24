@@ -1,0 +1,30 @@
+# EC2 campaign plan (read by humans and by docs/ec2_experiment_guide.md; no command in this
+# file is executed). scripts/run_all_ec2.sh runs the parts in this order with fixed run ids.
+#
+# Counts are per config, from `python -m tia.cli plan --config <file>`. Trained checkpoints
+# are shared between configs (same env, dt, kwargs, controller spec, seed), so later parts
+# reuse earlier trainings; run parts one after another on one checkpoint store (two parts
+# that train the same checkpoint at the same time would race).
+result_type: real_experiment
+checkpoint_root: outputs/checkpoints
+instance:
+  cpu_parts: "compute-optimised, >= 32 vCPU (PPO with small MLPs runs on CPU; one torch thread per worker)"
+  gpu_optional: "not required; requirements-gpu.txt only if you train larger networks"
+  disk_gb: 50
+parts:
+  - {name: theory,      config: configs/theory_validation.yaml, run_id: theory_main,  cpu_only: true}
+  - {name: verify,      command: verify-theory --full,           run_id: verify_main,  cpu_only: true}
+  - {name: rq1,         config: configs/rq1.yaml,                run_id: rq1_main,     cells: 1200, trainings: 150, ppo_timesteps: 150000000}
+  - {name: rq2,         config: configs/rq2.yaml,                run_id: rq2_main,     cells: 1500, trainings: 900, ppo_timesteps: 900000000}
+  - {name: rq3,         config: configs/rq3.yaml,                run_id: rq3_main,     cells: 1600, trainings: 400, ppo_timesteps: 400000000}
+  - {name: rq4,         config: configs/rq4.yaml,                run_id: rq4_main,     cells: 240,  trainings: 20,  ppo_timesteps: 20000000}
+  - {name: rq5,         config: configs/rq5.yaml,                run_id: rq5_main,     cells: 50,   trainings: 20,  ppo_timesteps: 20000000}
+  - {name: sens_eps,    config: configs/sensitivity/eps_grid.yaml,  run_id: sens_eps_main}
+  - {name: sens_margin, config: configs/sensitivity/margin.yaml,    run_id: sens_margin_main}
+  - {name: sens_fee,    config: configs/sensitivity/fee_ratio.yaml, run_id: sens_fee_main}
+  - {name: sens_eta,    config: configs/sensitivity/eta.yaml,       run_id: sens_eta_main}
+export:
+  # after all parts: python scripts/export_for_paper.py --input outputs/theory_main outputs/rq1_main
+  #   outputs/rq2_main outputs/rq3_main outputs/rq4_main outputs/rq5_main --paper-dir <copy of paper>
+  paper_files: [results/theory/*.csv, results/theory/table_validation.tex, results/rl/main_table.tex,
+                results/rl/ablation.tex, results/rl/rq4_adaptive.csv]

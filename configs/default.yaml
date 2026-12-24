@@ -1,0 +1,65 @@
+# Shared defaults for the RL research questions (App. C "planned" hyperparameters).
+# Every value here is a design parameter, not a result.
+result_type: real_experiment
+checkpoint_root: outputs/checkpoints
+obs_scale: estimate           # eps in units of the observation std (Sec. 8.1)
+seeds: [0, 1, 2, 3, 4]        # Sec. 8.1: 5 training seeds
+eval:
+  episodes: 100               # Sec. 8.1: 100 evaluation episodes per seed
+  certificate: false
+  detection: null
+train:
+  total_timesteps: 1000000    # not stated in the draft; EC2 guide discusses the budget
+  eps_train: 0.05
+  beta: {controlled_diffusion: 1.0, portfolio: 1.0, inventory_one_sided: 0.1, inventory_two_sided: 0.1,
+         market_making: 1.0, pendulum: 1.0, hopper: 1.0}
+  ppo:                        # App. C
+    learning_rate: 0.0003
+    n_steps: 2048
+    batch_size: 64
+    n_epochs: 10
+    gae_lambda: 0.95
+    clip_range: 0.2
+    net_arch: [64, 64]
+critic:                       # task-reward critic for the TIA-PGD stealth term (FQE)
+  episodes: 10
+  iterations: 20
+envs:                         # dt_0 x {1, 1/2, 1/4, 1/8, 1/16} (Sec. 8.1); dt_0 in tia.envs.registry
+  portfolio: {dts: grid}
+  inventory_one_sided: {dts: grid}
+  inventory_two_sided: {dts: grid}
+  market_making: {dts: grid}
+  pendulum: {dts: grid}
+  hopper: {dts: grid}
+controllers:
+  - {id: ppo, kind: ppo}
+  - {id: sa_ppo, kind: sa_ppo, params: {alpha1: 1.0}}
+  - {id: lipschitz_L1, kind: lipschitz_ppo, params: {L_target: 1.0}}
+  - {id: lipschitz_L4, kind: lipschitz_ppo, params: {L_target: 4.0}}
+  - {id: hyrl, kind: hyrl, base: ppo, params: {k_noise: 2.0, cert_margin: 0.1}}
+  - {id: iappo, kind: iappo}
+  - {id: iappo_adv, kind: iappo_adv, params: {alpha1: 1.0, alpha2: 0.1, attack_prob: 0.5}}
+  - {id: cdz_ppo, kind: cdz, base: ppo, params: {margin: 0.1}}
+  - {id: cdz_lipschitz, kind: cdz, base: lipschitz_L1, params: {margin: 0.1}}
+  - {id: cdz_iappo_adv, kind: cdz, base: iappo_adv, params: {margin: 0.1}}
+  # audit item P1: IA-PPO whose target head does not read the held action, so that the
+  # CDZ certificate of Theorem 3 applies to it (not in the draft; offered for comparison)
+  - {id: iappo_adv_nohold, kind: iappo_adv, params: {alpha1: 1.0, alpha2: 0.1, attack_prob: 0.5, observe_held: false}}
+  - {id: cdz_iappo_adv_nohold, kind: cdz, base: iappo_adv_nohold, params: {margin: 0.1}}
+  # Table 2 ablations
+  - {id: ppo_adv, kind: ppo_adv, params: {alpha1: 1.0, alpha2: 0.1, attack_prob: 0.5}}
+  - {id: cdz_ppo_adv, kind: cdz, base: ppo_adv, params: {margin: 0.1}}
+  - {id: iappo_adv_a2zero, kind: iappo_adv, params: {alpha1: 1.0, alpha2: 0.0, attack_prob: 0.5}}
+  - {id: cdz_iappo_adv_a2zero, kind: cdz, base: iappo_adv_a2zero, params: {margin: 0.1}}
+  - {id: cdz_iappo_adv_margin_half, kind: cdz, base: iappo_adv, params: {margin: 0.05}}
+  - {id: cdz_iappo_adv_margin_double, kind: cdz, base: iappo_adv, params: {margin: 0.2}}
+  - {id: cdz_iappo_adv_empirical, kind: cdz, base: iappo_adv, params: {margin: 0.1, L_source: empirical_slope}}
+  # RQ4: certificate fixed at eps = 0.05 while the attacker's budget varies
+  - {id: cdz_ppo_cert05, kind: cdz, base: ppo, params: {margin: 0.1, eps_cert: 0.05}}
+attacks:
+  - {id: none, kind: none}
+  - {id: tia_alt, kind: tia_alt}
+  - {id: tia_pgd, kind: tia_pgd, params: {steps: 10, step_frac: 0.25, dual_lr: 0.05, stealth_fraction: 0.01}}
+  - {id: tia_pgd_unconstrained, kind: tia_pgd, params: {steps: 10, step_frac: 0.25, stealth_fraction: null}}
+  - {id: tia_adaptive, kind: tia_adaptive, params: {horizon: 2}}
+  - {id: return_attack, kind: return_attack, params: {steps: 10, step_frac: 0.25}}

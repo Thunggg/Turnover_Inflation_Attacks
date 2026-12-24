@@ -1,0 +1,9 @@
+# Sensitivity (App. B): attack budget grid, undefended and wrapped PPO, E1 finest dt.
+extends: ../default.yaml
+rq: sens_eps
+envs: {portfolio: {dts: grid, dt_select: finest}}
+evaluate_envs: [portfolio]
+evaluate_controllers: [ppo, cdz_ppo]
+evaluate_attacks: [tia_pgd]
+eps: [0.005, 0.01, 0.02, 0.05, 0.1, 0.2]
+eval: {episodes: 100, certificate: true, detection: null}

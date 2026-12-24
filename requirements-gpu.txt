@@ -1,0 +1,5 @@
+# Optional GPU install. The paper's MLP policies train fine on CPU; use this only for larger
+# networks. Install the CUDA build of torch that matches the instance's driver first, e.g.
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+# then:
+-r requirements.txt

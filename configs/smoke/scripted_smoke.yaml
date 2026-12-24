@@ -1,0 +1,27 @@
+# Synthetic smoke test with scripted controllers only (no training, no torch needed).
+# Output: synthetic smoke-test output, not a paper result.
+extends: ../default.yaml
+rq: smoke_scripted
+result_type: synthetic_smoke_test
+checkpoint_root: outputs/checkpoints_smoke
+seeds: [0]
+eps: [0.05]
+eval: {episodes: 4, certificate: true, detection: {onset_fraction: 0.5, alpha: 0.25, k_ref: 0.5}}
+envs:
+  controlled_diffusion: {dts: [0.0625], kwargs: {T: 2.0}}
+  portfolio: {dts: [0.0625], kwargs: {T: 2.0}}
+  market_making: {dts: [0.0625], kwargs: {T: 2.0}}
+evaluate_envs: [controlled_diffusion, portfolio, market_making]
+controllers:
+  - id: linear
+    kind: linear
+    params_by_env:
+      controlled_diffusion: {gain: [[1.0]], low: -10.0, high: 10.0}     # pi(x) = L x, L = 1 (Sec. 4)
+      portfolio: {gain: [[0.5, 0.0]], low: -1.0, high: 1.0}
+      market_making: {gain: [[0.05, 0.3, 0.0], [-0.05, -0.3, 0.0]], bias: [0.5, 0.5], low: 0.0, high: 1.0}
+  - {id: cdz_linear, kind: cdz, base: linear, params: {margin: 0.1}}
+  - {id: hyrl_linear, kind: hyrl, base: linear, params: {k_noise: 2.0, cert_margin: 0.1}}
+attacks:
+  - {id: tia_alt, kind: tia_alt}
+  - {id: tia_fd, kind: tia_fd, params: {fd_steps: 8}}
+  - {id: tia_adaptive, kind: tia_adaptive, params: {horizon: 2, search_steps: 8}}

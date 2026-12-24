@@ -1,0 +1,4 @@
+# Table 2 row 'attack_no_reward_constraint' alone (same settings as configs/rq5.yaml).
+extends: ../rq5.yaml
+rq: rq5_attack_no_reward_constraint
+only_variants: [attack_no_reward_constraint]

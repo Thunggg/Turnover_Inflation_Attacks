@@ -1,0 +1,79 @@
+# Targets for the artifact. Paper-level targets (reproduce-*) are meant for EC2; locally use
+# demo, test and smoke-*. Every run folder gets outputs/<run_id>/run_record.json.
+PY ?= python
+WORKERS ?= 1
+OUT ?= outputs
+CLI = $(PY) -m tia.cli --outputs $(OUT)
+
+.PHONY: help install install-dev demo test test-fast lint typecheck check smoke-rl smoke-rq \
+        verify-theory reproduce-theory reproduce-rq1 reproduce-rq2 reproduce-rq3 reproduce-rq4 \
+        reproduce-rq5 reproduce-sensitivity reproduce-all plan check-outputs anonymous-archive clean
+
+help:
+	@echo "demo                 synthetic end-to-end demo (CPU, < 1 min, no torch)"
+	@echo "test | lint | typecheck | check"
+	@echo "smoke-rl | smoke-rq  tiny RL runs of every RQ config (synthetic_smoke_test)"
+	@echo "verify-theory        numerical checks of every formal result (fast)"
+	@echo "reproduce-theory     Figs. 3, 5, 6 and Table 4 data (real_experiment, a few CPU minutes)"
+	@echo "reproduce-rq1..rq5   paper-level RL experiments (EC2; WORKERS=n)"
+	@echo "plan                 cells, trainings and timesteps of every RQ config"
+	@echo "anonymous-archive    dist/tia_artifact.zip without _backup/, _paper_src/, outputs/"
+
+install:
+	$(PY) -m pip install -e ".[rl,mujoco]"
+
+install-dev:
+	$(PY) -m pip install -e ".[all]"
+
+demo:
+	$(PY) scripts/run_synthetic_demo.py --config configs/synthetic_demo.yaml --outputs $(OUT)
+
+test:
+	$(PY) -m pytest -q
+
+test-fast:
+	$(PY) -m pytest -q -m "not rl and not mujoco"
+
+lint:
+	$(PY) -m ruff check .
+
+typecheck:
+	$(PY) -m mypy src
+
+check: lint typecheck test
+
+smoke-rl:
+	$(CLI) run --config configs/smoke/rl_smoke.yaml --run-id smoke_rl
+
+smoke-rq:
+	for q in 1 2 3 4 5; do $(CLI) run --config configs/smoke/rq$${q}_smoke.yaml --run-id smoke_rq$$q --workers $(WORKERS) || exit 1; done
+
+verify-theory:
+	$(CLI) verify-theory --run-id theory_checks
+
+reproduce-theory:
+	$(CLI) theory-validate --config configs/theory_validation.yaml --run-id theory_main
+
+reproduce-rq1 reproduce-rq2 reproduce-rq3 reproduce-rq4 reproduce-rq5: reproduce-%:
+	$(CLI) run --config configs/$*.yaml --stage prepare --run-id $*_main --workers $(WORKERS)
+	$(CLI) run --config configs/$*.yaml --stage run --run-id $*_main --workers $(WORKERS)
+	$(CLI) run --config configs/$*.yaml --stage evaluate --run-id $*_main
+
+reproduce-sensitivity:
+	bash scripts/run_all_ec2.sh sens_eps sens_margin sens_fee sens_eta
+
+reproduce-all:
+	bash scripts/run_all_ec2.sh
+
+plan:
+	$(CLI) plan --config configs/rq1.yaml configs/rq2.yaml configs/rq3.yaml configs/rq4.yaml configs/rq5.yaml
+
+check-outputs:
+	$(CLI) check-outputs
+
+anonymous-archive:
+	$(PY) scripts/make_anonymous_archive.py --output dist/tia_artifact.zip
+
+clean:
+	rm -rf .pytest_cache .mypy_cache .ruff_cache build dist src/*.egg-info
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +

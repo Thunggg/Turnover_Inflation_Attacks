@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite the paper (anonymised for review)."
+title: "Draining the Fee Budget: Turnover-Inflation Attacks on Reinforcement-Learning Controllers and Certified Dead Zones (artifact code)"
+type: software
+authors:
+  - name: "Anonymous authors"
+version: 0.1.0
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Draining the Fee Budget: Turnover-Inflation Attacks on Reinforcement-Learning Controllers and Certified Dead Zones"
+  authors:
+    - name: "Anonymous authors"
+  conference:
+    name: "USENIX Security Symposium (under review)"
+  year: 2027

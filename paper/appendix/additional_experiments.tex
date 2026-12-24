@@ -1,0 +1,43 @@
+\section{Experimental Protocol Details}
+\label{app:exp}
+
+Figure~\ref{fig:setup} gives the full evaluation matrix.
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig_experimental_setup}
+\caption{\textbf{Evaluation matrix: four environments, five frequencies, four attacks, eight controllers.} Each controller is trained per environment and frequency, evaluated clean and under each attack on paired rollouts, and scored on the same metrics. Dotted red arrows mark where the attacker acts.}
+\label{fig:setup}
+\end{figure*}
+
+\paragraph{Numerical validation (executed).}
+State: $dx=-\mathrm{clip}(x,-2,2)dt+dW$, Euler scheme with step $\dt$, $x_0=0$, $T=10$.
+Policy $\pi(x)=x$; attack $\delta_k=(-1)^k0.05$; wrapper threshold $\tau=0.2$.
+Band experiment: $y=W$ sampled every $\dt$, reset band $w=0.5$, attack $\delta_k=\eps\,\mathrm{sign}(y_k)$, $\eps/w\in\{0,0.05,\dots,1\}$.
+Five seeds of 300 paths each; we report the mean over seeds of the per-seed mean, and the standard deviation across seeds.
+Table~\ref{tab:valid} lists the values quoted in the text.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Numerical validation at selected decision intervals} (mean over 5 seeds; source \texttt{results/theory/thmA\_frequency.csv}). TO: turnover; SW: action changes; ``DZ'': with the dead zone.}
+\label{tab:valid}
+\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$1/\dt$ & TO clean & TO att. & TO DZ att. & SW DZ att. & loss DZ \\
+\midrule
+2 & 12.9 & 13.0 & 12.6 & 16.2 & 0.050 \\
+32 & 45.5 & 52.5 & 35.6 & 113.1 & 0.086 \\
+512 & 180.6 & 513.8 & 70.6 & 299.5 & 0.062 \\
+4096 & 510.6 & 4095.9 & 88.1 & 414.0 & 0.048 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{RL benchmark (not yet executed).}
+Training: PPO with the Stable-Baselines3 defaults unless listed in Appendix~\ref{app:impl}; 5 seeds; one policy per environment, frequency and controller.
+Evaluation: 100 paired episodes per seed.
+Sensitivity studies: $\eps$ grid, margin $\mu\in\{0.5,1,2\}\times$ default, fee ratio $K/\kappa$, and the reward-loss budget $\eta\in\{0.5\%,1\%,5\%\}$ of clean return.
+
+\paragraph{Reproducibility checklist.}
+Seeds fixed and logged; all hyperparameters in configuration files; every table and plot generated from CSV by script; minimum software versions listed in \texttt{requirements.txt}; expected run times stated in the README; no external data.

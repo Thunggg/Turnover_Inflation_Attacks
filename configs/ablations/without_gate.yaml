@@ -1,0 +1,4 @@
+# Table 2 row 'without_gate' alone (same settings as configs/rq5.yaml).
+extends: ../rq5.yaml
+rq: rq5_without_gate
+only_variants: [without_gate]

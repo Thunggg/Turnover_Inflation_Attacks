@@ -1,0 +1,15 @@
+# RQ4: adaptive attacker with knowledge of tau, L_hat and the held action, eps_att in
+# [0.5 eps, 2 eps] with the certificate fixed at eps = 0.05 (Sec. 8.5, Fig. 7).
+# Fig. 7 is exported for one environment (default portfolio, see export options).
+extends: default.yaml
+rq: rq4
+envs:
+  portfolio: {dts: grid, dt_select: finest}
+  market_making: {dts: grid, dt_select: finest}
+  pendulum: {dts: grid, dt_select: finest}
+  hopper: {dts: grid, dt_select: finest}
+evaluate_envs: [portfolio, market_making, pendulum, hopper]
+evaluate_controllers: [cdz_ppo_cert05, hyrl]
+evaluate_attacks: [tia_adaptive]
+eps: [0.025, 0.0375, 0.05, 0.0625, 0.075, 0.1]   # ratios 0.5 ... 2 of eps_cert = 0.05
+eval: {episodes: 100, certificate: true, detection: null}

@@ -1,0 +1,4 @@
+# Table 2 row 'margin_double' alone (same settings as configs/rq5.yaml).
+extends: ../rq5.yaml
+rq: rq5_margin_double
+only_variants: [margin_double]

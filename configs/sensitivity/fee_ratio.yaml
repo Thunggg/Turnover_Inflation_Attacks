@@ -1,0 +1,11 @@
+# Sensitivity (App. B): fee ratio K / kappa on E1 (kappa fixed at the default 0.002).
+extends: ../default.yaml
+rq: sens_fee_ratio
+envs:
+  portfolio_K0: {name: portfolio, dts: grid, dt_select: finest, kwargs: {K: 0.0}}
+  portfolio_K0005: {name: portfolio, dts: grid, dt_select: finest, kwargs: {K: 0.0005}}
+  portfolio_K002: {name: portfolio, dts: grid, dt_select: finest, kwargs: {K: 0.002}}
+evaluate_envs: [portfolio_K0, portfolio_K0005, portfolio_K002]
+evaluate_controllers: [ppo, iappo, cdz_ppo]
+evaluate_attacks: [tia_pgd]
+eps: [0.05]

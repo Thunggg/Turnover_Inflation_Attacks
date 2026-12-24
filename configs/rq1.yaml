@@ -1,0 +1,9 @@
+# RQ1: induced turnover and fees of a reward-constrained TIA versus frequency and eps,
+# undefended PPO on E1-E4 (Sec. 8.2; Table 1 column PPO). The numerical-validation part
+# of RQ1 (Figs. 3 and 5) is configs/theory_validation.yaml.
+extends: default.yaml
+rq: rq1
+evaluate_envs: [portfolio, inventory_one_sided, inventory_two_sided, market_making, pendulum, hopper]
+evaluate_controllers: [ppo]
+evaluate_attacks: [tia_alt, tia_pgd]
+eps: [0.01, 0.02, 0.05, 0.1]          # Sec. 8.1

@@ -1,0 +1,30 @@
+# Numerical validation of Theorems 1-3 (Sec. 4, Figs. 3, 5, 6, Table 4).
+# Values are the draft's design parameters (App. B); they regenerate
+# paper/results/theory/*.csv. Run: make reproduce-theory  (about 2-4 CPU minutes)
+experiment: theory_validation
+result_type: real_experiment
+theory_validation:
+  thm_a:              # Sec. 4 / App. B
+    T: 10.0
+    eps: 0.05
+    L: 1.0
+    theta: 1.0
+    sigma: 1.0
+    clip: 2.0
+    margin: 0.1       # tau = 2 L eps + L * margin = 0.2
+    dt_exponents: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    seeds: [0, 1, 2, 3, 4]
+    paths: 300        # App. B: "Five seeds of 300 paths each" (the scaffold default was 400)
+  thm_b:              # Sec. 8.2 / Fig. 5
+    w: 0.5
+    T: 10.0
+    sigma: 1.0
+    phase_dts: [0.01, 0.001]
+    ratio_step: 0.05
+    eps_below_ratio: 0.2
+    eps_above_ratio: 0.6
+    freq_dt_exponents: [3, 4, 5, 6, 7, 8, 9, 10, 11]
+    seeds: [0, 1, 2, 3, 4]
+    phase_seed_offset: 100
+    freq_seed_offset: 200
+    paths: 300

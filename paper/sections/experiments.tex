@@ -1,0 +1,155 @@
+\section{Evaluation}
+\label{sec:eval}
+
+We ask five questions.
+\textbf{RQ1}: how much turnover and fee does a reward-constrained \tia{} induce, and how does it scale with frequency and $\eps$?
+\textbf{RQ2}: do existing robust-RL defenses reduce attack-induced turnover?
+\textbf{RQ3}: does the dead zone keep action changes within its certificate, and what does it cost in clean reward?
+\textbf{RQ4}: does the defense hold against an attacker that knows it?
+\textbf{RQ5}: what does each component contribute, and how detectable is the attack?
+
+\paragraph{Status of the results.}
+The numerical-validation results (Figures~\ref{fig:frequency}, \ref{fig:phase} and~\ref{fig:wrapper}) are real and are produced by \texttt{code/tia/theory\_sim.py}.
+The RL benchmark (Tables~\ref{tab:main} and~\ref{tab:ablation}, Figure~\ref{fig:adaptive}) has a complete protocol and runnable scaffolding, but the runs have not been executed; its tables are empty and its plot is marked as a placeholder.
+We state expected outcomes as hypotheses, never as findings.
+
+\subsection{Setup}
+
+\paragraph{Environments.}
+All data are simulated; no external dataset is used.
+(E1)~\emph{Portfolio}: one risky asset with mean-reverting expected return and a cash account, proportional fee $\kappa$ and fixed fee $K$ per trade; the action is the target weight.
+(E2)~\emph{Inventory}: single-item stock with stochastic demand, linear holding and backlog costs and a fixed ordering cost, the setting in which $(s,S)$ policies are optimal~\cite{scarf1960optimality}. We run a one-sided variant (orders only), for which Proposition~\ref{prop:onesided} predicts immunity of the order count, and a two-sided variant with costly returns, to which Theorem~\ref{thm:B} applies.
+(E3)~\emph{Market making}: our simulator of a quoting agent with inventory risk in the style of~\cite{avellaneda2008high}, in which each re-quote consumes a fee budget and trading halts when the budget is exhausted.
+(E4)~\emph{Locomotion}: Pendulum and Hopper~\cite{towers2024gymnasium,todorov2012mujoco} with an added actuator switching cost $\kappa\norm{a_k-a_{k-1}}_1+K\1\{a_k\ne a_{k-1}\}$.
+Each environment is run at five decision intervals, $\dt_0\cdot\{1,\tfrac12,\tfrac14,\tfrac18,\tfrac1{16}\}$, and attack budgets $\eps\in\{0.01,0.02,0.05,0.1\}$ in units of the observation standard deviation.
+
+\paragraph{Controllers.}
+PPO~\cite{schulman2017ppo} as the undefended reference; SA-PPO~\cite{zhang2020samdp}; a Lipschitz-constrained policy~\cite{barbara2024lipschitz} at two values of $L$; HyRL-style hysteresis~\cite{depriester2022hyrl}, implemented as a hold band whose width is set from the clean observation-noise level as in that work; \iappo{}; \iappo{} with adversarial training; and \cdz{} wrapped around PPO, around the Lipschitz policy and around \iappo{}.
+
+\paragraph{Attacks.}
+\tia{}-Alt, \tia{}-PGD with reward-loss budget $\eta$ equal to 1\% of clean return, \tia{}-Adaptive, and for reference the return-minimising critic attack of~\cite{zhang2020samdp} at the same $\eps$.
+
+\paragraph{Metrics.}
+Turnover $\TO_N$, switch count $\mathrm{SW}_N$, fees $C_N$, task return, and fee-inclusive return; each clean, attacked and as the paired difference.
+We report mean and standard deviation over 5 training seeds and 100 evaluation episodes per seed.
+Hyperparameters are in Appendix~\ref{app:impl}.
+
+\subsection{RQ1: scaling of the attack}
+
+On the controlled diffusion of Section~\ref{sec:motivation}, the measured attacked turnover lies between the bounds of Theorem~\ref{thm:A} at every frequency and follows $2L\eps T/\dt$ once $\sqrt{\dt}\lesssim\eps$ (Figure~\ref{fig:frequency}).
+For band policies, Figure~\ref{fig:phase} shows the transition predicted by Theorem~\ref{thm:B}.
+With $w=0.5$, $T=10$ and $\dt=10^{-3}$, the clean policy intervenes $36.9$ times on average.
+At $\eps/w=0.45$ the count is $279$, at $0.55$ it is $5{,}273$ and at $0.60$ it is $9{,}865$ out of $10{,}000$ steps.
+Below the threshold the count stays under the bound of part~(i) and is almost independent of the frequency; above it, it is proportional to the frequency.
+
+\begin{figure*}[t]
+\centering
+% source: results/theory/thmB_phase.csv and results/theory/thmB_frequency.csv (code/tia/theory_sim.py)
+\figPhase
+\caption{\textbf{A band policy is safe up to $2\eps=w$ and fails completely beyond it.} Left: interventions of a reset band ($w=0.5$) on a Brownian deviation under the outward-push attack, against $\eps/w$, for two decision intervals; the dash-dotted curve is the bound of Theorem~\ref{thm:B}(i). Right: the same count against frequency on both sides of the threshold, and for the widened band $w+2\eps$ of Proposition~\ref{prop:band}. Mean over 5 seeds of 300 paths. Numerical validation, not an RL benchmark result.}
+\label{fig:phase}
+\end{figure*}
+
+\noindent\textbf{Answer to RQ1 (numerical validation): attack-induced switching cost scales as $\eps/\dt$ for smooth policies and jumps from $O(\eps)$ to order $1/\dt$ at $2\eps=w$ for band policies, at constant reward-proxy loss.}
+The RL benchmark tests whether learned PPO policies on E1 to E4 show the same exponents (Table~\ref{tab:main}, column PPO); our hypothesis is that they do wherever the learned mean is locally monotone.
+
+\subsection{RQ2: existing defenses}
+
+Theorem~\ref{thm:A} applies to any Lipschitz policy, so we expect SA-PPO and Lipschitz-constrained policies to reduce induced turnover roughly in proportion to their effective slope and to keep the $1/\dt$ rate.
+HyRL-style hysteresis sized for natural noise should behave like a band below or above the threshold of Theorem~\ref{thm:B}, depending on $\eps$.
+Table~\ref{tab:main} is laid out to test this.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Main results (to be filled).} Attack-induced turnover and fees at the highest frequency under \tia{}-PGD with $\eps=0.05$, and clean task return, on the four environments. Arrows give the preferred direction; the best value per column will be set in bold; entries are mean $\pm$ standard deviation over 5 seeds. \pending{No run has been executed: all cells are empty.} \placeholdernote}
+\label{tab:main}
+% source (to be generated): results/rl/main_table.csv by code/tia/make_tables.py
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}l ccc ccc ccc ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{E1 Portfolio} & \multicolumn{3}{c}{E2 Inventory} & \multicolumn{3}{c}{E3 Market making} & \multicolumn{3}{c}{E4 Hopper} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Controller & $\Delta\TO\downarrow$ & $\Delta$Fee$\downarrow$ & Ret.$\uparrow$ & $\Delta\TO\downarrow$ & $\Delta$Fee$\downarrow$ & Ret.$\uparrow$ & $\Delta\TO\downarrow$ & $\Delta$Fee$\downarrow$ & Ret.$\uparrow$ & $\Delta\TO\downarrow$ & $\Delta$Fee$\downarrow$ & Ret.$\uparrow$ \\
+\midrule
+PPO~\cite{schulman2017ppo} & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+SA-PPO~\cite{zhang2020samdp} & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+Lipschitz policy~\cite{barbara2024lipschitz} & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+HyRL-style hysteresis~\cite{depriester2022hyrl} & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\iappo{} (ours) & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\iappo{} + adv.\ training (ours) & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+\cdz{} on PPO (ours) & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\cdz{} on \iappo{} + adv.\ (ours) & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\noindent\textbf{Answer to RQ2: pending.} \pending{Hypothesis: smooth-policy defenses lower induced turnover by a constant factor and do not change its growth with frequency.}
+
+\subsection{RQ3: the certified dead zone}
+
+Figure~\ref{fig:wrapper} reports the number of action changes of the wrapped linear policy on the controlled diffusion.
+Without the wrapper the attacked policy changes its action at every step, $40{,}960$ times at $\dt=2^{-12}$.
+With the wrapper ($\tau=2L\eps+0.1L$) it changes $414$ times under attack and $227$ times without, and both counts flatten as the frequency grows, as Theorem~\ref{thm:C}(i) requires.
+The expectation bound of part~(ii) evaluates to $4{,}400$ for this plant ($\bar b=2$, $\bar\sigma=1$, $d=0.1$): it holds, and it is conservative by a factor of about ten.
+The tracking loss of the wrapped policy under attack is $0.048$, against $0.025$ for the raw policy; the dead zone roughly doubles a small loss in exchange for a $99\%$ reduction in action changes.
+
+\begin{figure}[t]
+\centering
+% source: results/theory/thmA_frequency.csv (code/tia/theory_sim.py)
+\figWrapper
+\caption{\textbf{With the dead zone, the number of action changes stops growing with frequency.} Same setting as Figure~\ref{fig:frequency}. The bound of Theorem~\ref{thm:C}(ii) (dash-dotted) is independent of $\dt$. Numerical validation, not an RL benchmark result.}
+\label{fig:wrapper}
+\end{figure}
+
+\noindent\textbf{Answer to RQ3 (numerical validation): the wrapper keeps action changes below the certificate at every frequency, at a tracking loss of $0.048$ against $0.025$.}
+On E1 to E4 we will report the certified bound next to the measured count and the clean-return gap of each wrapped controller; our hypothesis is that wrapping \iappo{} with adversarial training loses less clean return than wrapping PPO, because its $\hat L$ is smaller.
+
+\subsection{RQ4: adaptive attacker}
+
+The pathwise certificate holds for every attacker with budget at most $\eps$, so an adaptive attack can only matter in two ways: by making the bound tight, or by exceeding the assumed budget.
+We run \tia{}-Adaptive with full knowledge of $\tau$, $\hat L$ and the held action, at $\eps_{\mathrm{att}}\in[0.5\eps,2\eps]$, and report the ratio of measured switches to the certified bound.
+The certificate predicts a ratio of at most one for $\eps_{\mathrm{att}}\le\eps$; for $\eps_{\mathrm{att}}>\eps$ no guarantee holds and Remark~\ref{rem:threshold} suggests that counts rise once $2\ell\eps_{\mathrm{att}}>\tau$.
+For uncertified hysteresis we expect the ratio to exceed one already below $\eps$.
+
+\begin{figure}[t]
+\centering
+% source (PLACEHOLDER): results/placeholder/rq4_adaptive.csv -- to be replaced by results/rl/rq4_adaptive.csv
+\figAdaptive
+\caption{\textbf{Adaptive attacker (placeholder).} Planned plot of measured switches relative to the certified bound against the attacker's budget. The curves are hypotheses drawn by hand, not measurements.}
+\label{fig:adaptive}
+\end{figure}
+
+\noindent\textbf{Answer to RQ4: pending.} \pending{Runs not executed.}
+
+\subsection{RQ5: ablations and detectability}
+
+Table~\ref{tab:ablation} removes one component at a time: the reward-loss constraint of the attacker, the gate of \iappo{}, the cost term $\alpha_2$ of adversarial training, and the wrapper; it also varies the margin $\mu$ and replaces the certified $\hat L$ by the empirical local slope.
+For detectability we run a CUSUM test~\cite{page1954continuous} on per-step reward and one on per-step action change, and report the detection delay of each at a matched false-alarm rate.
+Our hypothesis is that reward-based detection is slow against constrained \tia{} and that a turnover-based detector is fast, which would make turnover monitoring a cheap complementary defense.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Ablation (to be filled).} E1 at the highest frequency, $\eps=0.05$. \pending{All cells empty.} \placeholdernote}
+\label{tab:ablation}
+% source (to be generated): results/rl/ablation.csv by code/tia/make_tables.py
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Variant & $\Delta\TO\downarrow$ & $\mathrm{SW}\downarrow$ & Ret.$\uparrow$ \\
+\midrule
+\tia{}-PGD without reward constraint & -- & -- & -- \\
+\tia{}-Alt (black box) & -- & -- & -- \\
+\midrule
+Full defense & -- & -- & -- \\
+\quad without gate (PPO) & -- & -- & -- \\
+\quad without cost term ($\alpha_2=0$) & -- & -- & -- \\
+\quad without wrapper & -- & -- & -- \\
+\quad margin $\mu/2$, $2\mu$ & -- & -- & -- \\
+\quad empirical slope instead of $\hat L$ & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Answer to RQ5: pending.} \pending{Runs not executed.}

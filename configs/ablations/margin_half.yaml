@@ -1,0 +1,4 @@
+# Table 2 row 'margin_half' alone (same settings as configs/rq5.yaml).
+extends: ../rq5.yaml
+rq: rq5_margin_half
+only_variants: [margin_half]

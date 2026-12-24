@@ -1,0 +1,17 @@
+# Tiny smoke version of configs/theory_validation.yaml.
+# Output: synthetic smoke-test output, not a paper result.
+extends: ../theory_validation.yaml
+result_type: synthetic_smoke_test
+theory_validation:
+  thm_a:
+    dt_exponents: [1, 3, 5, 7]
+    seeds: [0]
+    paths: 20
+    T: 2.0
+  thm_b:
+    phase_dts: [0.01]
+    ratio_step: 0.25
+    freq_dt_exponents: [3, 5]
+    seeds: [0]
+    paths: 20
+    T: 2.0

@@ -1,0 +1,26 @@
+# RQ5: ablations (Table 2) and detectability (CUSUM on reward and on action change at a
+# matched false-alarm rate), E1 at the highest frequency, eps = 0.05 (Sec. 8.6).
+# Attack-ablation rows are evaluated against undefended PPO (the draft does not say;
+# audit P3). The "full defense" follows the draft (IA-PPO reads the held action, so its
+# CDZ is reported as uncertified; audit P1).
+extends: default.yaml
+rq: rq5
+envs:
+  portfolio: {dts: grid, dt_select: finest}
+evaluate_envs: [portfolio]
+eps: [0.05]
+eval:
+  episodes: 100
+  certificate: true
+  detection: {onset_fraction: 0.5, alpha: 0.05, k_ref: 0.5}
+variants:                                  # one per row of Table 2
+  - {id: attack_no_reward_constraint, controller: ppo, attack: tia_pgd_unconstrained}
+  - {id: attack_black_box_alt, controller: ppo, attack: tia_alt}
+  - {id: full_defense, controller: cdz_iappo_adv, attack: tia_pgd}
+  - {id: without_gate, controller: cdz_ppo_adv, attack: tia_pgd}
+  - {id: without_cost_term, controller: cdz_iappo_adv_a2zero, attack: tia_pgd}
+  - {id: without_wrapper, controller: iappo_adv, attack: tia_pgd}
+  - {id: margin_half, controller: cdz_iappo_adv_margin_half, attack: tia_pgd}
+  - {id: margin_double, controller: cdz_iappo_adv_margin_double, attack: tia_pgd}
+  - {id: empirical_slope, controller: cdz_iappo_adv_empirical, attack: tia_pgd}
+  - {id: detection_ppo, controller: ppo, attack: tia_pgd}

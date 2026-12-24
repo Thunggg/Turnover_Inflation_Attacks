@@ -1,0 +1,14 @@
+# CPU install: pip install -r requirements.txt && pip install -e . --no-deps
+# Versions used for the local smoke tests are recorded in each run_record.json.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+gymnasium[mujoco]>=1.0
+pyyaml>=6.0
+matplotlib>=3.8
+torch>=2.2
+stable-baselines3>=2.3
+pytest>=8
+ruff>=0.5
+mypy>=1.10
+types-PyYAML

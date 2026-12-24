@@ -1,0 +1,72 @@
+paper_section,page_or_algorithm_or_equation,paper_object,implementation_file,class_or_function_name,test_file,implementation_status,notes
+Sec. 2,Eq. (1),"switching cost C_N, turnover TO_N, switches SW_N",src/tia/envs/base.py; src/tia/metrics/metrics.py,switching_cost; turnover; switch_count; fees,tests/test_envs.py; tests/test_metrics.py,implemented,l_1 norm; level and impulse semantics
+Sec. 3,threat model,"observation-channel adversary: budget eps in std units, mask, knowledge, adaptivity, stealth eta, onset",src/tia/threat_model.py,ThreatModel,tests/test_attacks.py,implemented,"every attack, defense and certificate reads it"
+Sec. 3,Eq. (2),stealth-constrained turnover objective,src/tia/threat_model.py; src/tia/attacks/tia_pgd.py,ThreatModel.project; _DualMixin,tests/test_attacks.py,implemented,per-step eta share against a fitted-Q proxy
+Sec. 3,G,task return without fees,src/tia/envs/*.py,info['task_reward'],tests/test_envs.py,implemented,
+Sec. 4,"Figs. 1, 2",overview and threat-model diagrams (TikZ),,,,intentionally_out_of_scope,"diagrams, not code outputs"
+Sec. 4,motivating study,"controlled diffusion E0, linear policy pi(x) = L x",src/tia/envs/controlled_diffusion.py; src/tia/experiments/theory_validation.py,ControlledDiffusionEnv; run_theory_validation,tests/test_envs.py; tests/test_theory_checks.py,implemented,
+Sec. 4,tracking loss,int (a_t - pi(x_t))^2 dt,src/tia/metrics/metrics.py,tracking_loss,tests/test_metrics.py,implemented,
+Sec. 4,Fig. 3,turnover vs frequency (thmA_frequency.csv),src/tia/experiments/theory_validation.py; src/tia/experiments/export_paper_data.py,run_theory_validation; export_theory,tests/test_theory_checks.py,implemented,byte-identical regeneration of the draft CSV
+Sec. 5.1,Eq. (3),TIA-PGD with smooth switching surrogate and dual ascent,src/tia/attacks/tia_pgd.py; src/tia/attacks/base.py,TIAPGD; TIAFiniteDiff; switching_surrogate_np,tests/test_attacks.py,implemented,gradient-free fallback when no torch actor; recorded as attack_impl
+Sec. 5.1,TIA-Alt,black-box alternating attack,src/tia/attacks/simple.py,TIAAlt,tests/test_attacks.py,implemented,
+Sec. 5.1 / Thm 2,outward push,band attack delta = eps sign(y),src/tia/attacks/simple.py; src/tia/methods/band_policy.py,OutwardPush; reset_band_interventions,tests/test_methods.py,implemented,
+Sec. 5.2,IA-PPO,hold-or-shift action head with fixed cost K,src/tia/methods/iappo.py; src/tia/agents/sb3_ppo.py,GatedActionEnv; GatedController; train_variant,tests/test_methods.py; tests/test_agents.py,implemented,gate thresholded at 0
+Sec. 5.3,Eq. (4),"adversarial training (alpha_1 SA term, alpha_2 fee term)",src/tia/agents/sb3_ppo.py,AttackedTrainingEnv; _sb3_callbacks.SARegulariser,tests/test_agents.py,implemented,alternating optimisation approximates the joint loss
+Sec. 5.4,Algorithm 1,certified dead-zone wrapper (CDZ),src/tia/methods/dead_zone.py,DeadZoneWrapper; dead_zone_path,tests/test_methods.py,implemented,line-by-line comments
+Sec. 5.4 / Sec. 8.1,CDZ on IA-PPO,full defense,src/tia/experiments/factory.py,build_controller,tests/test_agents.py,paper_inconsistency_detected,audit P1: gate discontinuity and held-action input break Theorem 3; reported uncertified unless observe_held false
+Sec. 5.4 / Sec. 8.1,CDZ on E2,dead zone on impulse orders,src/tia/methods/dead_zone.py,DeadZoneWrapper(semantics='impulse'),tests/test_methods.py,paper_inconsistency_detected,audit P2: no certificate for impulse semantics
+Sec. 5.5,TIA-Adaptive,"wrapper-aware attacker knowing tau, L_hat, held action",src/tia/attacks/adaptive.py,AdaptiveTIA,tests/test_attacks.py,implemented,
+Sec. 8.1,return attack,return-minimising critic attack,src/tia/attacks/return_attack.py; src/tia/agents/q_critic.py,ReturnAttack; fit_q_critic,tests/test_attacks.py; tests/test_agents.py,implemented,fitted Q evaluation critic
+Sec. 6,Assumption 1,bounded plant increments,src/tia/theory/bounds.py,lemma1_increment_bound,tests/test_theory_checks.py,implemented,checked via Lemma 1
+Sec. 6,Assumption 2,Lipschitz policy,src/tia/methods/lipschitz.py,mlp_lipschitz_bound; ibp_output_box,tests/test_methods.py,implemented,sound product bound and IBP
+Sec. 6,Assumption 3,local strict monotonicity with occupancy p,src/tia/theory/checks.py,check_theorem1,tests/test_theory_checks.py,implemented,holds by construction for the linear policy
+Sec. 6,Assumption 4,action-Lipschitz task value,src/tia/theory/finite_mdp.py,FiniteMDP.l_q,tests/test_theory_checks.py,implemented,exact on finite MDPs; unknown for learned critics
+Sec. 6,Lemma 1,increment bound,src/tia/theory/bounds.py; src/tia/theory/checks.py,lemma1_increment_bound; check_lemma1,tests/test_theory_checks.py,implemented,"Monte Carlo, holds"
+Sec. 6,Lemma 2,counting large martingale moves,src/tia/theory/bounds.py; src/tia/theory/checks.py,lemma2_count_bound; check_lemma2,tests/test_theory_checks.py,implemented,holds
+Sec. 6,Lemma 3,performance difference,src/tia/theory/bounds.py; src/tia/theory/finite_mdp.py,lemma3_loss_bound; FiniteMDP.performance_difference,tests/test_theory_checks.py,implemented,"exact identity, holds"
+Sec. 6,Theorem 1,"smoothness paradox (upper, lower, pathwise Eq. (5), reward bound)",src/tia/theory/bounds.py; src/tia/theory/checks.py,thmA_upper; thmA_lower; thmA_pathwise_lower; thmA_reward_bound; check_theorem1,tests/test_theory_checks.py,implemented,holds; lower bound vacuous at coarse dt as predicted
+Sec. 6,Corollary 1,frequency threshold dt_0,src/tia/theory/bounds.py,cor1_dt0; cor1_max_gain,tests/test_theory_checks.py,implemented,holds
+Sec. 6,Theorem 2,phase transition of band policies,src/tia/theory/bounds.py; src/tia/methods/band_policy.py,thmB_upper; thmB_pingpong_probability_bound; ResetBandController,tests/test_theory_checks.py; tests/test_methods.py,implemented,holds
+Sec. 6,Proposition 1,price of a robust band,src/tia/theory/bounds.py; src/tia/theory/numerics.py,prop1_g; prop1_wstar; prop1_excess; dynkin_fd; band_cost_monte_carlo,tests/test_theory_checks.py,implemented,FD solver validated on closed forms; second-order convergence
+Sec. 6,Proposition 2,one-sided bands are immune,src/tia/methods/band_policy.py; src/tia/envs/inventory.py,SSController; InventoryEnv; prop2_order_bound,tests/test_theory_checks.py; tests/test_methods.py,implemented,"pathwise, holds"
+Sec. 6,Definition 1,oscillation count M_d,src/tia/theory/oscillation.py,oscillation_count; greedy_upper_bound,tests/test_methods.py,implemented,exact DP checked by brute force
+Sec. 6,Theorem 3,"certified dead zone (pathwise, expectation, reward)",src/tia/theory/bounds.py; src/tia/theory/checks.py; src/tia/metrics/metrics.py,thmC_threshold; thmC_d; thmC_expected_bound; check_theorem3; certified_count,tests/test_theory_checks.py; tests/test_attacks.py,implemented,holds pathwise; SW counted after the first placement (audit P7)
+Sec. 6,Theorem 3 on E1/E2/E3,expectation bound with endogenous coordinates,src/tia/experiments/factory.py,cert_exogenous_state,tests/test_experiments.py,paper_inconsistency_detected,"audit P6: Assumption 1 fails for weight, inventory, budget"
+Sec. 6,Remark 1,tau < 2 l eps fails,src/tia/theory/bounds.py,remark1_condition; check_remark1,tests/test_theory_checks.py,implemented,holds
+Sec. 6,Fig. 8,theorem dependency graph (TikZ),,,,intentionally_out_of_scope,diagram
+Sec. 7,L_hat,product of operator norms with input scaling,src/tia/methods/lipschitz.py; src/tia/agents/policies.py,mlp_lipschitz_bound; mlp_spec_from_sb3,tests/test_methods.py; tests/test_agents.py,implemented,
+Sec. 7,empirical slope,local slope estimate (ablation),src/tia/methods/lipschitz.py,empirical_local_slope,tests/test_methods.py,implemented,never certified
+Sec. 7,software stack,"Gymnasium, Stable-Baselines3, MuJoCo",src/tia/envs; src/tia/agents,make_env; train_variant; make_hopper,tests/test_envs.py; tests/test_agents.py,implemented,"optional extras [rl], [mujoco]"
+Sec. 8.1,E1,portfolio with proportional and fixed fees,src/tia/envs/portfolio.py,PortfolioEnv,tests/test_envs.py,implemented,
+Sec. 8.1,E2,"(s,S) inventory, one- and two-sided",src/tia/envs/inventory.py,InventoryEnv,tests/test_envs.py,implemented,
+Sec. 8.1,E3,market making with a fee budget,src/tia/envs/market_making.py; src/tia/processes/market.py,MarketMakingEnv; fill_probability; avellaneda_stoikov_offsets,tests/test_envs.py; tests/test_processes.py,implemented,accounting identity tested; separate RNG streams
+Sec. 8.1,E3 external simulator,student's market simulator (plan),src/tia/envs/market_making.py,ExternalMarketSimulatorAdapter,tests/test_envs.py,adapter_stub_waiting_for_external_dependency,not available; draft defines its own simulator
+Sec. 8.1,E4,Pendulum and Hopper with actuator switching cost,src/tia/envs/locomotion.py,SwitchingCostWrapper; PendulumDtEnv; make_hopper,tests/test_envs.py,implemented,frame_skip = dt / 0.002
+Sec. 8.1,PPO,undefended baseline,src/tia/agents/sb3_ppo.py,train_variant(kind='ppo'),tests/test_agents.py,implemented,Stable-Baselines3
+Sec. 8.1,SA-PPO,state-adversarial regulariser,src/tia/agents/sb3_ppo.py,SARegulariser,tests/test_agents.py,implemented,"reimplementation, labelled"
+Sec. 8.1,SA-PPO reference code,original implementation,src/tia/baselines/external_wrappers.py,SAPPOReferenceAdapter,tests/test_baselines.py,adapter_stub_waiting_for_external_dependency,export policy.pt + policy.json
+Sec. 8.1,Lipschitz policy,L-constrained network at two L,src/tia/agents/sb3_ppo.py,LipschitzProjection,tests/test_agents.py,implemented,"reimplementation by row projection, labelled"
+Sec. 8.1,Lipschitz reference code,Barbara et al. networks,src/tia/baselines/external_wrappers.py,LipschitzNetworkReferenceAdapter,tests/test_baselines.py,adapter_stub_waiting_for_external_dependency,
+Sec. 8.1,HyRL-style hysteresis,hysteresis sized for natural noise,src/tia/baselines/hysteresis.py,HysteresisController; calibrate_band,tests/test_baselines.py,implemented,band = k_noise x std of clean proposal changes
+Sec. 8.1,HyRL reference code,original HyRL,src/tia/baselines/external_wrappers.py,HyRLReferenceAdapter,tests/test_baselines.py,adapter_stub_waiting_for_external_dependency,
+Sec. 8.1,scripted controllers,"linear policy, Avellaneda-Stoikov quotes, band, (s,S)",src/tia/baselines/scripted.py,LinearController; AvellanedaStoikovController,tests/test_baselines.py,implemented,used by smoke tests and theory
+Sec. 8.1,dummies,zero and random controllers (tests only),src/tia/baselines/dummy.py,ZeroController; RandomController,tests/test_baselines.py,implemented,never used as a baseline
+Sec. 8.1,Fig. 9,evaluation matrix (TikZ),configs/default.yaml,,tests/test_experiments.py,intentionally_out_of_scope,diagram; the matrix itself is the config
+Sec. 8.1,metrics,"induced turnover, fees, switches; clean and attacked return; reward loss",src/tia/experiments/evaluation.py; src/tia/metrics/metrics.py,evaluate_pairs; paired_difference,tests/test_metrics.py; tests/test_attacks.py,implemented,paired clean/attacked episodes on the same plant seed
+Sec. 8.1,seed statistics,mean +- std over 5 seeds; bootstrap CI; IQM,src/tia/metrics/statistics.py,aggregate_seeds; bootstrap_ci; stratified_bootstrap_iqm,tests/test_metrics.py,implemented,
+Sec. 8.2,RQ1,scaling of the attack,configs/rq1.yaml; src/tia/experiments/run_rq1.py,run_config,tests/test_experiments.py; tests/test_cli.py,implemented_with_synthetic_demo,smoke config configs/smoke/rq1_smoke.yaml; real run on EC2
+Sec. 8.2,Fig. 5,"band phase transition (thmB_phase.csv, thmB_frequency.csv)",src/tia/experiments/theory_validation.py,run_theory_validation,tests/test_theory_checks.py,implemented,byte-identical regeneration
+Sec. 8.3,RQ2 / Table 1,existing defenses,configs/rq2.yaml; src/tia/experiments/export_paper_data.py,export_table1,tests/test_experiments.py,implemented_with_synthetic_demo,results/rl/main_table.tex after EC2 runs
+Sec. 8.4,RQ3,certified dead zone on E1-E4,configs/rq3.yaml; src/tia/experiments/evaluation.py,evaluate_pairs (cert_* fields),tests/test_experiments.py,implemented_with_synthetic_demo,level-semantics environments
+Sec. 8.4,Fig. 6,switches with the dead zone (thmA_frequency.csv),src/tia/experiments/theory_validation.py,run_theory_validation,tests/test_theory_checks.py,implemented,
+Sec. 8.5,RQ4 / Fig. 7,adaptive attacker,configs/rq4.yaml; src/tia/experiments/export_paper_data.py,export_rq4,tests/test_experiments.py,implemented_with_synthetic_demo,"writes results/rl/rq4_adaptive.csv (columns ratio, cdz, hyst); placeholder never read"
+Sec. 8.6,RQ5 / Table 2,ablations,configs/rq5.yaml; configs/ablations/*.yaml; src/tia/experiments/export_paper_data.py,export_table2,tests/test_experiments.py,implemented_with_synthetic_demo,attack rows vs undefended PPO (audit P3)
+Sec. 8.6,Table 2 attack rows,controller under the attack-variant rows,configs/rq5.yaml,variants,tests/test_experiments.py,paper_inconsistency_detected,audit P3: not stated in the draft
+Sec. 8.6,detectability,CUSUM on reward and action change at matched false-alarm rate,src/tia/metrics/detection.py; src/tia/experiments/evaluation.py,calibrate; CusumDetector; detection_delay; _detection,tests/test_metrics.py,implemented,
+App. B,Table 4,numerical validation at selected intervals,src/tia/experiments/export_paper_data.py,export_theory (table_validation.tex),tests/test_experiments.py,implemented,rows identical to the draft
+App. B,sensitivity,"eps grid, margin, fee ratio, eta",configs/sensitivity/*.yaml; src/tia/experiments/run_sensitivity.py,run_config,tests/test_experiments.py,implemented_with_synthetic_demo,
+App. C,hyperparameters,"PPO, TIA-PGD, adversarial training, CDZ margin",configs/default.yaml; src/tia/agents/sb3_ppo.py,PPOConfig,tests/test_agents.py,implemented,planned values from App. C
+Sec. 10 (Open science),artifact,anonymised code release,Makefile; scripts/make_anonymous_archive.py; ARTIFACT_APPENDIX.md,anonymous-archive,tests/test_anonymity.py,implemented,link to insert in the paper
+"Abstract / Secs. 4, 8",text numbers,measured numbers quoted in the text,src/tia/experiments/export_paper_data.py,theory_value_macros (values.tex),tests/test_experiments.py,implemented,authors must replace typed numbers by macros
+Plan,comparison points,"WRAP, VSAD, Clawdrain, Perninge 2023, deep-hedging attacks",,,,intentionally_out_of_scope,related work only in the draft
+Plan,novelty evidence and GPU plan,ICLR counts; single-GPU compute,,,,intentionally_out_of_scope,not code; EC2 guidance instead

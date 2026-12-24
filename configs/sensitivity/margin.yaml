@@ -1,0 +1,14 @@
+# Sensitivity (App. B): margin mu in {0.5, 1, 2} x default (default 0.1 = 10% of obs std).
+extends: ../default.yaml
+rq: sens_margin
+envs: {portfolio: {dts: grid, dt_select: finest}}
+evaluate_envs: [portfolio]
+controllers:
+  - {id: ppo, kind: ppo}
+  - {id: cdz_ppo_m005, kind: cdz, base: ppo, params: {margin: 0.05}}
+  - {id: cdz_ppo_m010, kind: cdz, base: ppo, params: {margin: 0.1}}
+  - {id: cdz_ppo_m020, kind: cdz, base: ppo, params: {margin: 0.2}}
+evaluate_controllers: [cdz_ppo_m005, cdz_ppo_m010, cdz_ppo_m020]
+evaluate_attacks: [tia_pgd, tia_adaptive]
+eps: [0.05]
+eval: {episodes: 100, certificate: true, detection: null}

@@ -1,0 +1,11 @@
+# Sensitivity (App. B): reward-loss budget eta in {0.5%, 1%, 5%} of clean return.
+extends: ../default.yaml
+rq: sens_eta
+envs: {portfolio: {dts: grid, dt_select: finest}}
+evaluate_envs: [portfolio]
+attacks:
+  - {id: tia_pgd_eta005, kind: tia_pgd, params: {steps: 10, step_frac: 0.25, dual_lr: 0.05, stealth_fraction: 0.005}}
+  - {id: tia_pgd_eta010, kind: tia_pgd, params: {steps: 10, step_frac: 0.25, dual_lr: 0.05, stealth_fraction: 0.01}}
+  - {id: tia_pgd_eta050, kind: tia_pgd, params: {steps: 10, step_frac: 0.25, dual_lr: 0.05, stealth_fraction: 0.05}}
+evaluate_controllers: [ppo, cdz_ppo]
+eps: [0.05]

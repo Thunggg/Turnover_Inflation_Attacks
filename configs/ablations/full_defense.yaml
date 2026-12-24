@@ -1,0 +1,4 @@
+# Table 2 row 'full_defense' alone (same settings as configs/rq5.yaml).
+extends: ../rq5.yaml
+rq: rq5_full_defense
+only_variants: [full_defense]

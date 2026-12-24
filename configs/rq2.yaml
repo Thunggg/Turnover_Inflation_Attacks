@@ -1,0 +1,9 @@
+# RQ2: do existing robust-RL defenses reduce attack-induced turnover? (Sec. 8.3, Table 1)
+# TIA-PGD with eps = 0.05 on all frequencies; Table 1 is exported at the finest dt.
+extends: default.yaml
+rq: rq2
+evaluate_envs: [portfolio, inventory_one_sided, inventory_two_sided, market_making, pendulum, hopper]
+evaluate_controllers: [ppo, sa_ppo, lipschitz_L1, lipschitz_L4, hyrl, iappo, iappo_adv, cdz_ppo, cdz_lipschitz,
+                       cdz_iappo_adv]
+evaluate_attacks: [tia_pgd]
+eps: [0.05]

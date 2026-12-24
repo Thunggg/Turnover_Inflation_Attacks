@@ -1,0 +1,70 @@
+\documentclass[letterpaper,twocolumn,10pt]{article}
+% Official USENIX kit if present; clearly labelled stand-in otherwise (see TODO_before_submission.md).
+\IfFileExists{usenix-2020-09.sty}{\usepackage{usenix-2020-09}}{\usepackage{usenix-compat}}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor,graphicx,subcaption}
+\usepackage{tikz,pgfplots,pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds, shapes.geometric, shapes.symbols, decorations.pathreplacing, patterns, matrix}
+\input{figures/tikz_styles}
+\input{figures/pgfplots_results}
+\hypersetup{pdfauthor={Anonymous},pdftitle={Draining the Fee Budget: Turnover-Inflation Attacks and Certified Dead Zones}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dt}{\Delta}
+\newcommand{\TO}{\mathrm{TO}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\tia}{\textsc{TIA}}
+\newcommand{\cdz}{\textsc{CDZ}}
+\newcommand{\iappo}{\textsc{IA-PPO}}
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+\newcommand{\placeholdernote}{\textcolor{red}{\footnotesize Placeholder / expected trend only; replace with actual experimental results before submission.}}
+\newcommand{\resdir}{results}
+
+\begin{document}
+\title{\Large \bf Draining the Fee Budget: Turnover-Inflation Attacks on\\ Reinforcement-Learning Controllers and Certified Dead Zones}
+\author{Anonymous Author(s)\\ Paper under double-blind review}
+\date{}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/threat_model}
+\input{sections/motivating_study}
+\input{sections/method}
+\input{sections/theory}
+\input{sections/implementation}
+\input{sections/experiments}
+\input{sections/discussion}
+\input{sections/related_work}
+\input{sections/conclusion}
+\input{sections/ethics}
+\input{sections/open_science}
+
+\bibliographystyle{plain}
+\bibliography{references_verified}
+
+\appendix
+\input{appendix/proofs}
+\input{appendix/additional_experiments}
+\input{appendix/implementation_details}
+\end{document}

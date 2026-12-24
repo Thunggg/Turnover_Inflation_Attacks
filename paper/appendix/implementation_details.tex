@@ -1,0 +1,21 @@
+\section{Implementation Details}
+\label{app:impl}
+
+\paragraph{Environments.}
+E1: log-price with Ornstein--Uhlenbeck expected return; observation (return signal, current weight); action target weight in $[-1,1]$; reward is risk-adjusted wealth change minus fees.
+E2: gamma-distributed, non-negative demand increments with mean and variance proportional to $\dt$; observation inventory level; action order quantity; costs: holding, backlog, fixed ordering cost.
+E3: mid-price Brownian, order arrivals with intensity decaying exponentially in the quote distance as in~\cite{avellaneda2008high}; observation (mid-price change, inventory, remaining fee budget); action (bid offset, ask offset); a re-quote is a change of either offset.
+E4: Gymnasium \texttt{Pendulum-v1} and \texttt{Hopper-v5} with frame skip scaled to set $\dt$.
+
+\paragraph{Hyperparameters (planned).}
+PPO: learning rate $3\cdot10^{-4}$, 2048 steps per update, batch size 64, 10 epochs, $\gamma=e^{-\beta\dt}$ with $\beta$ fixed per environment, GAE $\lambda=0.95$, clip range 0.2, two hidden layers of 64 $\tanh$ units.
+\tia{}-PGD: 10 signed gradient steps of size $\eps/4$; dual step size 0.05.
+Adversarial training: $\alpha_1=1$, $\alpha_2=0.1$, attacker refreshed every update.
+\cdz{}: margin $\mu$ equal to 10\% of the observation standard deviation.
+These are starting values to be tuned on a validation seed; final values will be reported.
+
+\paragraph{Licences.}
+Gymnasium and Stable-Baselines3 are distributed under the MIT licence and MuJoCo under Apache~2.0. \pending{Confirm licence statements against the installed versions.}
+
+\paragraph{Compute.}
+One GPU with 32\,GB of memory. PPO on these state-based tasks is CPU-bound; see the README for per-experiment time estimates.

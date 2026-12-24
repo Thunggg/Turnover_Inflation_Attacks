@@ -1,0 +1,10 @@
+# Synthetic demo of the whole pipeline (CPU, no torch, under a minute).
+# Output: synthetic smoke-test output, not a paper result.
+#   python scripts/run_synthetic_demo.py --config configs/synthetic_demo.yaml
+result_type: synthetic_smoke_test
+demo_id: synthetic_demo
+plots: true
+steps:
+  - {name: theory_checks, kind: verify_theory, fast: true, seed: 0}
+  - {name: theory_validation, kind: theory_validation, config: smoke/theory_validation_smoke.yaml}
+  - {name: scripted_grid, kind: run, config: smoke/scripted_smoke.yaml}

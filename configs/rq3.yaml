@@ -1,0 +1,10 @@
+# RQ3: does the dead zone keep action changes within its certificate, and what does it
+# cost in clean reward? (Sec. 8.4). Reports SW_N next to M_d(x) per episode.
+extends: default.yaml
+rq: rq3
+evaluate_envs: [portfolio, market_making, pendulum, hopper]   # level-semantics environments (audit P2)
+evaluate_controllers: [ppo, cdz_ppo, lipschitz_L1, cdz_lipschitz, iappo_adv, cdz_iappo_adv, iappo_adv_nohold,
+                       cdz_iappo_adv_nohold]
+evaluate_attacks: [tia_alt, tia_pgd]
+eps: [0.05]
+eval: {episodes: 100, certificate: true, detection: null}

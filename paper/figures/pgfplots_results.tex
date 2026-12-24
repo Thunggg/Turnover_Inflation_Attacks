@@ -1,0 +1,57 @@
+% All plots read CSV files written by code/. Source file is named next to each plot.
+% ---- Figure: frequency scaling (REAL, results/theory/thmA_frequency.csv) ----
+\newcommand{\figFrequency}{%
+\begin{tikzpicture}
+\begin{loglogaxis}[hs/axis, xlabel={decision frequency $1/\dt$}, ylabel={turnover on $[0,T]$},
+  log basis x=2, xtick={2,8,32,128,512,2048}, xticklabels={2,8,32,128,512,2048},
+  legend pos=north west, ymin=5, ymax=9000]
+\addplot[hs/att] table[col sep=comma, x=freq, y=to_att] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{raw policy, attacked}
+\addplot[hs/clean] table[col sep=comma, x=freq, y=to_clean] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{raw policy, clean}
+\addplot[hs/def] table[col sep=comma, x=freq, y=to_wr_att] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{dead zone, attacked}
+\addplot[hs/bound, restrict y to domain=0.5:20] table[col sep=comma, x=freq, y=lower_A] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{Thm.~\ref{thm:A} lower bound}
+\end{loglogaxis}
+\end{tikzpicture}}
+% ---- Figure: band phase transition (REAL, results/theory/thmB_phase.csv, thmB_frequency.csv) ----
+\newcommand{\figPhase}{%
+\begin{tikzpicture}
+\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.30\textwidth, xlabel={attack budget relative to band, $\eps/w$}, ylabel={interventions on $[0,T]$},
+  xmin=0, xmax=1, ymin=10, ymax=40000, legend pos=south east, name=left]
+\addplot[hs/att] table[col sep=comma, x=ratio, y=count, restrict expr to domain={\thisrow{dt}}{0.0005:0.002}] {\resdir/theory/thmB_phase.csv}; \addlegendentry{$\dt=10^{-3}$}
+\addplot[hs/other] table[col sep=comma, x=ratio, y=count, restrict expr to domain={\thisrow{dt}}{0.005:0.02}] {\resdir/theory/thmB_phase.csv}; \addlegendentry{$\dt=10^{-2}$}
+\addplot[hs/bound] table[col sep=comma, x=ratio, y=bound_i, restrict expr to domain={\thisrow{dt}}{0.0005:0.002}, unbounded coords=jump] {\resdir/theory/thmB_phase.csv}; \addlegendentry{Thm.~\ref{thm:B}(i) bound}
+\draw[black!60, densely dashed] (axis cs:0.5,10) -- (axis cs:0.5,40000);
+\node[font=\scriptsize, anchor=south west, rotate=90] at (axis cs:0.495,12) {$2\eps=w$};
+\end{semilogyaxis}
+\begin{loglogaxis}[hs/axis, width=0.47\textwidth, height=0.30\textwidth, at={($(left.east)+(1.6cm,0)$)}, anchor=west,
+  xlabel={decision frequency $1/\dt$}, ylabel={interventions on $[0,T]$}, log basis x=2,
+  xtick={8,32,128,512,2048}, xticklabels={8,32,128,512,2048}, legend pos=north west, ymin=5, ymax=60000]
+\addplot[hs/att] table[col sep=comma, x=freq, y=count_above] {\resdir/theory/thmB_frequency.csv}; \addlegendentry{$\eps=0.6w$ (above)}
+\addplot[hs/other] table[col sep=comma, x=freq, y=count_below] {\resdir/theory/thmB_frequency.csv}; \addlegendentry{$\eps=0.2w$ (below)}
+\addplot[hs/clean] table[col sep=comma, x=freq, y=count_clean] {\resdir/theory/thmB_frequency.csv}; \addlegendentry{clean}
+\addplot[hs/def] table[col sep=comma, x=freq, y=count_robust] {\resdir/theory/thmB_frequency.csv}; \addlegendentry{band $w+2\eps$, $\eps=0.6w$}
+\end{loglogaxis}
+\end{tikzpicture}}
+% ---- Figure: wrapper switch count (REAL, results/theory/thmA_frequency.csv) ----
+\newcommand{\figWrapper}{%
+\begin{tikzpicture}
+\begin{loglogaxis}[hs/axis, xlabel={decision frequency $1/\dt$}, ylabel={action changes on $[0,T]$},
+  log basis x=2, xtick={2,8,32,128,512,2048}, xticklabels={2,8,32,128,512,2048},
+  legend pos=north west, ymin=8, ymax=30000000, legend columns=1]
+\addplot[hs/att] table[col sep=comma, x=freq, y=sw_raw_att] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{raw policy, attacked}
+\addplot[hs/bound] table[col sep=comma, x=freq, y=boundC] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{Thm.~\ref{thm:C}(ii) bound}
+\addplot[hs/def] table[col sep=comma, x=freq, y=sw_wr_att] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{dead zone, attacked}
+\addplot[hs/clean] table[col sep=comma, x=freq, y=sw_wr_clean] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{dead zone, clean}
+\end{loglogaxis}
+\end{tikzpicture}}
+% ---- Figure: adaptive attacker (PLACEHOLDER, results/placeholder/rq4_adaptive.csv) ----
+\newcommand{\figAdaptive}{%
+\begin{tikzpicture}
+\begin{axis}[hs/axis, xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$}, ylabel={switches / certified bound},
+  xmin=0.5, xmax=2, ymin=0, ymax=2.9, legend style={at={(0.5,-0.34)}, anchor=north}]
+\addplot[hs/def] table[col sep=comma, x=ratio, y=cdz] {\resdir/placeholder/rq4_adaptive.csv}; \addlegendentry{\cdz{} (hypothesis)}
+\addplot[hs/att] table[col sep=comma, x=ratio, y=hyst] {\resdir/placeholder/rq4_adaptive.csv}; \addlegendentry{uncertified hysteresis (hypothesis)}
+\draw[black!60, densely dashed] (axis cs:1,0) -- (axis cs:1,2.1);
+\node[draw=hsRed, fill=white, text=hsRed, font=\scriptsize\bfseries, align=center, text width=0.72\columnwidth] at (axis cs:1.25,2.5)
+  {Placeholder / expected trend only; replace with actual experimental results before submission.};
+\end{axis}
+\end{tikzpicture}}

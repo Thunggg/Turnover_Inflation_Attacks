@@ -1,0 +1,4 @@
+# Table 2 row 'attack_black_box_alt' alone (same settings as configs/rq5.yaml).
+extends: ../rq5.yaml
+rq: rq5_attack_black_box_alt
+only_variants: [attack_black_box_alt]

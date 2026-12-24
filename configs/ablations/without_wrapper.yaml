@@ -1,0 +1,4 @@
+# Table 2 row 'without_wrapper' alone (same settings as configs/rq5.yaml).
+extends: ../rq5.yaml
+rq: rq5_without_wrapper
+only_variants: [without_wrapper]

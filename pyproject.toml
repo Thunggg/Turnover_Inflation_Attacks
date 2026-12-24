@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tia"
+version = "0.1.0"
+description = "Draining the Fee Budget: Turnover-Inflation Attacks on Reinforcement-Learning Controllers and Certified Dead Zones (artifact code)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Anonymous authors" }]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pandas>=2.1",
+  "gymnasium>=1.0",
+  "pyyaml>=6.0",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+rl = ["torch>=2.2", "stable-baselines3>=2.3"]
+mujoco = ["gymnasium[mujoco]>=1.0"]
+dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10", "types-PyYAML"]
+all = ["torch>=2.2", "stable-baselines3>=2.3", "gymnasium[mujoco]>=1.0", "pytest>=8", "ruff>=0.5", "mypy>=1.10", "types-PyYAML"]
+
+[project.scripts]
+tia = "tia.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+  "ignore::UserWarning:gymnasium.utils.env_checker",
+  "ignore::DeprecationWarning:pkg_resources",
+  "ignore:`torch.jit:FutureWarning",
+]
+markers = [
+  "rl: needs torch and stable-baselines3 (skipped when absent)",
+  "mujoco: needs mujoco (skipped when absent)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["_backup", "outputs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+ignore = ["E741", "B905"]
+
+[tool.mypy]
+# 3.12: numpy >= 2.3 ships stubs with 3.12 syntax; the code itself targets 3.11 (ruff target-version)
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = false
+no_implicit_optional = true
+check_untyped_defs = false
+exclude = ["_backup", "outputs"]
