@@ -15,13 +15,16 @@ import argparse
 import concurrent.futures
 import json
 import os
+import sys
 import time
 from typing import Dict, List
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 
 import pandas as pd
 import torch
 
-from config import RunConfig, get_preset
+from experiments.r02_config import RunConfig, get_preset
 from envs.portfolio_env import run_portfolio_experiment
 from envs.inventory_env import run_inventory_experiment
 from envs.market_making_env import run_market_making_experiment

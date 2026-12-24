@@ -5,9 +5,9 @@ import sys
 import numpy as np
 import torch
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 
-from agents.policies import ActorCriticPolicy
+from agents.r02_policies import ActorCriticPolicy
 from agents.wrappers import ActionWrapper
 from envs.control_envs import make_control_env
 from envs.portfolio_env import run_portfolio_experiment

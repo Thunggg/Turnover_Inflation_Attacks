@@ -3,7 +3,7 @@
 import numpy as np
 import torch
 
-from agents.policies import ActorCriticPolicy
+from agents.r02_policies import ActorCriticPolicy
 
 
 def batched_pgd_turnover_attack(

@@ -5,7 +5,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from agents.policies import ActorCriticPolicy
+from agents.r02_policies import ActorCriticPolicy
 from agents.wrappers import make_wrappers_for_policy
 from attacks.turnover_attacks import batched_pgd_turnover_attack
 from envs.control_envs import make_control_env
