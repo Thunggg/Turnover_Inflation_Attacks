@@ -1,6 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Controllers billed per action change can be drained through fees while task reward remains intact.
-Smooth policies cannot stop this high-frequency blow-up, and band policies fail abruptly past $2\eps=w$, whereas a certified dead zone---globally (\cdz{}) or via local interval bounds (\cdz{}-IBP)---bounds switches independently of frequency for all within-budget attacks.
-Our $41/41$ diffusion checks and 5-seed RL benchmark show that smooth baselines and noise-sized hysteresis fail, \tia{}-Rand and \tia{}-PGD evade observation and reward monitors, \iappo{}+adv.\ cuts $99.96\%$--$100\%$ of finest-grid financial $\Delta\TO$, and \cdz{}-IBP incurs zero violations across $1.65\times 10^6$ level switches ($\eps_{\mathrm{att}}\le\eps$) and $1.49\times 10^6$ impulse steps in $58$--$60\,\mu\mathrm{s}$/step while preserving converged net return on Portfolio ($+0.093$) and Hopper ($2{,}189$).
+Controllers billed per action change can be drained through fees while task reward stays intact.
+Smooth policies cannot stop this $1/\dt$ blow-up and band policies fail past $2\eps=w$, whereas a certified dead zone (\cdz{} or \cdz{}-IBP) bounds switches independently of $\dt$ for all within-budget attacks.
+Across $41/41$ diffusion checks and our 5-seed RL benchmark, smooth baselines and noise hysteresis fail, \tia{}-Rand and \tia{}-PGD evade monitors, \iappo{}+adv.\ cuts $99.96\%$--$100\%$ of finest-grid financial $\Delta\TO$, and \cdz{}-IBP achieves $0$ violations across $1.65\times 10^6$ level switches ($\eps_{\mathrm{att}}\le\eps$) and $1.49\times 10^6$ impulse steps in $58$--$60\,\mu\mathrm{s}$/step with converged net return $+0.093$ (Portfolio) and $2{,}189$ (Hopper).

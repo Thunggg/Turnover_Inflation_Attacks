@@ -175,4 +175,4 @@ However, \emph{\tia{}-Rand and \tia{}-PGD evade observation monitors} on stochas
 \noindent\textbf{Answer to RQ5:} every wrapper/margin/Lipschitz component is verified on active runs without freezing, and \tia{}-Rand/\tia{}-PGD evade observation and reward CUSUM monitors, requiring certified action-side defense.
 
 \paragraph{Independent PyTorch cross-validation (v2 suite).}
-Appendix~\ref{app:v2} reports a standalone 5-seed PyTorch/NumPy cross-validation ($\ell_2$-normed \cdz{}, \texttt{MultiActuator3D}, calibrated \iappo{}, Hopper at $[50,100,125,250]$\,Hz, Market Making $100\%$ survival, Exp~5 stealth detection), confirming our scaling, dead-zone, and evasion trends (Table~\ref{tab:v2}, Figures~\ref{fig:v2_port}--\ref{fig:v2_stealth}).
+Appendix~\ref{app:v2} validates scaling, dead-zone defense, and stealth evasion across 5 seeds on a standalone PyTorch/NumPy suite ($\ell_2$ \cdz{}, \texttt{MultiActuator3D}, calibrated \iappo{}, Hopper $[50,100,125,250]$\,Hz, Market Making $100\%$ survival; Table~\ref{tab:v2}, Figures~\ref{fig:v2_port}--\ref{fig:v2_stealth}).
