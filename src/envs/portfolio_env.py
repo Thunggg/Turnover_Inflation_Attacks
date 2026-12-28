@@ -8,7 +8,7 @@ import numpy as np
 def run_portfolio_experiment(
     freqs: List[int],
     eps_list: List[float],
-    n_episodes: int = 50,
+    n_episodes: int = 100,
     T: float = 1.0,
     L: float = 1.0,
     margin: float = 0.05,
@@ -41,6 +41,9 @@ def run_portfolio_experiment(
             xs = X_paths[:, ::stride]
 
             for w_name, tau in wrappers.items():
+                clean_base_q05 = None
+                clean_to_q95 = None
+
                 for attack_mode in ("clean", "turnover_pgd", "adaptive_boundary"):
                     a_prev = np.zeros(n_episodes, dtype=np.float64)
                     base_rew = np.zeros(n_episodes, dtype=np.float64)
@@ -80,6 +83,14 @@ def run_portfolio_experiment(
                         base_rew += (1.0 - (a_act - a_opt) ** 2) * dt
                         a_prev = a_act
 
+                    if attack_mode == "clean":
+                        # Calibrate 5% FPR thresholds (with small numerical epsilon for zero-variance clean base)
+                        clean_base_q05 = float(np.quantile(base_rew, 0.05)) - 1e-4
+                        clean_to_q95 = float(np.quantile(turnover, 0.95)) + 1e-9
+
+                    rew_det_rate = float(np.mean(base_rew < clean_base_q05))
+                    to_det_rate = float(np.mean(turnover > clean_to_q95))
+
                     rows.append({
                         "env": "portfolio",
                         "seed": seed,
@@ -95,5 +106,7 @@ def run_portfolio_experiment(
                         "switches": float(np.mean(switches)),
                         "fees": float(np.mean(fees)),
                         "net_reward": float(np.mean(base_rew - fees)),
+                        "reward_det_tpr": rew_det_rate,
+                        "turnover_det_tpr": to_det_rate,
                     })
     return rows

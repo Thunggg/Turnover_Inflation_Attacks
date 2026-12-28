@@ -1,11 +1,11 @@
-"""Aggregates per-seed CSV outputs into mean +/- std tables."""
+"""Aggregates per-seed CSV outputs into mean +/- std tables (Exp 1-4 + Exp 5 Stealth Detection)."""
 
 import os
 import pandas as pd
 
 
 def summarize_results(out_dir: str) -> str:
-    lines = ["=" * 88, "R02 EXPERIMENT SUMMARY TABLES (MULTI-SEED AGGREGATED)", "=" * 88]
+    lines = ["=" * 92, "R02 V2 EXPERIMENT SUMMARY TABLES (MULTI-SEED AGGREGATED)", "=" * 92]
 
     p_path = os.path.join(out_dir, "exp1_portfolio.csv")
     if os.path.exists(p_path):
@@ -16,6 +16,8 @@ def summarize_results(out_dir: str) -> str:
             turnover_std=("turnover", "std"),
             fees_mean=("fees", "mean"),
             net_rew_mean=("net_reward", "mean"),
+            rew_det_tpr=("reward_det_tpr", "mean"),
+            to_det_tpr=("turnover_det_tpr", "mean"),
         )
         g.to_csv(os.path.join(out_dir, "summary_exp1_portfolio.csv"), index=False)
         lines.append("\n[EXP 1] Portfolio (eps=max, clean vs turnover_pgd):")
@@ -55,17 +57,29 @@ def summarize_results(out_dir: str) -> str:
     if os.path.exists(r_path):
         df = pd.read_csv(r_path)
         g = df.groupby(["env", "eps", "freq", "policy_id", "attack"], as_index=False).agg(
+            L_exact=("L_exact", "mean"),
             return_mean=("return", "mean"),
             return_std=("return", "std"),
             turnover_mean=("turnover", "mean"),
             turnover_std=("turnover", "std"),
             switches_mean=("switches", "mean"),
             wear_mean=("wear_cost", "mean"),
+            rew_det_tpr=("reward_det_tpr", "mean"),
+            to_det_tpr=("turnover_det_tpr", "mean"),
         )
         g.to_csv(os.path.join(out_dir, "summary_exp4_rl_control.csv"), index=False)
-        lines.append("\n[EXP 4] RL Continuous Control (max freq, max eps):")
-        sub = g[(g["freq"] == g["freq"].max()) & (g["eps"] == g["eps"].max())]
-        lines.append(sub.to_string(index=False))
+
+        # Exp 5 dedicated stealth detection summary (highest freq per env, max eps)
+        det_rows = []
+        for env_name, sub_env in g.groupby("env"):
+            f_max = sub_env["freq"].max()
+            eps_max = sub_env["eps"].max()
+            det_rows.append(sub_env[(sub_env["freq"] == f_max) & (sub_env["eps"] == eps_max)])
+        det_df = pd.concat(det_rows, ignore_index=True)
+        det_df.to_csv(os.path.join(out_dir, "summary_exp5_stealth_detection.csv"), index=False)
+
+        lines.append("\n[EXP 4 & 5] RL Continuous Control + Stealth Detection (max freq per env, max eps):")
+        lines.append(det_df.to_string(index=False))
 
     report = "\n".join(lines)
     with open(os.path.join(out_dir, "summary_report.txt"), "w", encoding="utf-8") as f:

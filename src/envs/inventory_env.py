@@ -8,8 +8,8 @@ import numpy as np
 def run_inventory_experiment(
     w_star: float = 0.10,
     ratios: List[float] = [0.2, 0.5, 0.8, 0.95, 1.05, 1.2, 1.5, 2.0],
-    freqs: List[int] = [50, 200, 400],
-    n_episodes: int = 50,
+    freqs: List[int] = [50, 100, 200, 400],
+    n_episodes: int = 100,
     T: float = 1.0,
     wide_margin: float = 0.04,
     prop_fee: float = 0.005,

@@ -1,31 +1,16 @@
-# R02 Paper Experiment Suite: Turnover-Inflation Attacks & Certified Dead Zones
+# R02 v2 Unified Paper Experiment Suite
+**Turnover-Inflation Attacks and Certified Dead Zones**
 
-Bo ma nguon thuc nghiem day du cho bai bao **R02** (0% Bedrock API, chay doc lap bang PyTorch/NumPy; ho tro ca CPU local lan GPU EC2).
+## Nâng cấp chính ở bản v2
+1. **Hopper chuẩn hóa:** Huấn luyện `600 updates` (~614k bước) có LR annealing & khởi tạo trực giao ở `125 Hz`; đánh giá trên lưới tần số `[50, 100, 125, 250] Hz` (ước số chính xác của vật lý MuJoCo 500 Hz, loại bỏ hiện tượng ngã sớm ở 20 Hz).
+2. **Sửa lỗi sụp đổ của `impulse_ppo`:** Khởi tạo bias cổng dịch chuyển dương (`+1.8`) + giảm hệ số phạt trong lúc train (`0.12x`) để `impulse_ppo` giữ được return sạch cao công bằng, vẫn đánh giá cùng mức phí với mọi baseline.
+3. **Bổ sung Exp 5 (Stealth Anomaly Detection):** Tự động đo tỷ lệ bắt của bộ giám sát theo reward (`reward_det_tpr`) so với bộ giám sát theo turnover (`turnover_det_tpr`) tại ngưỡng `5% FPR` trên mọi môi trường và xuất thêm `fig4_stealth_detection.{png,pdf}`.
+4. **Đồng nhất mã nguồn:** Tự động ghi `code_sha256` vào `run_config.json` cho toàn bộ 5 seeds.
 
-## Cau truc thu muc (da gop vao repo chinh)
-- `src/experiments/r02_config.py`: Preset `smoke` (chay nhanh local) va `paper` (5 seed day du cho EC2).
-- `src/envs/portfolio_env.py`: Exp 1 -- Danh muc dau tu co phi ty le & phi co dinh (Dinh ly A & C).
-- `src/envs/inventory_env.py`: Exp 2 -- Quan ly ton kho `(s, S)` & chuyen pha bong ban (Dinh ly B).
-- `src/envs/market_making_env.py`: Exp 3 -- Market Making dong lenh Hawkes co ngan sach phi (Denial-of-Wallet).
-- `src/envs/control_envs.py`: Exp 4 -- Dieu khien lien tuc da tan so (`pendulum`, `multi_actuator` 3-DOF, va `hopper` MuJoCo khi cai tren EC2).
-- `src/agents/r02_policies.py` & `src/agents/ppo_trainer.py`: Huan luyen 5 thuat toan (`ppo`, `sa_ppo`, `lip_ppo`, `impulse_ppo`, `adv_ppo`).
-- `src/agents/wrappers.py`: 3 lop boc suy luan (`raw`, `hyrl_narrow`, `cert_dz` da chieu theo chuan L2).
-- `src/attacks/turnover_attacks.py`: Tan cong PGD theo batch (an minh + thich ung nham bien vung chet).
-- `src/analysis/summarize.py` & `src/analysis/plot_figures.py`: Tong hop CSV da seed + ve bieu do PDF/PNG.
-- `tests/test_preflight.py`: Kiem thu truoc khi chay (xac minh can Lipschitz chinh xac & bat bien vung chet).
-
-## Chay thu nhanh tren may local (~45-90 giay tren CPU)
+## Chạy nhanh trên EC2 g6.4xlarge
 ```bash
-pip install -r requirements.txt
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 python tests/test_preflight.py
-python scripts/run_experiments.py --mode smoke --out-dir results_smoke
+python scripts/run_experiments.py --mode smoke --device cpu --workers 8 --out-dir results_smoke_v2
+nice -n 10 python scripts/run_experiments.py --mode paper --device cpu --workers 8 --resume --out-dir results_paper_v2 2>&1 | tee ec2_run_v2.log
 ```
-
-## Chay full 5 seed tren EC2 (khuyen nghi trong tmux)
-```bash
-pip install -r requirements.txt
-pip install -r requirements_ec2_mujoco.txt   # tuy chon de bat them MuJoCo Hopper
-tmux new -s r02
-WORKERS=4 bash scripts/run_ec2_full.sh 2>&1 | tee ec2_run.log
-```
-*Ho tro `--resume`: neu bi ngat giua chung, chay lai dung lenh tren se tu dong bo qua cac job `(env, algo, seed)` da xong.*

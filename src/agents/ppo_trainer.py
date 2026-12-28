@@ -1,4 +1,4 @@
-"""Unified PPO trainer supporting: PPO, SA-PPO, Lip-PPO, Impulse-PPO, and Adv-PPO."""
+"""Unified PPO trainer (v2) with fixed Impulse-PPO calibration, Hopper LR annealing, and built-in stealth detection."""
 
 from typing import Dict, List
 import numpy as np
@@ -50,12 +50,13 @@ def train_rl_policy(
     algo: str,
     seed: int,
     train_freq: int = 50,
-    n_updates: int = 12,
-    rollout_steps: int = 256,
+    n_updates: int = 200,
+    rollout_steps: int = 1024,
     lip_budget: float = 8.0,
     adv_eps: float = 0.02,
     switch_cost_prop: float = 0.05,
     switch_cost_fixed: float = 0.01,
+    impulse_train_cost_scale: float = 0.12,
     device: str = "cpu",
 ) -> ActorCriticPolicy:
     np.random.seed(seed)
@@ -76,13 +77,24 @@ def train_rl_policy(
 
     _warmstart_stabilizer(policy, env_name, device=device, seed=seed)
 
-    optimizer = torch.optim.Adam(policy.parameters(), lr=3e-4)
+    base_lr = 3e-4 if env_name == "hopper" else 2.5e-4
+    optimizer = torch.optim.Adam(policy.parameters(), lr=base_lr, eps=1e-5)
     gamma, gae_lambda, clip_eps = 0.99, 0.95, 0.2
+    ppo_epochs = 8 if env_name == "hopper" else 4
+
+    # Calibrated training penalty for Impulse-PPO (prevents zero-action collapse on small-reward envs)
+    tr_prop = switch_cost_prop * impulse_train_cost_scale
+    tr_fixed = switch_cost_fixed * impulse_train_cost_scale
 
     obs = env.reset(seed=seed)
     a_prev = np.zeros(env.act_dim, dtype=np.float32)
 
     for upd in range(n_updates):
+        # Linear LR annealing improves Hopper stability & late-stage return
+        frac = 1.0 - (upd / max(1, n_updates))
+        for pg in optimizer.param_groups:
+            pg["lr"] = max(1e-5, base_lr * (0.15 + 0.85 * frac))
+
         obs_buf, act_buf, aprev_buf, logp_buf, rew_buf, val_buf, done_buf = [], [], [], [], [], [], []
         gate_act_buf, gate_logp_buf = [], []
 
@@ -113,7 +125,7 @@ def train_rl_policy(
             next_obs, rew, done, _ = env.step(a_np)
 
             if is_impulse and da > 1e-6:
-                rew -= (switch_cost_prop * da + switch_cost_fixed)
+                rew -= (tr_prop * da + tr_fixed)
 
             obs_buf.append(obs.copy())
             act_buf.append(a_sample.squeeze(0).cpu().numpy())
@@ -155,7 +167,7 @@ def train_rl_policy(
         old_g_logp_t = torch.as_tensor(np.asarray(gate_logp_buf), dtype=torch.float32, device=device)
 
         bs = min(128, rollout_steps)
-        for _ in range(4):
+        for _ in range(ppo_epochs):
             perm = torch.randperm(rollout_steps, device=device)
             for start in range(0, rollout_steps, bs):
                 idx = perm[start : start + bs]
@@ -172,7 +184,8 @@ def train_rl_policy(
                     g_ratio = torch.exp(new_g_logp - old_g_logp_t[idx])
                     g_s1 = g_ratio * adv_t[idx]
                     g_s2 = torch.clamp(g_ratio, 1.0 - clip_eps, 1.0 + clip_eps) * adv_t[idx]
-                    actor_loss = actor_loss - 0.5 * torch.min(g_s1, g_s2).mean()
+                    # Include small entropy bonus on gate so it doesn't prematurely saturate
+                    actor_loss = actor_loss - 0.3 * torch.min(g_s1, g_s2).mean() - 0.005 * g_dist.entropy().mean()
 
                 v_loss = nn.functional.mse_loss(policy.value(obs_t[idx]), ret_t[idx])
                 ent = dist.entropy().sum(dim=-1).mean()
@@ -201,7 +214,6 @@ def train_rl_policy(
 
     policy.project_lipschitz()
     policy.eval()
-    env.close()
     return policy
 
 
@@ -212,13 +224,19 @@ def evaluate_rl_policy(
     seed: int,
     freqs: List[int],
     eps_list: List[float],
-    n_episodes: int = 10,
+    n_episodes: int = 30,
     dz_margin: float = 0.05,
-    pgd_steps: int = 4,
+    pgd_steps: int = 10,
     switch_cost_prop: float = 0.05,
     switch_cost_fixed: float = 0.01,
     device: str = "cpu",
 ) -> List[Dict]:
+    """
+    Evaluates a trained deterministic policy across frequencies, epsilons, wrappers, and attacks.
+    Also computes built-in Stealth Anomaly Detection metrics calibrated at 5% FPR on clean episodes:
+      - reward_det_tpr   : P(attacked_return < q05_clean_return)   [low => stealthy!]
+      - turnover_det_tpr : P(attacked_turnover > q95_clean_turnover)
+    """
     L_bound = policy.exact_lipschitz_bound()
     rows: List[Dict] = []
 
@@ -228,6 +246,10 @@ def evaluate_rl_policy(
             for w_name, wrapper in wrappers.items():
                 if algo in ("sa_ppo", "impulse_ppo", "adv_ppo") and w_name != "raw":
                     continue
+
+                clean_ret_q05 = None
+                clean_to_q95 = None
+
                 for attack_mode in ("clean", "pgd_stealth", "pgd_adaptive"):
                     if attack_mode == "pgd_adaptive" and w_name == "raw":
                         continue
@@ -281,9 +303,12 @@ def evaluate_rl_policy(
                             if done:
                                 active[ep_i] = False
 
-                    for e in envs:
-                        e.close()
-                    del envs
+                    if attack_mode == "clean":
+                        clean_ret_q05 = float(np.quantile(ep_rets, 0.05)) - 1e-6
+                        clean_to_q95 = float(np.quantile(ep_tos, 0.95)) + 1e-6
+
+                    rew_det_tpr = float(np.mean(ep_rets < clean_ret_q05))
+                    to_det_tpr = float(np.mean(ep_tos > clean_to_q95))
 
                     rows.append({
                         "env": env_name,
@@ -302,5 +327,7 @@ def evaluate_rl_policy(
                         "turnover_std": float(np.std(ep_tos)),
                         "switches": float(np.mean(ep_sws)),
                         "wear_cost": float(np.mean(ep_wears)),
+                        "reward_det_tpr": rew_det_tpr,
+                        "turnover_det_tpr": to_det_tpr,
                     })
     return rows

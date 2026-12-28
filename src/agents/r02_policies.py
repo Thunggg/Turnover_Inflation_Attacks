@@ -1,8 +1,14 @@
-"""Actor-Critic architectures: Standard PPO, Spectral-Lipschitz PPO, and Impulse-Aware PPO."""
+"""Actor-Critic architectures: PPO, Spectral-Lipschitz PPO, and Impulse-Aware PPO."""
 
 from typing import Optional
+import numpy as np
 import torch
 import torch.nn as nn
+
+
+def _ortho_init(layer: nn.Linear, gain: float = 1.0) -> None:
+    nn.init.orthogonal_(layer.weight, gain=gain)
+    nn.init.constant_(layer.bias, 0.0)
 
 
 class ActorCriticPolicy(nn.Module):
@@ -25,24 +31,30 @@ class ActorCriticPolicy(nn.Module):
         self.a_fc1 = nn.Linear(obs_dim, hidden)
         self.a_fc2 = nn.Linear(hidden, hidden)
         self.a_out = nn.Linear(hidden, act_dim)
-        self.log_std = nn.Parameter(torch.full((act_dim,), -0.6))
+        _ortho_init(self.a_fc1, gain=np.sqrt(2.0))
+        _ortho_init(self.a_fc2, gain=np.sqrt(2.0))
+        _ortho_init(self.a_out, gain=0.1)
+
+        self.log_std = nn.Parameter(torch.full((act_dim,), -0.5))
 
         if impulse_aware:
-            self.gate_net = nn.Sequential(
-                nn.Linear(obs_dim + act_dim, hidden),
-                nn.Tanh(),
-                nn.Linear(hidden, 1),
-            )
+            g1 = nn.Linear(obs_dim + act_dim, hidden)
+            g2 = nn.Linear(hidden, 1)
+            _ortho_init(g1, gain=np.sqrt(2.0))
+            _ortho_init(g2, gain=0.1)
+            # Positive initial bias (+1.8 -> ~86% shift initially) prevents early freeze collapse
+            nn.init.constant_(g2.bias, 1.8)
+            self.gate_net = nn.Sequential(g1, nn.Tanh(), g2)
         else:
             self.gate_net = None
 
-        self.v_net = nn.Sequential(
-            nn.Linear(obs_dim, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, 1),
-        )
+        v1 = nn.Linear(obs_dim, hidden)
+        v2 = nn.Linear(hidden, hidden)
+        v3 = nn.Linear(hidden, 1)
+        _ortho_init(v1, gain=np.sqrt(2.0))
+        _ortho_init(v2, gain=np.sqrt(2.0))
+        _ortho_init(v3, gain=1.0)
+        self.v_net = nn.Sequential(v1, nn.Tanh(), v2, nn.Tanh(), v3)
 
     def actor_mean(self, obs: torch.Tensor) -> torch.Tensor:
         h = torch.tanh(self.a_fc1(obs))

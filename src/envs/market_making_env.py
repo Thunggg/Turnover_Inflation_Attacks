@@ -6,8 +6,8 @@ import numpy as np
 
 
 def run_market_making_experiment(
-    freqs: List[int] = [25, 100, 200],
-    n_episodes: int = 30,
+    freqs: List[int] = [25, 50, 100, 200, 400],
+    n_episodes: int = 60,
     T: float = 1.0,
     eps: float = 0.05,
     fee_budget: float = 0.25,

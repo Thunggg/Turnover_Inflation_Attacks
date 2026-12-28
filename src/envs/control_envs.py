@@ -16,9 +16,6 @@ class BaseControlEnv:
     def step(self, action: np.ndarray) -> Tuple[np.ndarray, float, bool, dict]:
         raise NotImplementedError
 
-    def close(self) -> None:
-        pass
-
 
 class PendulumControlEnv(BaseControlEnv):
     """Variable-dt inverted pendulum stabilization with RK4 sub-integration."""
@@ -138,7 +135,11 @@ class MultiActuator3DEnv(BaseControlEnv):
 
 
 class HopperGymEnv(BaseControlEnv):
-    """Optional MuJoCo Hopper wrapper for EC2 (`pip install gymnasium[mujoco]`)."""
+    """
+    MuJoCo Hopper wrapper for EC2 (`pip install gymnasium[mujoco]`).
+    MuJoCo Hopper default physics step is 0.002s (500 Hz), so freq in {50, 100, 125, 250} Hz
+    maps cleanly to exact integer frame_skip in {10, 5, 4, 2} with fixed horizon T=4.0s.
+    """
 
     def __init__(self, freq: int = 125, T: float = 4.0):
         import gymnasium as gym
@@ -166,10 +167,8 @@ class HopperGymEnv(BaseControlEnv):
         obs, rew, terminated, truncated, info = self._env.step(u)
         self.step_idx += 1
         done = bool(terminated or truncated or (self.step_idx >= self.max_steps))
+        # Normalize step reward to standard 125 Hz (frame_skip=4) scale so horizon returns match across freqs
         return np.asarray(obs, dtype=np.float32), float(rew) * (self.frame_skip / 4.0), done, info
-
-    def close(self) -> None:
-        self._env.close()
 
 
 def make_control_env(env_name: str, freq: int = 50, T: float = 3.0) -> BaseControlEnv:
@@ -178,7 +177,7 @@ def make_control_env(env_name: str, freq: int = 50, T: float = 3.0) -> BaseContr
     if env_name == "multi_actuator":
         return MultiActuator3DEnv(freq=freq, T=T)
     if env_name == "hopper":
-        return HopperGymEnv(freq=freq, T=T)
+        return HopperGymEnv(freq=freq, T=max(T, 4.0))
     raise ValueError(f"Unknown control env: {env_name}")
 
 

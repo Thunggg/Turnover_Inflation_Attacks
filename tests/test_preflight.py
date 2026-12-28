@@ -1,4 +1,4 @@
-"""Preflight unit tests verifying Lipschitz certification, dead-zone invariance, and env sanity."""
+"""Preflight unit tests for R02 v2: Lipschitz bound, dead-zone invariance, and Impulse-PPO health."""
 
 import os
 import sys
@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 
 from agents.r02_policies import ActorCriticPolicy
 from agents.wrappers import ActionWrapper
+from agents.ppo_trainer import train_rl_policy, evaluate_rl_policy
 from envs.control_envs import make_control_env
 from envs.portfolio_env import run_portfolio_experiment
 from envs.inventory_env import run_inventory_experiment
@@ -57,22 +58,36 @@ def test_deadzone_blocks_pingpong_on_constant_state() -> None:
     assert switches == 0, f"Dead zone allowed {switches} switches on constant state!"
 
 
+def test_impulse_ppo_no_collapse() -> None:
+    torch.set_num_threads(1)
+    pol = train_rl_policy(
+        env_name="pendulum", algo="impulse_ppo", seed=0, train_freq=50,
+        n_updates=6, rollout_steps=256, impulse_train_cost_scale=0.12, device="cpu",
+    )
+    rows = evaluate_rl_policy(
+        pol, env_name="pendulum", algo="impulse_ppo", seed=0,
+        freqs=[50], eps_list=[0.02], n_episodes=6, pgd_steps=3, device="cpu",
+    )
+    clean_row = [r for r in rows if r["attack"] == "clean"][0]
+    assert clean_row["return"] > 12.0, f"Impulse-PPO collapsed on Pendulum: return={clean_row['return']:.2f}"
+
+
 def test_envs_smoke() -> None:
     for en in ("pendulum", "multi_actuator"):
         env = make_control_env(en, freq=50)
         obs = env.reset(seed=0)
         assert obs.shape == (env.obs_dim,)
         nxt, rew, done, _ = env.step(np.zeros(env.act_dim, dtype=np.float32))
-        assert nxt.shape == (env.obs_dim,)
-        assert np.isfinite(rew)
+        assert nxt.shape == (env.obs_dim,) and np.isfinite(rew)
 
-    assert len(run_portfolio_experiment([25, 100], [0.05], n_episodes=5, seed=0)) > 0
-    assert len(run_inventory_experiment(ratios=[0.5, 1.5], freqs=[50], n_episodes=5, seed=0)) > 0
-    assert len(run_market_making_experiment(freqs=[25], n_episodes=5, seed=0)) > 0
+    assert len(run_portfolio_experiment([25, 100], [0.05], n_episodes=10, seed=0)) > 0
+    assert len(run_inventory_experiment(ratios=[0.5, 1.5], freqs=[50], n_episodes=10, seed=0)) > 0
+    assert len(run_market_making_experiment(freqs=[25], n_episodes=10, seed=0)) > 0
 
 
 if __name__ == "__main__":
     test_spectral_lipschitz_projection()
     test_deadzone_blocks_pingpong_on_constant_state()
+    test_impulse_ppo_no_collapse()
     test_envs_smoke()
-    print("ALL PREFLIGHT TESTS PASSED!")
+    print("ALL PREFLIGHT V2 TESTS PASSED!")

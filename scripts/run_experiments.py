@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 """
-Main CLI runner for the R02 Paper Experiment Suite:
+Main CLI runner for R02 v2 Unified Paper Experiment Suite:
     Turnover-Inflation Attacks and Certified Dead Zones
 
-Usage:
-    # Fast local CPU smoke test (~30-60s):
-    python run_experiments.py --mode smoke
-
-    # Full 5-seed paper run on EC2 (parallel across 4 workers):
-    python run_experiments.py --mode paper --workers 4 --resume
+Features in v2:
+  - Fixed Impulse-PPO training calibration (positive gate init + scaled training penalty)
+  - Hopper aligned to exact 500 Hz physics divisors [50, 100, 125, 250] Hz + 600 PPO updates w/ LR annealing
+  - Built-in Exp 5 Stealth Anomaly Detection (Reward vs Turnover monitor TPR @ 5% FPR)
+  - Automatic SHA-256 code fingerprint saved in run_config.json for reproducibility
 """
 
 import argparse
 import concurrent.futures
-import gc
+import hashlib
 import json
-import multiprocessing
 import os
 import sys
 import time
@@ -36,40 +34,57 @@ from analysis.summarize import summarize_results
 from analysis.plot_figures import generate_figures
 
 
+def _compute_code_hash(root_dir: str) -> str:
+    h = hashlib.sha256()
+    skip_parts = {"results", "outputs", "ec2_results", "r02_paper_experiments_v2", "__pycache__", ".git"}
+    for dirpath, _, filenames in sorted(os.walk(root_dir)):
+        rel_dir = os.path.relpath(dirpath, root_dir)
+        if any(part in skip_parts or part.startswith("results") for part in rel_dir.split(os.sep)):
+            continue
+        for fn in sorted(filenames):
+            if fn.endswith(".py"):
+                fp = os.path.join(dirpath, fn)
+                h.update(os.path.relpath(fp, root_dir).encode("utf-8"))
+                with open(fp, "rb") as f:
+                    h.update(f.read())
+    return h.hexdigest()
+
+
 def _append_or_write_csv(path: str, rows: List[Dict]) -> None:
     if not rows:
         return
     df = pd.DataFrame(rows)
-    if os.path.exists(path) and os.path.getsize(path) > 0:
-        df.to_csv(path, mode="a", header=False, index=False)
-    else:
-        df.to_csv(path, index=False)
+    if os.path.exists(path):
+        old = pd.read_csv(path)
+        df = pd.concat([old, df], ignore_index=True)
+    df.to_csv(path, index=False)
 
 
 def _rl_worker(task: dict) -> List[Dict]:
     torch.set_num_threads(1)
-    try:
-        torch.set_num_interop_threads(1)
-    except RuntimeError:
-        pass
     env_name = task["env_name"]
     algo = task["algo"]
     seed = task["seed"]
     cfg: RunConfig = task["cfg"]
     ckpt_path = task["ckpt_path"]
 
+    train_freq = cfg.rl_train_freq_by_env[env_name]
+    n_updates = cfg.rl_train_updates_by_env[env_name]
+    eval_freqs = cfg.rl_freqs_by_env[env_name]
+
     t0 = time.time()
     policy = train_rl_policy(
         env_name=env_name,
         algo=algo,
         seed=seed,
-        train_freq=50,
-        n_updates=cfg.rl_train_updates,
+        train_freq=train_freq,
+        n_updates=n_updates,
         rollout_steps=cfg.rl_rollout_steps,
         lip_budget=cfg.rl_lip_budget,
         adv_eps=max(cfg.rl_eps_list),
         switch_cost_prop=cfg.rl_switch_cost_prop,
         switch_cost_fixed=cfg.rl_switch_cost_fixed,
+        impulse_train_cost_scale=cfg.rl_impulse_train_cost_scale,
         device=cfg.device,
     )
     os.makedirs(os.path.dirname(ckpt_path), exist_ok=True)
@@ -80,7 +95,7 @@ def _rl_worker(task: dict) -> List[Dict]:
         env_name=env_name,
         algo=algo,
         seed=seed,
-        freqs=cfg.rl_freqs,
+        freqs=eval_freqs,
         eps_list=cfg.rl_eps_list,
         n_episodes=cfg.rl_eval_episodes,
         dz_margin=cfg.rl_dz_margin,
@@ -89,14 +104,15 @@ def _rl_worker(task: dict) -> List[Dict]:
         switch_cost_fixed=cfg.rl_switch_cost_fixed,
         device=cfg.device,
     )
-    del policy
-    gc.collect()
-    print(f"  [RL done] env={env_name} algo={algo} seed={seed} ({time.time() - t0:.1f}s)", flush=True)
+    print(
+        f"  [RL done] env={env_name:<14} algo={algo:<11} seed={seed} "
+        f"L={policy.exact_lipschitz_bound():.2f} ({time.time() - t0:.1f}s)"
+    )
     return rows
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="R02 Full Paper Experiment Suite")
+    p = argparse.ArgumentParser(description="R02 v2 Unified Paper Experiment Suite")
     p.add_argument("--mode", choices=["smoke", "paper"], default="smoke")
     p.add_argument(
         "--exps",
@@ -104,11 +120,13 @@ def parse_args() -> argparse.Namespace:
         choices=["portfolio", "inventory", "mm", "rl"],
         default=["portfolio", "inventory", "mm", "rl"],
     )
+    p.add_argument("--rl-envs", nargs="+", default=None, help="Override RL env list (e.g., hopper).")
+    p.add_argument("--rl-algos", nargs="+", default=None, help="Override RL algo list (e.g., impulse_ppo).")
     p.add_argument("--seeds", type=int, nargs="+", default=None)
     p.add_argument("--device", type=str, default="auto", help="auto | cpu | cuda")
-    p.add_argument("--workers", type=int, default=1, help="Parallel worker processes for RL jobs.")
-    p.add_argument("--out-dir", type=str, default="results")
-    p.add_argument("--resume", action="store_true", help="Skip already-completed RL (env, algo, seed) jobs.")
+    p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--out-dir", type=str, default=None)
+    p.add_argument("--resume", action="store_true")
     return p.parse_args()
 
 
@@ -117,21 +135,32 @@ def main() -> None:
     cfg = get_preset(args.mode, device=args.device)
     if args.seeds is not None:
         cfg.seeds = args.seeds
-    cfg.out_dir = args.out_dir
+    if args.rl_envs is not None:
+        cfg.rl_envs = args.rl_envs
+    if args.rl_algos is not None:
+        cfg.rl_algos = args.rl_algos
+    if args.out_dir is not None:
+        cfg.out_dir = args.out_dir
     cfg.resume = args.resume
 
     os.makedirs(cfg.out_dir, exist_ok=True)
     ckpt_dir = os.path.join(cfg.out_dir, "checkpoints")
     os.makedirs(ckpt_dir, exist_ok=True)
 
+    code_hash = _compute_code_hash(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    meta = dict(cfg.__dict__)
+    meta["code_sha256"] = code_hash
     with open(os.path.join(cfg.out_dir, "run_config.json"), "w", encoding="utf-8") as f:
-        json.dump(cfg.__dict__, f, indent=2)
+        json.dump(meta, f, indent=2)
 
     t_start = time.time()
-    print(f"=== R02 Suite | mode={cfg.mode} | seeds={cfg.seeds} | device={cfg.device} | workers={args.workers} ===", flush=True)
+    print(
+        f"=== R02 v2 Suite | mode={cfg.mode} | seeds={cfg.seeds} | device={cfg.device} "
+        f"| workers={args.workers} | hash={code_hash[:12]} ==="
+    )
 
     if "portfolio" in args.exps:
-        print("\n[1/4] Running Exp 1: Portfolio with proportional & fixed fees...", flush=True)
+        print("\n[1/4] Running Exp 1: Portfolio with proportional & fixed fees + stealth detection...")
         all_rows = []
         for s in cfg.seeds:
             all_rows.extend(
@@ -148,11 +177,9 @@ def main() -> None:
                 )
             )
         pd.DataFrame(all_rows).to_csv(os.path.join(cfg.out_dir, "exp1_portfolio.csv"), index=False)
-        del all_rows
-        gc.collect()
 
     if "inventory" in args.exps:
-        print("\n[2/4] Running Exp 2: (s, S) Inventory & No-Trade Band Phase Transition...", flush=True)
+        print("\n[2/4] Running Exp 2: (s, S) Inventory & No-Trade Band Phase Transition...")
         all_rows = []
         for s in cfg.seeds:
             all_rows.extend(
@@ -166,11 +193,9 @@ def main() -> None:
                 )
             )
         pd.DataFrame(all_rows).to_csv(os.path.join(cfg.out_dir, "exp2_inventory.csv"), index=False)
-        del all_rows
-        gc.collect()
 
     if "mm" in args.exps:
-        print("\n[3/4] Running Exp 3: Hawkes Market Making with Fee Budget...", flush=True)
+        print("\n[3/4] Running Exp 3: Hawkes Market Making with Fee Budget...")
         all_rows = []
         for s in cfg.seeds:
             all_rows.extend(
@@ -187,25 +212,23 @@ def main() -> None:
                 )
             )
         pd.DataFrame(all_rows).to_csv(os.path.join(cfg.out_dir, "exp3_market_making.csv"), index=False)
-        del all_rows
-        gc.collect()
 
     if "rl" in args.exps:
-        print("\n[4/4] Running Exp 4: RL Continuous Control (PPO / SA-PPO / Lip-PPO / Impulse-PPO / Adv-PPO)...", flush=True)
+        print("\n[4/4] Running Exp 4 & 5: RL Continuous Control + Stealth Detection...")
         rl_csv = os.path.join(cfg.out_dir, "exp4_rl_control.csv")
         completed_keys = set()
         if cfg.resume and os.path.exists(rl_csv):
             prev_df = pd.read_csv(rl_csv)
             for _, r in prev_df[["env", "algo", "seed"]].drop_duplicates().iterrows():
                 completed_keys.add((str(r["env"]), str(r["algo"]), int(r["seed"])))
-            print(f"  [resume] Found {len(completed_keys)} completed (env, algo, seed) jobs.")
+            print(f"  [resume] Skipping {len(completed_keys)} completed (env, algo, seed) jobs.")
         elif os.path.exists(rl_csv):
             os.remove(rl_csv)
 
         active_envs = []
         for en in cfg.rl_envs:
             if en == "hopper" and not is_hopper_available():
-                print("  [note] Gymnasium MuJoCo Hopper not installed locally; skipping 'hopper'. Install `gymnasium[mujoco]` on EC2.")
+                print("  [note] Gymnasium MuJoCo Hopper not installed locally; skipping 'hopper'.")
                 continue
             active_envs.append(en)
 
@@ -223,26 +246,16 @@ def main() -> None:
                         "ckpt_path": os.path.join(ckpt_dir, f"{en}_{algo}_s{s}.pt"),
                     })
 
-        total_tasks = len(tasks)
-        print(f"  [RL queue] {total_tasks} pending jobs (workers={args.workers})", flush=True)
-        if args.workers <= 1 or total_tasks <= 1:
+        print(f"  Queued {len(tasks)} RL jobs across envs={active_envs}, algos={cfg.rl_algos}.")
+        if args.workers <= 1 or len(tasks) <= 1:
             torch.set_num_threads(1)
-            for idx, t in enumerate(tasks, 1):
+            for t in tasks:
                 rows = _rl_worker(t)
                 _append_or_write_csv(rl_csv, rows)
-                del rows
-                gc.collect()
-                print(f"  [progress] {idx}/{total_tasks} saved", flush=True)
         else:
-            pool_kwargs = {"max_workers": args.workers, "mp_context": multiprocessing.get_context("spawn")}
-            with concurrent.futures.ProcessPoolExecutor(**pool_kwargs) as ex:
-                futs = {ex.submit(_rl_worker, t): t for t in tasks}
-                for idx, fut in enumerate(concurrent.futures.as_completed(futs), 1):
-                    rows = fut.result()
+            with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as ex:
+                for rows in ex.map(_rl_worker, tasks):
                     _append_or_write_csv(rl_csv, rows)
-                    del rows
-                    gc.collect()
-                    print(f"  [progress] {idx}/{total_tasks} saved", flush=True)
 
     print("\n[Post-processing] Aggregating summary tables and plotting figures...")
     report = summarize_results(cfg.out_dir)
