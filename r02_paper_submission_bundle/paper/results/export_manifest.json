@@ -1,0 +1,114 @@
+{
+  "files": [
+    "results/rl/ablation.csv",
+    "results/rl/ablation.tex",
+    "results/rl/main_table.csv",
+    "results/rl/main_table.tex",
+    "results/rl/rq1_scaling.csv",
+    "results/rl/rq3_certificate.csv",
+    "results/rl/rq4_adaptive.csv",
+    "results/rl/rq4_adaptive_all.csv",
+    "results/rl/rq5_detection.csv",
+    "results/rl/sensitivity_sens_eps.csv",
+    "results/rl/sensitivity_sens_eta.csv",
+    "results/rl/sensitivity_sens_fee_ratio.csv",
+    "results/rl/sensitivity_sens_margin.csv",
+    "results/theory/table_validation.tex",
+    "results/theory/thmA_frequency.csv",
+    "results/theory/thmB_frequency.csv",
+    "results/theory/thmB_phase.csv",
+    "results/theory/values.tex"
+  ],
+  "runs": [
+    {
+      "code_version": {
+        "content_hash": "254cd43cce75eeb86533156125a8bfa29e3613532528aacbcbb65cf05195f013",
+        "git_commit": null
+      },
+      "config_rq": "theory_validation",
+      "end_time": "2026-12-25T17:00:28+00:00",
+      "run_id": "theory_main"
+    },
+    {
+      "code_version": {
+        "content_hash": "254cd43cce75eeb86533156125a8bfa29e3613532528aacbcbb65cf05195f013",
+        "git_commit": null
+      },
+      "config_rq": "rq1",
+      "end_time": "2026-12-26T10:42:03+00:00",
+      "run_id": "rq1_main"
+    },
+    {
+      "code_version": {
+        "content_hash": "8cacbabaa9dee3bb648e2e3a99d673ca8caa593aa6ee052dfd9ef72b2498b1f3",
+        "git_commit": null
+      },
+      "config_rq": "rq2",
+      "end_time": "2026-12-27T09:16:15+00:00",
+      "run_id": "rq2_main"
+    },
+    {
+      "code_version": {
+        "content_hash": "8cacbabaa9dee3bb648e2e3a99d673ca8caa593aa6ee052dfd9ef72b2498b1f3",
+        "git_commit": null
+      },
+      "config_rq": "rq3",
+      "end_time": "2026-12-27T15:28:40+00:00",
+      "run_id": "rq3_main"
+    },
+    {
+      "code_version": {
+        "content_hash": "8cacbabaa9dee3bb648e2e3a99d673ca8caa593aa6ee052dfd9ef72b2498b1f3",
+        "git_commit": null
+      },
+      "config_rq": "rq4",
+      "end_time": "2026-12-27T17:39:21+00:00",
+      "run_id": "rq4_main"
+    },
+    {
+      "code_version": {
+        "content_hash": "8cacbabaa9dee3bb648e2e3a99d673ca8caa593aa6ee052dfd9ef72b2498b1f3",
+        "git_commit": null
+      },
+      "config_rq": "rq5",
+      "end_time": "2026-12-27T18:38:59+00:00",
+      "run_id": "rq5_main"
+    },
+    {
+      "code_version": {
+        "content_hash": "8cacbabaa9dee3bb648e2e3a99d673ca8caa593aa6ee052dfd9ef72b2498b1f3",
+        "git_commit": null
+      },
+      "config_rq": "sens_eps",
+      "end_time": "2026-12-27T19:05:43+00:00",
+      "run_id": "sens_eps_main"
+    },
+    {
+      "code_version": {
+        "content_hash": "8cacbabaa9dee3bb648e2e3a99d673ca8caa593aa6ee052dfd9ef72b2498b1f3",
+        "git_commit": null
+      },
+      "config_rq": "sens_margin",
+      "end_time": "2026-12-27T19:22:32+00:00",
+      "run_id": "sens_margin_main"
+    },
+    {
+      "code_version": {
+        "content_hash": "8cacbabaa9dee3bb648e2e3a99d673ca8caa593aa6ee052dfd9ef72b2498b1f3",
+        "git_commit": null
+      },
+      "config_rq": "sens_fee_ratio",
+      "end_time": "2026-12-27T20:20:54+00:00",
+      "run_id": "sens_fee_main"
+    },
+    {
+      "code_version": {
+        "content_hash": "8cacbabaa9dee3bb648e2e3a99d673ca8caa593aa6ee052dfd9ef72b2498b1f3",
+        "git_commit": null
+      },
+      "config_rq": "sens_eta",
+      "end_time": "2026-12-27T20:34:07+00:00",
+      "run_id": "sens_eta_main"
+    }
+  ]
+}

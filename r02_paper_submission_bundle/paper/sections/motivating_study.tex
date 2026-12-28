@@ -1,0 +1,25 @@
+\section{Motivating Study}
+\label{sec:motivation}
+
+Before any learning is involved, a ten-line simulation shows the effect and its scaling.
+We take a scalar state with bounded mean-reverting drift, $dx_t=-\mathrm{clip}(x_t,-2,2)\,dt+dW_t$, and the linear policy $\pi(x)=Lx$ with $L=1$, which stands for the locally linear response of a smooth learned policy.
+The adversary uses the simplest black-box attack, $\delta_k=(-1)^k\eps$ with $\eps=0.05$ (about 7\% of the stationary standard deviation of $x$).
+We sweep the decision interval from $\dt=2^{-1}$ to $2^{-12}$ on a horizon $T=10$ and average over 5 seeds of 300 paths each.
+
+\begin{figure}[t]
+\centering
+% source: results/theory/thmA_frequency.csv (code/tia/theory_sim.py)
+\figFrequency
+\caption{\textbf{Attacked turnover grows like $1/\dt$; clean turnover grows like $1/\sqrt{\dt}$; a dead zone removes the dependence on the attack.} Linear policy on a controlled diffusion, $\eps=0.05$, $T=10$; mean over 5 seeds (standard deviations are below 0.3 and not visible). The dash-dotted line is the pathwise lower bound of Theorem~\ref{thm:A}. Numerical validation, not an RL benchmark result.}
+\label{fig:frequency}
+\end{figure}
+
+Figure~\ref{fig:frequency} shows three regimes.
+At low frequency the state moves more between two decisions than the adversary can shift it, and the attack is invisible in turnover (12.96 against 12.85 at $\dt=1/2$).
+Once $\sqrt{\dt}$ falls below $\eps$, attacked turnover follows $2L\eps T/\dt$: at $\dt=2^{-12}$ it is $4{,}096$ against $511$ clean, a factor $8.0$, and the factor doubles with every fourfold increase in frequency.
+Throughout, the tracking loss $\int_0^T(a_t-\pi(x_t))^2dt$, our proxy for the loss of task reward, stays at $(L\eps)^2T=0.025$.
+A monitor that watches reward sees a constant, small degradation; the fee meter sees a cost that grows without bound in the frequency.
+
+The same figure previews the defense.
+With a dead zone of threshold $\tau=2L\eps+0.1L$, attacked turnover is $88$ at $\dt=2^{-12}$, which is $46$ times lower than without it and below even the clean turnover of the raw policy, at a tracking loss of $0.048$.
+Sections~\ref{sec:design} and~\ref{sec:theory} explain both observations.

@@ -8,9 +8,7 @@ The objective is the victim's return.
 Three lines change the objective.
 Tretschk et al.\ impose an arbitrary adversarial reward on the agent~\cite{tretschk2018sequential}.
 Liu et al.\ attack safe RL by maximising a safety cost or, counter-intuitively, the reward~\cite{liu2023saferl}; their cost is a function of state and action, not of action \emph{changes}, and frequency plays no role.
-Illusory attacks constrain detectability~\cite{franzmeyer2024illusory}, which is close in spirit to our reward-loss constraint.
-Temporally coupled perturbations~\cite{liang2024grad} restrict how fast the perturbation may vary; our alternating attack is the opposite extreme and would be excluded by such a constraint, which suggests that temporal-coupling assumptions matter for cost objectives.
-In power systems, observation perturbations against an RL agent have been shown to raise consumption~\cite{brodamilian2024bifurcation}, and timeseries perturbations can raise the cost of model-based controllers~\cite{li2022modelbased}; neither targets switching cost or studies frequency.
+Illusory attacks constrain detectability~\cite{franzmeyer2024illusory}, close in spirit to our stealth budget. Temporally coupled perturbations~\cite{liang2024grad} limit variation speed, excluding our alternating attack. Observation perturbations in power-system RL~\cite{brodamilian2024bifurcation} and time-series perturbations on model-based controllers~\cite{li2022modelbased} raise operating cost, but neither targets switching cost nor studies frequency.
 
 \paragraph{Robust and certified RL.}
 Regularisation-based defenses~\cite{zhang2020samdp,oikarinen2021radial,liang2022wocar,shen2020smooth}, Bellman-error training~\cite{li2024cardqn} and smoothing certificates~\cite{wu2022crop,kumar2022policy,sun2024sdqn,wang2025camp} bound return or per-step action stability under $\ell_p$ perturbations, per discrete step.
@@ -37,10 +35,5 @@ Algorithmic-complexity attacks~\cite{crosby2003denial}, denial of wallet in serv
 Wear-out attacks on actuators in industrial control systems pursue a similar goal~\cite{pasikhani2026baiting}.
 \tia{} brings this objective to RL controllers and adds the frequency dimension.
 
-\paragraph{Switching costs in online learning.}
-RL theory studies the cost of switching \emph{policies} during learning~\cite{bai2019switching,shi2023switching}.
-That is a property of the learning algorithm; we study action changes of a fixed deployed policy under attack.
-
-\paragraph{Sensor attacks on control systems.}
-False-data injection and stealthy sensor attacks are well studied for conventional controllers~\cite{liu2009false,mo2009secure,teixeira2012attack,teixeira2015secure,urbina2016limiting,giraldo2018survey}, with detection as the main defense.
-Our stealth constraint follows that tradition; the attack objective and the learned-policy setting differ.
+\paragraph{Switching costs and sensor attacks.}
+Online-learning theory bounds \emph{policy}-switching costs during training~\cite{bai2019switching,shi2023switching}, whereas we bound action changes of a fixed deployed policy. False-data injection and stealthy sensor attacks on conventional controllers~\cite{liu2009false,mo2009secure,teixeira2012attack,teixeira2015secure,urbina2016limiting,giraldo2018survey} focus on detection; our stealth constraint adapts that model to learned policies and switching costs.

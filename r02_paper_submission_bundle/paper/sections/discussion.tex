@@ -1,0 +1,32 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\paragraph{What is and is not new in the defense.}
+Hysteresis, dead bands and event-triggered updates are classical~\cite{goebel2009hybrid,tabuada2007event,astrom2002comparison}, and no-trade bands are the textbook answer to transaction costs~\cite{davis1990portfolio}.
+We do not claim the mechanism.
+The contributions are the adversarial objective, the two results that say when the standard remedies fail (Theorems~\ref{thm:A} and~\ref{thm:B}), and the choice of threshold with a frequency-independent certificate (Theorem~\ref{thm:C}).
+
+\paragraph{Assumptions.}
+Theorem~\ref{thm:A}(ii) needs local monotonicity along one direction on a region the closed loop visits with positive frequency; we give no method to verify this for a network other than estimating the slope numerically.
+The reward bounds rest on Assumption~\ref{ass:q}, which we empirically audit across 150 trained FQE critics (Table~\ref{tab:a4}) rather than prove formally for deep networks.
+Theorem~\ref{thm:B} and Proposition~\ref{prop:band} cover a one-dimensional reset band with fixed cost; multi-asset no-trade regions and proportional-cost reflection are left open.
+Theorem~\ref{thm:C} needs a valid Lipschitz bound; a loose bound makes the threshold, and hence the clean loss, larger than necessary.
+
+\paragraph{Cost of holding.}
+A dead zone delays reactions.
+In tasks where a late action is unsafe, for example a balance recovery in locomotion, a fixed threshold may be unacceptable; state-dependent thresholds or an override on large state changes are natural extensions and are not analysed here.
+The wrapper also assumes that holding the previous action is always feasible.
+
+\paragraph{Budget misspecification.}
+The certificate is for a known $\eps$.
+If the true budget exceeds $\tau/(2L)$ nothing is guaranteed, and by Remark~\ref{rem:threshold} failure can be abrupt.
+A turnover monitor (RQ5) would at least reveal such a violation quickly.
+
+\paragraph{Lipschitz tightness, \cdz{}-IBP, and remaining trade-offs.}
+While global \cdz{} holds with zero violations across all $160$ wrapped cells, layer-product norms $\hat L\in[21.6,327.4]$ on unconstrained MLPs freeze the held action and hurt clean return on Hopper ($955\!\to\!40.3$) and Market Making ($-5.61\!\to\!-256$).
+Local box separation (\cdz{}-IBP, Proposition~\ref{prop:ibp}) eliminates freezing with zero violations across $2.61\times 10^6$ switches---achieving Hopper return $1{,}200$ at $\dt=0.002$ and $1{,}867$ at $\dt=0.008$ while cutting $\Delta\TO$ $92\%$--$93\%$, and matching or exceeding raw PPO on Portfolio and converged Market Making.
+Tighter relaxations (CROWN/LipSDP) can shrink overhead further on unconstrained MLPs, and both the converged ($\dt_0/4$, Appendix~\ref{app:exp}) and finest ($\dt_0/16$) regimes yield identical defense rankings.
+
+\paragraph{Observation-stream filtering vs.\ action-side certificates.}
+Second-difference CUSUM catches naive square-wave \tia{}-Alt on noise-free Pendulum ($100\%$) and Portfolio ($82.4\%$), but white-noise \tia{}-Rand and critic-guided \tia{}-PGD drop observation-detector hit rates to $16.8\%$--$27.4\%$ on Portfolio and $0\%$--$14.6\%$ on 11D Hopper.
+Input monitoring is therefore a useful defense-in-depth layer, but cannot replace certified action-side wrappers (\cdz{}/\cdz{}-IBP).

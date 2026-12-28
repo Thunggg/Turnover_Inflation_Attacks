@@ -1,0 +1,30 @@
+# Math audit
+
+All results were derived for this manuscript (the plan lists them as conjectures). Proofs were written out in Appendix A and re-read line by line; the three theorems were also checked numerically (`code/tia/theory_sim.py`). **No second person or formal tool has checked the proofs.** Treat them as complete drafts that need an independent read.
+
+| Label | Statement (short) | Assumptions | Proof status | External results used | Possible gap | Units / dimension | Constants and asymptotics | Too strong? | Revision made |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Lemma 1 | E‖x_t - x_s‖_inf <= b(t-s) + sigma sqrt(t-s) | Ass. 1 | complete | Ito isometry, Jensen (standard) | none found | length = speed x time + vol x sqrt(time): consistent | sigma is a Frobenius bound, so the constant is dimension-free but can be loose | no | - |
+| Lemma 2 | E[#moves >= c] <= V/c^2 | L2 martingale, stopping times | complete | optional stopping for bounded stopping times, orthogonality of martingale increments (standard) | needs the times to be stopping times: this is why Thm B(i) and C(ii) assume an adapted attacker | count = length^2 / length^2 | no hidden constant | no | - |
+| Lemma 3 | return loss <= l_Q Lambda (1/beta + dt) | Ass. 4 | complete | telescoping (performance-difference identity), proved inline | needs bounded V and a Markov plant; infinite-horizon discounted return only | l_Q has units return / (time x action) | dt/(1 - e^{-beta dt}) <= 1/beta + dt verified | no | - |
+| Thm A(i) | E[TO] <= (T/dt) L (2 eps + rho) | Ass. 1, 2 | complete | Lemma 1 | none | action = L x length | - | no | - |
+| Thm A(ii) | alternating attack: E[TO] >= (T/dt)(2 l eps p - L rho) | Ass. 1, 2, 3 | complete | Lemma 1 | the occupancy p is assumed under attack, not derived; for open-loop or weakly coupled plants it is easy to check, in closed loop it is an assumption | same | lower bound is non-trivial only when sqrt(dt) is small relative to eps | no: stated as a bound for one explicit attack | plan's constant "c L" replaced by "l p" with l <= L |
+| Thm A(iii) | reward loss <= l_Q L eps (1/beta + dt) | Ass. 2, 4 | complete | Lemma 3 | Ass. 4 is not verified for learned policies; stated as a limitation | - | uniform in dt | no | plan's "O(L eps)" given an explicit constant |
+| Cor. 1 | budget B at dt <= dt_0 requires l p <= B dt/(eps T) | as Thm A(ii) | complete | - | first draft said "for all dt <= dt_0" in a way that hid the dependence of dt_0 on l, p; restated | - | - | was ambiguous | restated with dt_0 defined first |
+| Thm B(i) | 2 eps < w: E[SW] <= 1 + sigma^2 T/(w - 2 eps)^2 | martingale-difference noise, adapted attack, reset band | complete | Lemma 2 | scalar, driftless noise only; drift would add a term as in Thm C(ii) | count | bound diverges as 2 eps -> w, consistent with the transition; not claimed tight | no | - |
+| Thm B(ii) | 2 eps >= w: interventions at every step after kappa_0 on the event A_m | same model, explicit attack | complete | Gaussian tail bound (standard) | the statement is conditional on A_m and on kappa_0; the expected first-intervention time is discussed in words, not bounded | - | P(A_m^c) <= 2N exp(-m^2/(2 sigma^2 dt)) -> 0 as dt -> 0 for m > 0; at m = 0 (exactly 2 eps = w) the bound is void | no | first draft claimed an unconditional expectation bound; replaced by the pathwise statement on A_m |
+| Prop. 1 | g(w) = K sigma^2/w^2 + h w^2/6; excess (h/6)(w^2 - w*^2)^2/w^2; w* + 2 eps costs <= (8h/3) eps^2 | Brownian deviation, continuous monitoring, fixed cost only | complete | Dynkin's formula, renewal-reward theorem (standard) | clean cost is for continuous monitoring, the attacked count bound is discrete-time: the two are combined in one sentence and the text says so | cost rate | exact formula | no | plan's "max(w*, 2 eps + margin)" covered by the same formula; w* + 2 eps highlighted |
+| Prop. 2 | one-sided (s,S): #orders <= (D_T + (S + eps - x_0)_+)/(S - s) | non-negative demand | complete | - | fails if demand increments can be negative (returns); the environment was changed to gamma demand to match | count | - | no | new result, not in the plan |
+| Thm C(i) | SW <= M_d(x) pathwise; <= vT/d for bounded speed | Ass. 2, tau > 2 L eps | complete | - | needs a valid global L on the operating region; with a local bound the statement holds only while the state stays in that region | count | independent of dt | no | - |
+| Thm C(ii) | E[SW] <= 2 b T/d + 4 sigma^2 T/d^2 (adapted); 4 b T/d + 16 sigma^2 T/d^2 (anticipating) | Ass. 1, 2 | complete | Lemma 2 | conservative: about 10x above the measured count in the validation | count | - | no ("tight" is not claimed) | - |
+| Thm C(iii) | reward loss <= l_Q (tau + L eps)(1/beta + dt) | Ass. 2, 4 | complete | Lemma 3 | same as Thm A(iii) | - | - | no | - |
+| Remark 1 | tau < 2 l eps: wrapper keeps switching under the alternating attack | Ass. 3 | argument in text, not a theorem | - | first draft said "switches at every step"; this needs a previous switch, restated | - | necessity is claimed only for l = L and "up to one state increment" | was too strong | restated |
+| Remark on local time | relation of M_d to downcrossings and local time | - | context only, no proof | Levy's downcrossing theorem (not applied) | theorem numbers not pinned | - | - | no | marked TODO |
+
+## Numerical cross-checks (real runs)
+
+- Thm A: measured attacked turnover lies between the pathwise lower bound and the upper bound at all 12 frequencies; ratio to clean reaches 8.0 at dt = 2^-12; tracking loss equals (L eps)^2 T = 0.025.
+- Thm B(i): measured counts are below 1 + sigma^2 T/(w - 2 eps)^2 for all eps/w < 0.5 (for example 36.9 <= 41 at eps = 0, 279 <= 4001 at eps/w = 0.45).
+- Thm B(ii): 9,865 of 10,000 steps at eps/w = 0.6, dt = 10^-3.
+- Prop. 1: band w + 2 eps under attack gives 17 interventions, below the clean count of the original band (38) and below 41.
+- Thm C: 414 action changes under attack against a bound of 4,400; flat in frequency.

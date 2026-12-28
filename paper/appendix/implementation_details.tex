@@ -24,4 +24,4 @@ Executed with Python~3.12.3, PyTorch~2.16.0+cpu (BSD-3-Clause), Gymnasium~1.4.0 
 
 \paragraph{Compute and runtime.}
 Executed on an AWS EC2 \texttt{g6.4xlarge} instance (AMD EPYC 7R13, 16 vCPUs, 60\,GiB RAM, CPU-only workers with \texttt{OMP\_NUM\_THREADS=1} and exact float32 analytic NumPy backpropagation for the $2\times 64$ PGD inner loop, verified bit-identical to PyTorch autograd at max diff $0.00$).
-Total wall-clock time across all $1{,}040$ trained policies/critics and $4{,}755$ evaluation cells (theory, verification, RQ1--RQ5, and four sensitivity sweeps) was approximately 52 hours on 16 CPU workers (peak RAM $6.3$\,GiB).
+Total wall-clock time across all $1{,}040$ trained policies/critics, $4{,}755$ core evaluation cells (theory, verification, RQ1--RQ5, and four sensitivity sweeps; $951$ summary rows $\times 5$ seeds), and $450$ audit/IBP/CUSUM cells ($150$ Assumption~\ref{ass:q}, $150$ \cdz{}-IBP, $90$ \cdz{}-IBP adaptive, and $60$ 5-detector CUSUM)---totalling $5{,}205$ seed-level cells---was approximately 52 hours on 16 CPU workers (peak RAM $6.3$\,GiB).

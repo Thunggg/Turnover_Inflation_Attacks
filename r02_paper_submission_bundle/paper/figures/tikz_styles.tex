@@ -1,0 +1,40 @@
+% House style for all figures (derived in audit/reference_style_report.md).
+% Colour is always paired with a shape or line style so figures read in grayscale:
+%   honest/normal  = blue,  rounded box, solid border
+%   adversarial    = red,   sharp-cornered box, dotted arrows
+%   defense/safe   = green, rounded box, thick border
+%   theory         = purple, chamfer-like (double border) box
+%   infrastructure = gray,  rounded box, thin border
+\definecolor{hsBlue}{RGB}{37,99,235}     \definecolor{hsBlueFill}{RGB}{232,240,254}
+\definecolor{hsRed}{RGB}{200,45,45}      \definecolor{hsRedFill}{RGB}{253,235,232}
+\definecolor{hsGreen}{RGB}{22,128,61}    \definecolor{hsGreenFill}{RGB}{228,246,234}
+\definecolor{hsPurple}{RGB}{110,60,190}  \definecolor{hsPurpleFill}{RGB}{240,234,252}
+\definecolor{hsGray}{RGB}{95,99,104}     \definecolor{hsGrayFill}{RGB}{242,243,245}
+\definecolor{hsOrange}{RGB}{204,102,0}
+\tikzset{
+  hs/base/.style={draw, line width=0.7pt, align=center, font=\footnotesize,
+                  inner sep=3pt, minimum height=9.5mm, text width=24mm},
+  hs/honest/.style={hs/base, rounded corners=2.5pt, draw=hsBlue, fill=hsBlueFill},
+  hs/adv/.style={hs/base, draw=hsRed, fill=hsRedFill, densely dashed},
+  hs/safe/.style={hs/base, rounded corners=2.5pt, draw=hsGreen, fill=hsGreenFill, line width=1.1pt},
+  hs/theory/.style={hs/base, rounded corners=1pt, draw=hsPurple, fill=hsPurpleFill, double, double distance=0.8pt},
+  hs/infra/.style={hs/base, rounded corners=2.5pt, draw=hsGray, fill=hsGrayFill, line width=0.5pt},
+  hs/ghost/.style={hs/base, rounded corners=2.5pt, draw=hsGray, dashed, fill=white, text=hsGray},
+  hs/flow/.style={-{Stealth[length=4.5pt,width=4pt]}, line width=0.7pt, draw=black!75, shorten >=2pt, shorten <=2pt},
+  hs/ctrl/.style={hs/flow, dashed},
+  hs/attack/.style={hs/flow, draw=hsRed, dotted, line width=1pt},
+  hs/lab/.style={fill=white, inner sep=1pt, font=\scriptsize},
+  hs/panel/.style={font=\footnotesize\bfseries, anchor=west},
+  hs/num/.style={circle, draw=black!70, fill=white, inner sep=0.8pt, font=\scriptsize\bfseries, minimum size=3.6mm},
+}
+\pgfplotsset{
+  hs/axis/.style={width=\columnwidth, height=0.62\columnwidth,
+    tick label style={font=\scriptsize}, label style={font=\footnotesize},
+    legend style={font=\scriptsize, draw=none, fill=none, legend cell align=left},
+    grid=major, grid style={black!10}, axis line style={black!60}, tick style={black!60}},
+  hs/clean/.style={hsBlue, line width=0.9pt, mark=*, mark size=1.3pt},
+  hs/att/.style={hsRed, line width=0.9pt, dashed, mark=triangle*, mark size=1.7pt, mark options={solid}},
+  hs/def/.style={hsGreen, line width=1.1pt, mark=square*, mark size=1.3pt},
+  hs/bound/.style={hsPurple, line width=0.8pt, dashdotted},
+  hs/other/.style={hsGray, line width=0.8pt, densely dotted, mark=o, mark size=1.4pt, mark options={solid}},
+}

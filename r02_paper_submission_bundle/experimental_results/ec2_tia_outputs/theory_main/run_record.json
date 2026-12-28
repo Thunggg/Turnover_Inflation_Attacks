@@ -1,0 +1,181 @@
+{
+  "code_version": {
+    "content_hash": "254cd43cce75eeb86533156125a8bfa29e3613532528aacbcbb65cf05195f013",
+    "git_commit": null
+  },
+  "config": {
+    "experiment": "theory_validation",
+    "result_type": "real_experiment",
+    "theory_validation": {
+      "thm_a": {
+        "L": 1.0,
+        "T": 10.0,
+        "clip": 2.0,
+        "dt_exponents": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "eps": 0.05,
+        "margin": 0.1,
+        "paths": 300,
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "sigma": 1.0,
+        "theta": 1.0
+      },
+      "thm_b": {
+        "T": 10.0,
+        "eps_above_ratio": 0.6,
+        "eps_below_ratio": 0.2,
+        "freq_dt_exponents": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "freq_seed_offset": 200,
+        "paths": 300,
+        "phase_dts": [
+          0.01,
+          0.001
+        ],
+        "phase_seed_offset": 100,
+        "ratio_step": 0.05,
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "sigma": 1.0,
+        "w": 0.5
+      }
+    }
+  },
+  "datasets": [],
+  "end_time": "2026-12-25T17:00:28+00:00",
+  "environment_steps": 0,
+  "hardware": {
+    "cpu_count": 16,
+    "cuda_available": false,
+    "machine": "x86_64",
+    "platform": "Linux",
+    "torch_threads": 1
+  },
+  "label": "real_experiment",
+  "notes": "config: configs/theory_validation.yaml; wall_time_s=35.8",
+  "outputs": [
+    "thmA_frequency.csv",
+    "thmB_frequency.csv",
+    "thmB_phase.csv"
+  ],
+  "package_versions": {
+    "gymnasium": "1.4.0",
+    "matplotlib": "3.11.2",
+    "mujoco": "4.2.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.12.3",
+    "scipy": "1.18.1",
+    "stable-baselines3": "2.9.2",
+    "torch": "2.16.0+cpu"
+  },
+  "result_type": "real_experiment",
+  "run_id": "theory_main",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "solver_settings": {
+    "scheme": "Euler",
+    "thm_a": {
+      "L": 1.0,
+      "T": 10.0,
+      "clip": 2.0,
+      "dt_exponents": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "eps": 0.05,
+      "margin": 0.1,
+      "paths": 300,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sigma": 1.0,
+      "theta": 1.0
+    },
+    "thm_b": {
+      "T": 10.0,
+      "eps_above_ratio": 0.6,
+      "eps_below_ratio": 0.2,
+      "freq_dt_exponents": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "freq_seed_offset": 200,
+      "paths": 300,
+      "phase_dts": [
+        0.01,
+        0.001
+      ],
+      "phase_seed_offset": 100,
+      "ratio_step": 0.05,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sigma": 1.0,
+      "w": 0.5
+    }
+  },
+  "start_time": "2026-12-25T16:59:51+00:00"
+}

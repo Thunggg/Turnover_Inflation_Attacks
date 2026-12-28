@@ -1,0 +1,173 @@
+\section{Analysis}
+\label{sec:theory}
+
+We state three results: why smooth policies fail (Theorem~\ref{thm:A}), when band policies fail (Theorem~\ref{thm:B}), and what the wrapper guarantees (Theorem~\ref{thm:C}).
+Table~\ref{tab:notation} in Appendix~\ref{app:proofs} lists the notation.
+Expectations are over plant noise; the policy mean and the attacks are deterministic functions of the history.
+
+\subsection{Assumptions}
+
+\begin{assumption}[Bounded plant increments]
+\label{ass:plant}
+For every admissible action sequence the state is an It\^o process $dx_t=b_t\,dt+\sigma_t\,dW_t$ in $\R^n$ with $\norm{b_t}_\infty\le\bar b$ and $\norm{\sigma_t}_F\le\bar\sigma$ for all $t$.
+Consequently $\E\norm{x_k-x_{k-1}}_\infty\le\rho(\dt):=\bar b\,\dt+\bar\sigma\sqrt{\dt}$.
+\end{assumption}
+
+\begin{assumption}[Lipschitz policy]
+\label{ass:lip}
+$\norm{\pi(x)-\pi(y)}\le L\norm{x-y}_\infty$ for all $x,y$ in the operating region.
+\end{assumption}
+
+\begin{assumption}[Local strict monotonicity]
+\label{ass:mono}
+There are a set $D\subseteq\R^n$, a direction $v$ with $\norm{v}_\infty=1$ and a constant $\ell\in(0,L]$ such that $\norm{\pi(y+\eps v)-\pi(y-\eps v)}\ge2\ell\eps$ for all $y\in D$.
+Under every $\eps$-bounded attack the expected fraction of steps $k\le N$ with $x_k\in D$ is at least $p>0$.
+\end{assumption}
+
+For a scalar policy, Assumption~\ref{ass:mono} holds with $\ell=\inf\pi'$ on an $\eps$-neighbourhood of $D$; it excludes exactly the policies that are locally constant, such as band policies.
+
+\begin{assumption}[Action-Lipschitz task value]
+\label{ass:q}
+The plant is Markov in $x$.
+Let $Q^\pi_\dt(x,a)$ be the task return obtained by applying $a$ for one step of length $\dt$ from $x$ and following $\pi$ afterwards, with discount $e^{-\beta\dt}$ per step and no attack.
+Then $\abs{Q^\pi_\dt(x,a)-Q^\pi_\dt(x,a')}\le\ell_Q\,\dt\,\norm{a-a'}$.
+\end{assumption}
+
+Assumption~\ref{ass:q} says that holding a slightly different action for a time $\dt$ changes the return by $O(\dt)$; it holds, for instance, when the reward rate and the drift are Lipschitz in the action and the value function is Lipschitz in the state.
+In Section~\ref{sec:eval} and Appendix~\ref{app:exp} we empirically audit $\hat\ell_Q=\norm{\nabla_a Q^\pi_\dt}_\infty/\dt$ on trained FQE critics across all six environments and five frequencies.
+
+\subsection{The smoothness paradox}
+
+\begin{theorem}[Smoothness paradox]
+\label{thm:A}
+Let Assumptions~\ref{ass:plant} and~\ref{ass:lip} hold and let the raw policy be executed, $a_k=\pi(\tilde x_k)$.
+\begin{enumerate}
+\item[(i)] \emph{Upper bound.} For every $\eps$-bounded attack, $\E[\TO_N]\le\frac{T}{\dt}\,L\,\bigl(2\eps+\rho(\dt)\bigr)$.
+\item[(ii)] \emph{Lower bound.} Under Assumption~\ref{ass:mono}, the alternating attack $\delta_k=(-1)^k\eps v$ gives
+$\E[\TO_N]\ge\frac{T}{\dt}\bigl(2\ell\eps p-L\rho(\dt)\bigr)$.
+Since clean turnover is at most $\frac{T}{\dt}L\rho(\dt)$, the attack-induced turnover is at least $\ell\eps p\,T/\dt$ whenever $2L\rho(\dt)\le\ell\eps p$.
+\item[(iii)] \emph{Reward.} Under Assumption~\ref{ass:q}, every $\eps$-bounded attack lowers the expected task return by at most $\ell_QL\eps\,(1/\beta+\dt)$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof sketch.} For (ii), split $a_k-a_{k-1}$ into the response to the sign flip at the current state, which has norm at least $2\ell\eps$ on $D$, and the response to the state increment, which has norm at most $L\norm{x_k-x_{k-1}}_\infty$. Part (iii) is the performance-difference identity with a per-step action error of at most $L\eps$. \qed
+
+\paragraph{Interpretation.}
+The induced switching cost is $\Theta(\eps T/\dt)$ and diverges as the frequency grows, while the reward loss is $O(L\eps)$ uniformly in $\dt$.
+The ratio of cost inflicted to reward lost therefore grows like $1/\dt$: at high frequency the attack is cheap to hide.
+For a plant with bounded speed ($\bar\sigma=0$) the contrast is starker, because clean turnover is at most $L\bar bT$ for every $\dt$.
+
+\begin{corollary}[Lipschitz regularisation does not remove the rate]
+\label{cor:lip}
+Fix $\eps>0$ and a budget $B$ on attack-induced turnover.
+Under the assumptions of Theorem~\ref{thm:A}(ii), let $\dt_0$ be the largest interval with $2L\rho(\dt_0)\le\ell\eps p$.
+A policy can meet the budget at a decision interval $\dt\le\dt_0$ only if $\ell p\le B\dt/(\eps T)$.
+\end{corollary}
+
+Regularisation that lowers $L$ lowers the reward bound (iii) and the upper bound (i) in proportion, but to meet a fixed cost budget as $\dt\to0$ the directional gain $\ell p$ must vanish: the policy must stop responding to the state on the region it visits.
+The limitation of the theorem is that Assumption~\ref{ass:mono} is local; a policy can evade the lower bound by being locally constant, which is what band policies and the wrapper do.
+With a fixed cost $K>0$ the situation of smooth policies is worse still, since a strictly monotone policy on a diffusion changes its action at every step even without an attack.
+
+\begin{remark}[Stealthy randomised signs retain the $1/\dt$ rate]
+\label{rem:rand}
+A deterministic alternating perturbation $(-1)^k\eps v$ has a sharp Nyquist peak in the observation stream.
+Replacing $(-1)^k$ by i.i.d.\ Rademacher signs $s_k\in\{-1,+1\}$ (\tia{}-Rand) produces a white-noise perturbation with zero lag-1 autocorrelation ($\E[\delta_k\delta_{k-1}^\top]=0$), yet $\P(s_k\neq s_{k-1})=\tfrac12$, so conditioning on sign flips in~\eqref{eq:pathA} yields $\E[\TO_N]\ge\frac{T}{\dt}(\ell\eps p-L\rho(\dt))$---retaining the exact $\Omega(\eps T/\dt)$ blow-up with half the constant.
+\end{remark}
+
+\subsection{Band policies: a phase transition}
+
+Fixed costs lead to impulse policies.
+We analyse the canonical one-dimensional case.
+Let $y_k\in\R$ be a deviation (inventory from target, portfolio weight from target) with dynamics $y_{k+1}=y_k^++\xi_{k+1}$, where $y_k^+$ is the post-intervention value and $(\xi_k)$ are martingale differences with $\E[\xi_k^2\mid\mathcal F_{k-1}]\le\sigma^2\dt$.
+The \emph{reset band policy} of width $w$ observes $\tilde y_k=y_k+\delta_k$, and if $\abs{\tilde y_k}\ge w$ it intervenes with the shift $-\tilde y_k$ (so $y_k^+=y_k-\tilde y_k=-\delta_k$) at cost $K$; otherwise $y_k^+=y_k$.
+Here $w$ is the distance from the reset point to the trigger boundary, the analogue of $S-s$ in an $(s,S)$ policy.
+
+\begin{theorem}[Phase transition for band policies]
+\label{thm:B}
+Consider the reset band policy of width $w$ under an adapted attack with $\abs{\delta_k}\le\eps$.
+\begin{enumerate}
+\item[(i)] \emph{Below the threshold.} If $2\eps<w$, then $\E[\mathrm{SW}_N]\le1+\sigma^2T/(w-2\eps)^2$ for every attack and every $\dt$.
+\item[(ii)] \emph{Above the threshold.} Let $2\eps\ge w$ and $m:=2\eps-w$. Under the attack $\delta_k=\eps\,\mathrm{sign}(y_k)$, on the event $A_m=\{\max_{k\le N}\abs{\xi_k}\le m\}$ the controller intervenes at every step from its first intervention step $\kappa_0$ on, so $\mathrm{SW}_N\ge N-\kappa_0+1$ and the fixed cost alone is at least $K(T/\dt-\kappa_0+1)$. For Gaussian increments, $\P(A_m^c)\le2N\exp(-m^2/(2\sigma^2\dt))$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof sketch.} (i) After an intervention the true deviation is $-\delta_k$, within $\eps$ of the reset point; the next trigger needs $\abs{y}\ge w-\eps$. The noise must therefore travel at least $w-2\eps$ between consecutive interventions, and a square-integrable martingale can do so at most $\sigma^2T/(w-2\eps)^2$ times in expectation. (ii) After an intervention the deviation sits at distance exactly $\eps$ from the reset point on the far side; if the next increment is at most $m$, pushing the observation outward by $\eps$ again reaches $w$. \qed
+
+\paragraph{Interpretation.}
+Without attack the bound in (i) reads $1+\sigma^2T/w^2$, and the classical continuous-monitoring rate for Brownian motion is $\sigma^2/w^2$ interventions per unit time.
+Below the threshold the attack therefore adds at most a relative $O(\eps/w)$ to the intervention rate.
+Above it the count jumps to order $T/\dt$, the same rate as for smooth policies.
+The first intervention time $\kappa_0\dt$ is the exit time of the uncontrolled deviation from an interval of half-width $(w-\eps)_+$ and does not grow as $\dt\to0$.
+Part (i) is an upper bound and part (ii) a lower bound for one explicit attack; we do not claim the constants are optimal.
+
+\begin{proposition}[Price of a robust band]
+\label{prop:band}
+Let $y=\sigma W$ be monitored continuously, with holding cost rate $hy^2$ and fixed cost $K$ per intervention.
+The long-run average cost of the reset band of width $w$ is $g(w)=K\sigma^2/w^2+hw^2/6$, minimised at $w^\star=(6K\sigma^2/h)^{1/4}$, and
+\[
+g(w)-g(w^\star)=\frac{h}{6}\,\frac{(w^2-w^{\star2})^2}{w^2}.
+\]
+In particular the band $w_{\mathrm{rob}}=w^\star+2\eps$ has clean excess cost at most $(8h/3)\,\eps^2$, and by Theorem~\ref{thm:B}(i) its expected number of interventions under any adapted $\eps$-attack is at most $1+\sigma^2T/w^{\star2}$.
+\end{proposition}
+
+Widening the band to $\max(w^\star,2\eps+\mu)$ for a margin $\mu>0$ is covered by the same formula; the clean price is second order in the widening.
+The proposition is stated for the fixed-cost Brownian model; for proportional costs the same argument applies with $w$ the full width of the no-trade interval, and we do not work out the constants.
+
+\begin{proposition}[One-sided bands are immune]
+\label{prop:onesided}
+Consider an inventory $x_k$ that decreases by non-negative demand increments with cumulative demand $D_T$ on $[0,T]$, and the $(s,S)$ policy that orders $S-\tilde x_k$ whenever $\tilde x_k\le s$.
+For every attack with $\abs{\delta_k}\le\eps$, each order has size at least $S-s$, and the number of orders on $[0,T]$ is at most $\bigl(D_T+(S+\eps-x_0)_+\bigr)/(S-s)$.
+\end{proposition}
+
+The ping-pong of Theorem~\ref{thm:B}(ii) needs interventions in both directions: the adversary alternates between the two triggers.
+When the controller can only push one way and the plant drifts the other way, every intervention must be paid for by real demand, and the attack cannot inflate the fixed-cost bill, although it can still shift the order times and raise holding or backlog cost.
+This is why the evaluation uses both a one-sided and a two-sided inventory model.
+
+\subsection{The certified dead zone}
+
+\begin{definition}[Oscillation count]
+For a path $x:[0,T]\to\R^n$ and $d>0$, $M_d(x)$ is the largest $m$ for which there are times $0\le t_0<t_1<\dots<t_m\le T$ with $\norm{x_{t_i}-x_{t_{i-1}}}_\infty\ge d$ for all $i$.
+\end{definition}
+
+$M_d(x)$ is finite for every continuous path and is a property of the true state alone.
+
+\begin{theorem}[Certified dead-zone wrapper]
+\label{thm:C}
+Let $\pi$ satisfy Assumption~\ref{ass:lip}, run Algorithm~\ref{alg:cdz} with $\tau>2L\eps$, and set $d:=\tau/L-2\eps>0$.
+\begin{enumerate}
+\item[(i)] \emph{Pathwise.} For every attack with $\norm{\delta_k}_\infty\le\eps$, adapted or not, and every $\dt$, $\mathrm{SW}_N\le M_d(x)$. If $\norm{\dot x_t}_\infty\le v$, then $\mathrm{SW}_N\le vT/d$.
+\item[(ii)] \emph{In expectation.} Under Assumption~\ref{ass:plant} and an adapted attack, $\E[\mathrm{SW}_N]\le2\bar bT/d+4\bar\sigma^2T/d^2$.
+For attacks that may anticipate the noise, $\E[\mathrm{SW}_N]\le4\bar bT/d+16\bar\sigma^2T/d^2$.
+\item[(iii)] \emph{Reward.} Under Assumption~\ref{ass:q}, the wrapped controller under any $\eps$-bounded attack loses at most $\ell_Q(\tau+L\eps)(1/\beta+\dt)$ of expected task return relative to the clean raw policy.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof sketch.} A switch at step $k'$ after a switch at step $k$ requires $\norm{\pi(\tilde x_{k'})-\pi(\tilde x_k)}>\tau$, hence $\norm{\tilde x_{k'}-\tilde x_k}_\infty>\tau/L$ and $\norm{x_{k'}-x_k}_\infty>d$: the adversary contributes at most $2\eps$ of the required observation movement and the plant must supply the rest. Part (ii) bounds the number of such movements by a drift term and a quadratic-variation term. \qed
+
+\paragraph{Interpretation.}
+None of the bounds depends on $\dt$: sampling a path more finely cannot create oscillations it does not have.
+With $\tau=2L\eps+L\mu$ the reward bound (iii) is $\ell_QL(3\eps+\mu)(1/\beta+\dt)$, the same order as the loss that any $\eps$-attack can inflict on the raw policy (Theorem~\ref{thm:A}(iii)).
+The fixed-cost bill is at most $K$ times the bounds above.
+In one dimension $M_d$ is controlled by the number of crossings of intervals of length $d$, which for Brownian motion is linked to local time~\cite{revuz1999continuous,karatzas1998brownian}; our proof needs only quadratic variation.
+
+\begin{remark}[The threshold cannot be much smaller]
+\label{rem:threshold}
+Suppose $\tau<2\ell\eps$ and Assumption~\ref{ass:mono} holds, and let the wrapper have switched at step $k-1$ under the alternating attack.
+At step $k$ the sign has flipped, so the proposed action differs from the held one by at least $2\ell\eps-L\norm{x_k-x_{k-1}}_\infty$ if $x_k\in D$, which exceeds $\tau$ once the increment is small; the wrapper then switches again, and keeps switching at every step while this persists.
+For policies with $\ell=L$ on the operating region, such as linear feedback, the condition $\tau>2L\eps$ is therefore necessary up to the size of one state increment.
+For general networks there is a gap between $2\ell\eps$ and $2L\eps$ that local Lipschitz bounds can narrow.
+\end{remark}
+
+The limitation of Theorem~\ref{thm:C} is conservatism: the bound in (ii) ignores cancellations between drift and noise, and a global $\hat L$ can far exceed the local slope.
+Proposition~\ref{prop:ibp} removes the global-slope looseness via local interval bounds.
+
+\begin{proposition}[Box-separated local certified dead zone (\cdz{}-IBP)]
+\label{prop:ibp}
+Let $I(\tilde x,\eps)\supseteq\pi(B_\eps(\tilde x))$ be any sound enclosure of $\pi$ on the $\ell_\infty$ ball of radius $\eps$ around $\tilde x$ (e.g., IBP for monotone-activation MLPs), and let \cdz{}-IBP switch only when $\mathrm{gap}(I(\tilde x_k,\eps),I_{\mathrm{held}})>\mu_a>0$.
+Then for every $\eps$-bounded attack and every $\dt$:
+(i)~at every switch step $k_{j+1}$ after $k_j$, the true unperturbed policy satisfies $\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1>\mu_a$;
+(ii)~consequently, for \emph{every} valid Lipschitz constant $L$ of $\pi$ (including the unknown true minimum constant $L^\star$), $\mathrm{SW}_N\le M_{\mu_a/L}(x)$ pathwise, and the expectation bounds of Theorem~\ref{thm:C}(ii) hold with $d=\mu_a/L$, independent of $\dt$.
+\end{proposition}
+
+\emph{Proof sketch.} By soundness of $I$, $\pi(x_{k_j})\in I_{\mathrm{held}}$ and $\pi(x_{k_{j+1}})\in I(\tilde x_{k_{j+1}},\eps)$, so $\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1\ge\mathrm{gap}>\mu_a$, forcing $\norm{x_{k_{j+1}}-x_{k_j}}_\infty>\mu_a/L$ (Appendix~\ref{app:proofs}). \qed
+Section~\ref{sec:eval} evaluates both global \cdz{} and local \cdz{}-IBP.

@@ -1,0 +1,289 @@
+{
+  "attacks": [
+    {
+      "id": "none",
+      "kind": "none"
+    },
+    {
+      "id": "tia_alt",
+      "kind": "tia_alt"
+    },
+    {
+      "id": "tia_pgd",
+      "kind": "tia_pgd",
+      "params": {
+        "dual_lr": 0.05,
+        "stealth_fraction": 0.01,
+        "step_frac": 0.25,
+        "steps": 10
+      }
+    },
+    {
+      "id": "tia_pgd_unconstrained",
+      "kind": "tia_pgd",
+      "params": {
+        "stealth_fraction": null,
+        "step_frac": 0.25,
+        "steps": 10
+      }
+    },
+    {
+      "id": "tia_adaptive",
+      "kind": "tia_adaptive",
+      "params": {
+        "horizon": 2
+      }
+    },
+    {
+      "id": "return_attack",
+      "kind": "return_attack",
+      "params": {
+        "step_frac": 0.25,
+        "steps": 10
+      }
+    }
+  ],
+  "checkpoint_root": "outputs/checkpoints",
+  "controllers": [
+    {
+      "id": "ppo",
+      "kind": "ppo"
+    },
+    {
+      "id": "sa_ppo",
+      "kind": "sa_ppo",
+      "params": {
+        "alpha1": 1.0
+      }
+    },
+    {
+      "id": "lipschitz_L1",
+      "kind": "lipschitz_ppo",
+      "params": {
+        "L_target": 1.0
+      }
+    },
+    {
+      "id": "lipschitz_L4",
+      "kind": "lipschitz_ppo",
+      "params": {
+        "L_target": 4.0
+      }
+    },
+    {
+      "base": "ppo",
+      "id": "hyrl",
+      "kind": "hyrl",
+      "params": {
+        "cert_margin": 0.1,
+        "k_noise": 2.0
+      }
+    },
+    {
+      "id": "iappo",
+      "kind": "iappo"
+    },
+    {
+      "id": "iappo_adv",
+      "kind": "iappo_adv",
+      "params": {
+        "alpha1": 1.0,
+        "alpha2": 0.1,
+        "attack_prob": 0.5
+      }
+    },
+    {
+      "base": "ppo",
+      "id": "cdz_ppo",
+      "kind": "cdz",
+      "params": {
+        "margin": 0.1
+      }
+    },
+    {
+      "base": "lipschitz_L1",
+      "id": "cdz_lipschitz",
+      "kind": "cdz",
+      "params": {
+        "margin": 0.1
+      }
+    },
+    {
+      "base": "iappo_adv",
+      "id": "cdz_iappo_adv",
+      "kind": "cdz",
+      "params": {
+        "margin": 0.1
+      }
+    },
+    {
+      "id": "iappo_adv_nohold",
+      "kind": "iappo_adv",
+      "params": {
+        "alpha1": 1.0,
+        "alpha2": 0.1,
+        "attack_prob": 0.5,
+        "observe_held": false
+      }
+    },
+    {
+      "base": "iappo_adv_nohold",
+      "id": "cdz_iappo_adv_nohold",
+      "kind": "cdz",
+      "params": {
+        "margin": 0.1
+      }
+    },
+    {
+      "id": "ppo_adv",
+      "kind": "ppo_adv",
+      "params": {
+        "alpha1": 1.0,
+        "alpha2": 0.1,
+        "attack_prob": 0.5
+      }
+    },
+    {
+      "base": "ppo_adv",
+      "id": "cdz_ppo_adv",
+      "kind": "cdz",
+      "params": {
+        "margin": 0.1
+      }
+    },
+    {
+      "id": "iappo_adv_a2zero",
+      "kind": "iappo_adv",
+      "params": {
+        "alpha1": 1.0,
+        "alpha2": 0.0,
+        "attack_prob": 0.5
+      }
+    },
+    {
+      "base": "iappo_adv_a2zero",
+      "id": "cdz_iappo_adv_a2zero",
+      "kind": "cdz",
+      "params": {
+        "margin": 0.1
+      }
+    },
+    {
+      "base": "iappo_adv",
+      "id": "cdz_iappo_adv_margin_half",
+      "kind": "cdz",
+      "params": {
+        "margin": 0.05
+      }
+    },
+    {
+      "base": "iappo_adv",
+      "id": "cdz_iappo_adv_margin_double",
+      "kind": "cdz",
+      "params": {
+        "margin": 0.2
+      }
+    },
+    {
+      "base": "iappo_adv",
+      "id": "cdz_iappo_adv_empirical",
+      "kind": "cdz",
+      "params": {
+        "L_source": "empirical_slope",
+        "margin": 0.1
+      }
+    },
+    {
+      "base": "ppo",
+      "id": "cdz_ppo_cert05",
+      "kind": "cdz",
+      "params": {
+        "eps_cert": 0.05,
+        "margin": 0.1
+      }
+    }
+  ],
+  "critic": {
+    "episodes": 10,
+    "iterations": 20
+  },
+  "envs": {
+    "hopper": {
+      "dts": "grid"
+    },
+    "inventory_one_sided": {
+      "dts": "grid"
+    },
+    "inventory_two_sided": {
+      "dts": "grid"
+    },
+    "market_making": {
+      "dts": "grid"
+    },
+    "pendulum": {
+      "dts": "grid"
+    },
+    "portfolio": {
+      "dt_select": "finest",
+      "dts": "grid"
+    }
+  },
+  "eps": [
+    0.005,
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "eval": {
+    "certificate": true,
+    "detection": null,
+    "episodes": 100
+  },
+  "evaluate_attacks": [
+    "tia_pgd"
+  ],
+  "evaluate_controllers": [
+    "ppo",
+    "cdz_ppo"
+  ],
+  "evaluate_envs": [
+    "portfolio"
+  ],
+  "obs_scale": "estimate",
+  "result_type": "real_experiment",
+  "rq": "sens_eps",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "train": {
+    "beta": {
+      "controlled_diffusion": 1.0,
+      "hopper": 1.0,
+      "inventory_one_sided": 0.1,
+      "inventory_two_sided": 0.1,
+      "market_making": 1.0,
+      "pendulum": 1.0,
+      "portfolio": 1.0
+    },
+    "eps_train": 0.05,
+    "ppo": {
+      "batch_size": 64,
+      "clip_range": 0.2,
+      "gae_lambda": 0.95,
+      "learning_rate": 0.0003,
+      "n_epochs": 10,
+      "n_steps": 2048,
+      "net_arch": [
+        64,
+        64
+      ]
+    },
+    "total_timesteps": 1000000
+  }
+}
