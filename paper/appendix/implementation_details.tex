@@ -2,26 +2,21 @@
 \label{app:impl}
 
 \paragraph{Environments.}
-E1: log-price with Ornstein--Uhlenbeck expected return; observation (return signal, current weight); action target weight in $[-1,1]$; reward is risk-adjusted wealth change minus fees ($\kappa=0.002$, default $K=0.0005$, $\dt_0=0.0625$).
-E2: gamma-distributed, non-negative demand increments with mean and variance proportional to $\dt$; observation inventory level; action order quantity (one-sided) or signed order/return (two-sided); costs: holding, backlog, fixed ordering cost ($\dt_0=0.25$).
-E3: mid-price Brownian, order arrivals with intensity decaying exponentially in the quote distance as in~\cite{avellaneda2008high}; observation (mid-price change, inventory, remaining fee budget); action (bid offset, ask offset); a re-quote is a change of either offset ($\dt_0=0.0625$).
-E4: Gymnasium \texttt{Pendulum-v1} ($\dt_0=0.05$) and MuJoCo \texttt{Hopper-v5} ($\dt_0=0.032$) with frame skip scaled to set $\dt$.
+E1: log-price with Ornstein--Uhlenbeck expected return; obs.\ (return signal, weight); action target weight in $[-1,1]$; reward is risk-adjusted wealth change minus fees ($\kappa=0.002$, default $K=0.0005$, $\dt_0=0.0625$).
+E2: gamma-distributed demand increments (mean/variance $\propto\dt$); obs.\ inventory; action signed/unsigned order; costs: holding, backlog, fixed order ($\dt_0=0.25$).
+E3: Brownian mid-price, exponential arrival intensity~\cite{avellaneda2008high}; obs.\ (mid-price change, inventory, fee budget); action (bid, ask offset); re-quote counts changes in either ($\dt_0=0.0625$).
+E4: \texttt{Pendulum-v1} ($\dt_0=0.05$) and MuJoCo \texttt{Hopper-v5} ($\dt_0=0.032$) with frame skip setting $\dt$.
 
 \paragraph{Hyperparameters (executed).}
-All RL runs used 5 training seeds ($0\dots 4$), $10^6$ environment steps per policy, and $100$ paired clean/attacked evaluation episodes per seed with observation scaling estimated from clean rollouts ($\eps$ in units of observation standard deviation).
-PPO: learning rate $3\cdot10^{-4}$, $2{,}048$ steps per update, batch size $64$, $10$ epochs, $\gamma=e^{-\beta\dt}$ ($\beta=0.1$ on E2 and $1.0$ on E1/E3/E4), GAE $\lambda=0.95$, clip range $0.2$, two hidden layers of $64$ $\tanh$ units.
-Task-reward critic for \tia{}-PGD: Fitted Q-Evaluation (FQE) over $10$ episodes and $20$ iterations.
-\tia{}-PGD: $10$ signed gradient steps of size $\eps/4$; dual step size $0.05$; stealth fraction $\eta=1\%$ of clean return.
-\tia{}-Adaptive: $2$-step lookahead with full knowledge of $\tau$, $\hat L$ and the held action.
-Adversarial training: $\alpha_1=1.0$, $\alpha_2=0.1$, attack probability $0.5$, $\eps_{\mathrm{train}}=0.05$.
-SA-PPO: $\alpha_1=1.0$.
-Lipschitz-constrained PPO: spectral projection with target $L\in\{1.0,4.0\}$.
-HyRL hysteresis: noise multiplier $k_{\mathrm{noise}}=2.0$.
-\cdz{}: margin $\mu=0.1$ (10\% of the observation scale).
+All RL runs use 5 seeds ($0\dots 4$), $10^6$ steps/policy, and $100$ paired episodes/seed with obs.\ scaled by clean rollout std ($\eps$ in std units).
+PPO: lr $3\cdot10^{-4}$, $2{,}048$ steps/update, batch $64$, $10$ epochs, $\gamma=e^{-\beta\dt}$ ($\beta=0.1$ E2; $1.0$ E1/E3/E4), GAE $\lambda=0.95$, clip $0.2$, $2\times 64$ $\tanh$ MLP.
+FQE critic: $10$ episodes, $20$ iterations.
+\tia{}-PGD: $10$ signed steps ($\eps/4$), dual lr $0.05$, stealth $\eta=1\%$ of clean return.
+\tia{}-Adaptive: $2$-step lookahead knowing $\tau$, $\hat L$, held action.
+Adversarial training: $\alpha_1=1.0$, $\alpha_2=0.1$, $p_{\mathrm{att}}=0.5$, $\eps_{\mathrm{train}}=0.05$; SA-PPO $\alpha_1=1.0$; Lipschitz PPO $L\in\{1.0,4.0\}$; HyRL $k_{\mathrm{noise}}=2.0$; \cdz{} $\mu=0.1$.
 
 \paragraph{Software versions and licences.}
-Executed with Python~3.12.3, PyTorch~2.16.0+cpu (BSD-3-Clause), Gymnasium~1.4.0 (MIT), Stable-Baselines3~2.9.2 (MIT), and MuJoCo~4.2.0 (Apache~2.0); all licences verified against the installed package metadata.
+Python~3.12.3, PyTorch~2.16.0+cpu (BSD-3-Clause), Gymnasium~1.4.0 (MIT), Stable-Baselines3~2.9.2 (MIT), MuJoCo~4.2.0 (Apache~2.0), verified against installed metadata.
 
 \paragraph{Compute and runtime.}
-Executed on an AWS EC2 \texttt{g6.4xlarge} instance (AMD EPYC 7R13, 16 vCPUs, 60\,GiB RAM, CPU-only workers with \texttt{OMP\_NUM\_THREADS=1} and exact float32 analytic NumPy backpropagation for the $2\times 64$ PGD inner loop, verified bit-identical to PyTorch autograd at max diff $0.00$).
-Total wall-clock time across all $1{,}040$ trained policies/critics, $4{,}755$ core evaluation cells (theory, verification, RQ1--RQ5, and four sensitivity sweeps; $951$ summary rows $\times 5$ seeds), and $450$ audit/IBP/CUSUM cells ($150$ Assumption~\ref{ass:q}, $150$ \cdz{}-IBP, $90$ \cdz{}-IBP adaptive, and $60$ 5-detector CUSUM)---totalling $5{,}205$ seed-level cells---was approximately 52 hours on 16 CPU workers (peak RAM $6.3$\,GiB).
+Executed on AWS EC2 \texttt{g6.4xlarge} (AMD EPYC 7R13, 16 vCPUs, 60\,GiB RAM, CPU workers with \texttt{OMP\_NUM\_THREADS=1} and exact float32 NumPy backprop verified bit-identical to PyTorch at $0.00$ max diff): ~52\,h on 16 workers (peak RAM $6.3$\,GiB) across $1{,}040$ trained policies/critics, $4{,}755$ core cells ($951\times 5$), and $450$ audit/IBP/CUSUM cells ($5{,}205$ total).

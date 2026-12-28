@@ -31,9 +31,7 @@ RL has been applied to trading with transaction costs~\cite{moody2001learning,ji
 Adversarial work in this area perturbs the data distribution or market parameters to degrade the hedging loss or profit~\cite{he2025distributional,schneider2026wrap,spooner2020robust}; He et al.\ report hedging-loss metrics and do not report turnover~\cite{he2025distributional}, and none of these works takes turnover as the attacker's objective.
 
 \paragraph{Resource-exhaustion attacks.}
-Algorithmic-complexity attacks~\cite{crosby2003denial}, denial of wallet in serverless computing~\cite{kelly2021dow}, sponge examples and slowdown attacks on neural inference~\cite{shumailov2021sponge,hong2021panda}, and token-exhaustion attacks on LLM agents~\cite{dong2026clawdrain} all make the victim spend resources while outputs stay correct.
-Wear-out attacks on actuators in industrial control systems pursue a similar goal~\cite{pasikhani2026baiting}.
-\tia{} brings this objective to RL controllers and adds the frequency dimension.
+Algorithmic-complexity attacks~\cite{crosby2003denial}, serverless denial-of-wallet~\cite{kelly2021dow}, neural slowdown~\cite{shumailov2021sponge,hong2021panda}, LLM token-exhaustion~\cite{dong2026clawdrain}, and actuator wear-out~\cite{pasikhani2026baiting} inflate resource use while outputs stay correct; \tia{} brings this objective to RL with frequency scaling.
 
 \paragraph{Switching costs and sensor attacks.}
 Online-learning theory bounds \emph{policy}-switching costs during training~\cite{bai2019switching,shi2023switching}, whereas we bound action changes of a fixed deployed policy. False-data injection and stealthy sensor attacks on conventional controllers~\cite{liu2009false,mo2009secure,teixeira2012attack,teixeira2015secure,urbina2016limiting,giraldo2018survey} focus on detection; our stealth constraint adapts that model to learned policies and switching costs.
