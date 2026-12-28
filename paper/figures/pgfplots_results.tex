@@ -2,9 +2,10 @@
 % ---- Figure: frequency scaling (REAL, results/theory/thmA_frequency.csv) ----
 \newcommand{\figFrequency}{%
 \begin{tikzpicture}
-\begin{loglogaxis}[hs/axis, xlabel={decision frequency $1/\dt$}, ylabel={turnover on $[0,T]$},
+\begin{loglogaxis}[hs/axis, height=0.55\columnwidth, xlabel={decision frequency $1/\dt$}, ylabel={turnover on $[0,T]$},
   log basis x=2, xtick={2,8,32,128,512,2048}, xticklabels={2,8,32,128,512,2048},
-  legend pos=north west, ymin=5, ymax=9000]
+  ymin=5, ymax=12000,
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize, draw=none, fill=none, /tikz/every even column/.append style={column sep=6pt}}]
 \addplot[hs/att] table[col sep=comma, x=freq, y=to_att] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{raw policy, attacked}
 \addplot[hs/clean] table[col sep=comma, x=freq, y=to_clean] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{raw policy, clean}
 \addplot[hs/def] table[col sep=comma, x=freq, y=to_wr_att] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{dead zone, attacked}
@@ -14,17 +15,20 @@
 % ---- Figure: band phase transition (REAL, results/theory/thmB_phase.csv, thmB_frequency.csv) ----
 \newcommand{\figPhase}{%
 \begin{tikzpicture}
-\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.26\textwidth, xlabel={attack budget relative to band, $\eps/w$}, ylabel={interventions on $[0,T]$},
-  xmin=0, xmax=1, ymin=10, ymax=40000, legend pos=south east, name=left]
+\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.22\textwidth, xlabel={attack budget relative to band, $\eps/w$}, ylabel={interventions on $[0,T]$},
+  xmin=0, xmax=1, ymin=10, ymax=40000,
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none, fill=none, /tikz/every even column/.append style={column sep=4pt}},
+  name=left]
 \addplot[hs/att] table[col sep=comma, x=ratio, y=count, restrict expr to domain={\thisrow{dt}}{0.0005:0.002}] {\resdir/theory/thmB_phase.csv}; \addlegendentry{$\dt=10^{-3}$}
 \addplot[hs/other] table[col sep=comma, x=ratio, y=count, restrict expr to domain={\thisrow{dt}}{0.005:0.02}] {\resdir/theory/thmB_phase.csv}; \addlegendentry{$\dt=10^{-2}$}
 \addplot[hs/bound] table[col sep=comma, x=ratio, y=bound_i, restrict expr to domain={\thisrow{dt}}{0.0005:0.002}, unbounded coords=jump] {\resdir/theory/thmB_phase.csv}; \addlegendentry{Thm.~\ref{thm:B}(i) bound}
 \draw[black!60, densely dashed] (axis cs:0.5,10) -- (axis cs:0.5,40000);
-\node[font=\scriptsize, anchor=south west, rotate=90] at (axis cs:0.495,12) {$2\eps=w$};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.52,22000) {$2\eps=w$};
 \end{semilogyaxis}
-\begin{loglogaxis}[hs/axis, width=0.47\textwidth, height=0.26\textwidth, at={($(left.east)+(1.6cm,0)$)}, anchor=west,
+\begin{loglogaxis}[hs/axis, width=0.47\textwidth, height=0.22\textwidth, at={($(left.east)+(1.6cm,0)$)}, anchor=west,
   xlabel={decision frequency $1/\dt$}, ylabel={interventions on $[0,T]$}, log basis x=2,
-  xtick={8,32,128,512,2048}, xticklabels={8,32,128,512,2048}, legend pos=north west, ymin=5, ymax=60000]
+  xtick={8,32,128,512,2048}, xticklabels={8,32,128,512,2048}, ymin=5, ymax=60000,
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize, draw=none, fill=none, /tikz/every even column/.append style={column sep=6pt}}]
 \addplot[hs/att] table[col sep=comma, x=freq, y=count_above] {\resdir/theory/thmB_frequency.csv}; \addlegendentry{$\eps=0.6w$ (above)}
 \addplot[hs/other] table[col sep=comma, x=freq, y=count_below] {\resdir/theory/thmB_frequency.csv}; \addlegendentry{$\eps=0.2w$ (below)}
 \addplot[hs/clean] table[col sep=comma, x=freq, y=count_clean] {\resdir/theory/thmB_frequency.csv}; \addlegendentry{clean}
@@ -34,9 +38,10 @@
 % ---- Figure: wrapper switch count (REAL, results/theory/thmA_frequency.csv) ----
 \newcommand{\figWrapper}{%
 \begin{tikzpicture}
-\begin{loglogaxis}[hs/axis, xlabel={decision frequency $1/\dt$}, ylabel={action changes on $[0,T]$},
+\begin{loglogaxis}[hs/axis, height=0.54\columnwidth, xlabel={decision frequency $1/\dt$}, ylabel={action changes on $[0,T]$},
   log basis x=2, xtick={2,8,32,128,512,2048}, xticklabels={2,8,32,128,512,2048},
-  legend pos=north west, ymin=8, ymax=30000000, legend columns=1]
+  ymin=8, ymax=200000,
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize, draw=none, fill=none, /tikz/every even column/.append style={column sep=6pt}}]
 \addplot[hs/att] table[col sep=comma, x=freq, y=sw_raw_att] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{raw policy, attacked}
 \addplot[hs/bound] table[col sep=comma, x=freq, y=boundC] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{Thm.~\ref{thm:C}(ii) bound}
 \addplot[hs/def] table[col sep=comma, x=freq, y=sw_wr_att] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{dead zone, attacked}
@@ -46,29 +51,30 @@
 % ---- Figure: adaptive attacker (REAL, results/rl/rq4_adaptive_multi.csv from rq4_adaptive_all.csv) ----
 \newcommand{\figAdaptive}{%
 \begin{tikzpicture}
-\begin{axis}[hs/axis, width=0.47\textwidth, height=0.27\textwidth,
+\begin{axis}[hs/axis, width=0.47\textwidth, height=0.22\textwidth,
   xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$},
   ylabel={switches / certified bound},
   xmin=0.45, xmax=2.05, ymin=-0.2, ymax=7.2,
   xtick={0.5,0.75,1.0,1.25,1.5,2.0},
-  legend style={at={(0.98,0.52)}, anchor=east, font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1, legend cell align=left},
-  legend columns=1, name=adleft]
+  legend style={at={(0.5,1.03)}, anchor=south, font=\scriptsize, draw=none, fill=none, legend cell align=left, /tikz/every even column/.append style={column sep=6pt}},
+  legend columns=2, name=adleft]
 \addplot[hs/def] table[col sep=comma, x=ratio, y=sr_cdz_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} (all 4 envs, $0.00$)}
 \addplot[hs/att] table[col sep=comma, x=ratio, y=sr_hyst_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL (Pendulum)}
 \addplot[hs/clean] table[col sep=comma, x=ratio, y=sr_hyst_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL (Hopper)}
 \addplot[hs/other] table[col sep=comma, x=ratio, y=sr_hyst_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL (Portfolio)}
 \draw[hsPurple, dashdotted, line width=0.8pt] (axis cs:0.45,1.0) -- (axis cs:2.05,1.0);
-\node[font=\scriptsize, text=hsPurple, anchor=south east] at (axis cs:2.03,1.05) {certificate $=1$};
+\node[font=\scriptsize, text=hsPurple, anchor=south east] at (axis cs:2.03,1.15) {certificate $=1$};
 \draw[black!60, densely dashed] (axis cs:1.0,-0.2) -- (axis cs:1.0,7.2);
-\node[font=\scriptsize, anchor=south west, rotate=90] at (axis cs:0.99,1.8) {$\eps_{\mathrm{att}}=\eps$};
+\node[font=\scriptsize, anchor=west] at (axis cs:1.03,3.0) {$\eps_{\mathrm{att}}=\eps$};
 \end{axis}
-\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.27\textwidth,
+\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.22\textwidth,
   at={($(adleft.east)+(1.6cm,0)$)}, anchor=west,
   xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$},
   ylabel={induced turnover $\Delta\TO$},
   xmin=0.45, xmax=2.05, ymin=0.005, ymax=600,
   xtick={0.5,0.75,1.0,1.25,1.5,2.0},
-  legend pos=south east, legend columns=2, legend style={font=\tiny, draw=none, fill=white, fill opacity=0.85, text opacity=1}]
+  legend columns=3,
+  legend style={at={(0.5,1.03)}, anchor=south, font=\scriptsize, draw=none, fill=none, /tikz/every even column/.append style={column sep=4pt}}]
 \addplot[hs/att] table[col sep=comma, x=ratio, y=to_hyst_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Pend.}
 \addplot[hs/def] table[col sep=comma, x=ratio, y=to_cdz_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} Pend.}
 \addplot[hs/clean] table[col sep=comma, x=ratio, y=to_hyst_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Hop.}
