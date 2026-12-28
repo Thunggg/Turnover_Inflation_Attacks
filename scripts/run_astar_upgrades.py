@@ -240,9 +240,8 @@ def _job_cdz_ibp_adaptive(args: tuple) -> dict[str, Any]:
     env = ctx.make_env()
     try:
         ibp_w, _ = _build_ibp_wrapper(base_ctrl, env, ctx, tm_cert, mu_a, cid)
-        # Build white-box adaptive view exposing base proposal + held action + mu_a threshold
-        tv_base = target_view(base_ctrl)
-        tv_ibp = replace(tv_base, tau=mu_a, held=lambda: ibp_w.held, action_norm=1)
+        # Build white-box adaptive view exposing IBP spec, box radius, held box, and mu_a
+        tv_ibp = target_view(ibp_w)
         atk = AdaptiveTIA(tm_att, tv_ibp, horizon=2)
         ep_seeds = [2000 * seed + i for i in range(n_ep)]
         c_ibp = [run_episode(env, ibp_w, s, ctx.gamma) for s in ep_seeds]

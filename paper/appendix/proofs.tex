@@ -123,14 +123,17 @@ For a non-adapted attack the $t_j$ need not be stopping times. Define the greedy
 (iii) At every step $\norm{\bar a_k-\pi(\tilde x_k)}\le\tau$, because the wrapper either executes $\pi(\tilde x_k)$ or holds an action within $\tau$ of it, and $\norm{\pi(\tilde x_k)-\pi(x_k)}\le L\eps$. Apply Lemma~\ref{lem:pd} with $\Lambda=\tau+L\eps$.
 \end{proof}
 
-\subsection{Proof of Proposition~\ref{prop:ibp}}
+\subsection{Proof of Proposition~\ref{prop:ibp} and Proposition~\ref{prop:ibp_impulse}}
 \begin{proof}
-Let $0=k_0<k_1<\dots<k_J$ be the switch steps of \cdz{}-IBP.
+Let $0=k_0<k_1<\dots<k_J$ be the switch steps of level-semantics \cdz{}-IBP.
 (i) Because $\norm{\tilde x_k-x_k}_\infty\le\eps$ at every step, $x_{k_j}\in B_\eps(\tilde x_{k_j})$ and $x_{k_{j+1}}\in B_\eps(\tilde x_{k_{j+1}})$. By soundness of the enclosure $I$ (exact for affine maps and monotone activations such as $\tanh$/ReLU in IBP), $\pi(x_{k_j})\in I(\tilde x_{k_j},\eps)=I_{\mathrm{held}}$ and $\pi(x_{k_{j+1}})\in I(\tilde x_{k_{j+1}},\eps)$. Since a switch occurs at $k_{j+1}$ only when $\mathrm{gap}(I(\tilde x_{k_{j+1}},\eps),I_{\mathrm{held}})>\mu_a$,
 \[
 \norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1\ge\inf_{\substack{u\in I(\tilde x_{k_{j+1}},\eps)\\v\in I_{\mathrm{held}}}}\norm{u-v}_1=\mathrm{gap}>\mu_a .
 \]
 (ii) For any Lipschitz constant $L>0$ of $\pi$, part~(i) implies $\norm{x_{k_{j+1}}-x_{k_j}}_\infty>\mu_a/L=:d$. Thus $t_j=k_j\dt$ are admissible $d$-oscillation times of the true state $x$, giving $\mathrm{SW}_N\le M_d(x)$ pathwise. Under Assumption~\ref{ass:plant}, repeating the drift--martingale decomposition of Theorem~\ref{thm:C}(ii) with $d=\mu_a/L$ yields the same $\dt$-independent expectation bounds.
+(iii) Each switch moves the executed action between two points in the action range of $\ell_1$-diameter $D_A$ (so $\TO_N=\sum_{k=1}^N\norm{\bar a_k-\bar a_{k-1}}_1\le D_A\,\mathrm{SW}_N$ and $C_N=\kappa\TO_N+K\,\mathrm{SW}_N\le(\kappa D_A+K)\mathrm{SW}_N$). At any step $k$ where \cdz{}-IBP switches, $\bar a_k=\pi(\tilde x_k)\in I_k$ while $\pi(x_k)\in I_k$, so $\norm{\bar a_k-\pi(x_k)}_1\le\norm{\overline a_k-\underline a_k}_1\le W_{\max}$. At any step $k$ where it holds $\bar a_k=\pi(\tilde x_{k_j})\in I_{k_j}$, we have $\mathrm{gap}(I_k,I_{k_j})\le\mu_a$; coordinatewise for any $u_r\in[\underline a_{k,r},\overline a_{k,r}]$ and $v_r\in[\underline a_{k_j,r},\overline a_{k_j,r}]$, $\abs{u_r-v_r}\le\max(0,\underline a_{k,r}-\overline a_{k_j,r},\underline a_{k_j,r}-\overline a_{k,r})+(\overline a_{k,r}-\underline a_{k,r})+(\overline a_{k_j,r}-\underline a_{k_j,r})$, and summing over $r=1,\dots,m$ yields $\norm{\bar a_k-\pi(x_k)}_1\le\mu_a+2W_{\max}$. Applying Lemma~\ref{lem:pd} with $\Lambda=\mu_a+2W_{\max}$ gives the task-return bound.
+
+Finally, for Proposition~\ref{prop:ibp_impulse} under impulse semantics, a non-zero action $\pi(\tilde x_k)$ is emitted iff $\mathrm{gap}(I(\tilde x_k,\eps),\{0\})>\mu_a$; since $\pi(x_k)\in I(\tilde x_k,\eps)$ and $0\in\{0\}$, $\norm{\pi(x_k)}_1\ge\mathrm{gap}>\mu_a$ pathwise.
 \end{proof}
 
 \paragraph{Remark on local time.}

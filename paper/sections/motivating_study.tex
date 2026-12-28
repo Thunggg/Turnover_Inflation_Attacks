@@ -8,7 +8,7 @@ We sweep the decision interval from $\dt=2^{-1}$ to $2^{-12}$ on a horizon $T=10
 
 \begin{figure}[t]
 \centering
-% source: results/theory/thmA_frequency.csv (code/tia/theory_sim.py)
+% source: results/theory/thmA_frequency.csv (src/experiments/theory_validation.py)
 \figFrequency
 \caption{\textbf{Attacked turnover grows like $1/\dt$; clean turnover grows like $1/\sqrt{\dt}$; a dead zone removes the dependence on the attack.} Linear policy on a controlled diffusion, $\eps=0.05$, $T=10$; mean over 5 seeds (standard deviations are below 0.3 and not visible). The dash-dotted line is the pathwise lower bound of Theorem~\ref{thm:A}. Numerical validation, not an RL benchmark result.}
 \label{fig:frequency}

@@ -163,11 +163,17 @@ Proposition~\ref{prop:ibp} removes the global-slope looseness via local interval
 
 \begin{proposition}[Box-separated local certified dead zone (\cdz{}-IBP)]
 \label{prop:ibp}
-Let $I(\tilde x,\eps)\supseteq\pi(B_\eps(\tilde x))$ be any sound enclosure of $\pi$ on the $\ell_\infty$ ball of radius $\eps$ around $\tilde x$ (e.g., IBP for monotone-activation MLPs), and let \cdz{}-IBP switch only when $\mathrm{gap}(I(\tilde x_k,\eps),I_{\mathrm{held}})>\mu_a>0$.
-Then for every $\eps$-bounded attack and every $\dt$:
-(i)~at every switch step $k_{j+1}$ after $k_j$, the true unperturbed policy satisfies $\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1>\mu_a$;
-(ii)~consequently, for \emph{every} valid Lipschitz constant $L$ of $\pi$ (including the unknown true minimum constant $L^\star$), $\mathrm{SW}_N\le M_{\mu_a/L}(x)$ pathwise, and the expectation bounds of Theorem~\ref{thm:C}(ii) hold with $d=\mu_a/L$, independent of $\dt$.
+Let $\pi:\R^n\to\R^m$ be stateless with action range $\ell_1$-diameter $D_A$ ($2A_{\max}$ in 1D), and let $I(\tilde x,\eps)\supseteq\pi(B_\eps(\tilde x))$ be a sound enclosure. Under level semantics, let \cdz{}-IBP switch iff $\mathrm{gap}(I(\tilde x_k,\eps),I_{\mathrm{held}})>\mu_a>0$.
+For every $\eps$-bounded attack and every $\dt$:
+(i)~post-initial switch steps satisfy $\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1>\mu_a$;
+(ii)~for \emph{every} valid Lipschitz constant $L$ of $\pi$, $\mathrm{SW}_N\le M_{\mu_a/L}(x)$ pathwise and Theorem~\ref{thm:C}(ii) holds with $d=\mu_a/L$ independently of $\dt$;
+(iii)~$\TO_N\le D_A\,\mathrm{SW}_N$, $C_N\le(\kappa D_A+K)\mathrm{SW}_N$, and under Assumption~\ref{ass:q} task-return loss obeys Lemma~\ref{lem:pd} with $\Lambda=\mu_a+2W_{\max}$ ($W_{\max}:=\max_k\norm{\overline a_k-\underline a_k}_1\le 2L_{\mathrm{IBP}}\eps$).
 \end{proposition}
 
-\emph{Proof sketch.} By soundness of $I$, $\pi(x_{k_j})\in I_{\mathrm{held}}$ and $\pi(x_{k_{j+1}})\in I(\tilde x_{k_{j+1}},\eps)$, so $\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1\ge\mathrm{gap}>\mu_a$, forcing $\norm{x_{k_{j+1}}-x_{k_j}}_\infty>\mu_a/L$ (Appendix~\ref{app:proofs}). \qed
-Section~\ref{sec:eval} evaluates both global \cdz{} and local \cdz{}-IBP.
+\begin{proposition}[Zero-region exclusion under impulse semantics]
+\label{prop:ibp_impulse}
+Under impulse semantics (two-sided Inventory), \cdz{}-IBP emits $\pi(\tilde x_k)$ iff $\mathrm{gap}(I(\tilde x_k,\eps),\{0\})>\mu_a$ and $0$ otherwise. For every $\eps$-attack and every $\dt$, every non-zero order satisfies $\norm{\pi(x_k)}_1>\mu_a$ pathwise, blocking small-signal chatter around $0$ (unlike level semantics in Proposition~\ref{prop:ibp}(ii), same-sign large orders are not bounded by $M_{\mu_a/L}(x)$).
+\end{proposition}
+
+\emph{Proof sketch.} Soundness places $\pi(x_{k_j})\in I_{\mathrm{held}}$ and $\pi(x_{k_{j+1}})\in I(\tilde x_{k_{j+1}},\eps)$, giving $\mathrm{gap}>\mu_a$, $\norm{x_{k_{j+1}}-x_{k_j}}_\infty>\mu_a/L$, and (iii) via diameter $D_A$ and box-width triangle bounds; Proposition~\ref{prop:ibp_impulse} sets $I_{\mathrm{held}}=\{0\}$ (Appendix~\ref{app:proofs}). \qed
+Section~\ref{sec:eval} evaluates both wrappers.

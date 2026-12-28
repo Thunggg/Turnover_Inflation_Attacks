@@ -2,12 +2,19 @@
   "files": [
     "results/rl/ablation.csv",
     "results/rl/ablation.tex",
+    "results/rl/assumption4_lq_summary.csv",
+    "results/rl/cdz_ibp_adaptive.csv",
+    "results/rl/cdz_ibp_summary.csv",
+    "results/rl/latency_benchmark.csv",
     "results/rl/main_table.csv",
     "results/rl/main_table.tex",
+    "results/rl/obs_detection_summary.csv",
     "results/rl/rq1_scaling.csv",
+    "results/rl/rq2_summary_ec2.csv",
     "results/rl/rq3_certificate.csv",
     "results/rl/rq4_adaptive.csv",
     "results/rl/rq4_adaptive_all.csv",
+    "results/rl/rq4_adaptive_multi.csv",
     "results/rl/rq5_detection.csv",
     "results/rl/sensitivity_sens_eps.csv",
     "results/rl/sensitivity_sens_eta.csv",
@@ -19,6 +26,7 @@
     "results/theory/thmB_phase.csv",
     "results/theory/values.tex"
   ],
+  "provenance_notes": "rq1_main ran under content_hash 254cd43cce75... before adding evaluation/ablation config adapters for rq2_main through sens_eta_main (content_hash 8cacbabaa9de...). Post-hoc verification suites (assumption4_lq_summary, obs_detection_summary, cdz_ibp_summary, cdz_ibp_adaptive, rq4_adaptive_multi, ablation, latency_benchmark) reuse the exact trained 5-seed policy checkpoints from outputs/checkpoints.",
   "runs": [
     {
       "code_version": {

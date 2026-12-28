@@ -1,12 +1,12 @@
 \section{Design}
 \label{sec:design}
 
-The system has four parts (Figure~\ref{fig:pipeline}): an attacker that instantiates~\eqref{eq:tia}, a policy class that can hold its action, an adversarial training loop, and a run-time wrapper with a certificate.
+The system comprises an attacker and two complementary defense branches (Figure~\ref{fig:pipeline}): Step~1 instantiates~\eqref{eq:tia}; Steps~2--3 form an \emph{empirical gated defense} (\iappo{} + cost-aware adversarial training); and Step~4 is a \emph{stateless certified wrapper} (\cdz{} or \cdz{}-IBP) whose formal guarantees apply rigorously when wrapping stateless policies (such as PPO or Lipschitz-PPO).
 
 \begin{figure*}[t]
 \centering
 \input{figures/fig_pipeline}
-\caption{\textbf{Four steps: attack, impulse-aware learning, adversarial training, certified wrapper.} Arrow labels name what flows between steps. The attacker (dashed red) has white-box access to the current policy; the defender controls steps 2 to 4. Purple boxes name the theorem that analyses each step.}
+\caption{\textbf{Architecture: attack and two complementary defense branches.} Step~1 models white-box \tia{}-PGD; Steps~2--3 train a heuristic gated band (\iappo{}+adv.), whereas Step~4 wraps a stateless policy with a certified dead zone (\cdz{} or \cdz{}-IBP) governed by Theorem~\ref{thm:C} and Proposition~\ref{prop:ibp}.}
 \label{fig:pipeline}
 \end{figure*}
 
@@ -80,11 +80,11 @@ Adversarial training comes with no certificate; its role is to widen the learned
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:cdz} wraps any deterministic policy.
+Algorithm~\ref{alg:cdz} wraps any stateless deterministic policy.
 It has one parameter beyond the attack budget: the margin $\mu$, which is the size of true-state movement that the defender is willing to ignore.
 The wrapper needs a valid upper bound $\hat L$ on the Lipschitz constant of $\pi$ from $(\R^n,\norm{\cdot}_\infty)$ to $(\R^m,\norm{\cdot})$ on the operating region.
 For networks trained with a Lipschitz constraint~\cite{barbara2024lipschitz,song2023lipsnet} the bound is available by construction; otherwise we use the product of layer-wise operator norms, which is valid but conservative.
-The certificate (Theorem~\ref{thm:C}) depends on $\pi$ only through $\hat L$, so the wrapper composes with Steps 2 and 3: a policy with a smaller $\hat L$ gets a smaller threshold and loses less clean reward.
+The certificate (Theorem~\ref{thm:C}) requires a stateless map $\pi$ and depends on it only through $\hat L$, so wrapping PPO or Lipschitz-PPO yields formal certification, whereas wrapping state-dependent \iappo{}+adv.\ (whose target head reads $\bar a_{k-1}$) is marked uncertified unless its target head is made stateless.
 For vector actions the test can be applied per coordinate or per group of actuators with separate thresholds; the proof is unchanged.
 
 \paragraph{Local interval-bound dead zone (\cdz{}-IBP).}

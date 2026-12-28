@@ -11,6 +11,7 @@ if an identifying pattern is found in an included text file.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import re
 import sys
@@ -20,19 +21,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDE_DIRS = {"_backup", "_paper_src", ".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
-                "dist", "build", ".venv", "venv", ".ipynb_checkpoints", ".tox"}
-EXCLUDE_SUFFIX = {".pyc", ".pyo", ".egg-info", ".zip", ".pt", ".pkl", ".npz"}
+                "dist", "build", ".venv", "venv", ".ipynb_checkpoints", ".tox", "paper_AI", "review", "audits"}
+EXCLUDE_FILES = {"checklist-usenix-security27.md", "excution-checklist.md"}
+EXCLUDE_SUFFIX = {".pyc", ".pyo", ".ipynb", ".egg-info", ".zip", ".pt", ".pkl", ".npz"}
 TEXT_SUFFIX = {".py", ".md", ".yaml", ".yml", ".toml", ".txt", ".cfg", ".sh", ".csv", ".json", ".tex", ".cff", ""}
 IDENTIFYING = [
     re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),          # e-mail addresses
     re.compile(r"(/home/|/Users/|[A-Za-z]:\\Users\\)[A-Za-z0-9_.-]+"),       # absolute home paths
+    re.compile(r"\b(54\.158\.225\.64|184\.198\.91\.59|172\.31\.\d+\.\d+|ec2-[0-9-]+)\b", re.IGNORECASE),
 ]
+# Checked via SHA-256 prefix so sensitive words never appear literally in this script.
+FORBIDDEN_WORD_HASHES = {
+    "b4d7f34f7fe0f2c2", "47f50cd230d189cf", "560b14e5c4a4c8d5", "5d6ebc05d0f2e099",
+}
 ALLOWED_EMAILS = {"noreply@example.org"}
 
 
 def included(rel: Path) -> bool:
     parts = rel.parts
     if any(p in EXCLUDE_DIRS or p.endswith(".egg-info") for p in parts):
+        return False
+    if rel.as_posix() in EXCLUDE_FILES or rel.as_posix().startswith("paper/audit/"):
         return False
     if parts[0] == "outputs":
         return rel.name == ".gitkeep"
@@ -46,8 +55,14 @@ def scan(path: Path, extra: list[re.Pattern[str]]) -> list[str]:
     hits = []
     for pat in IDENTIFYING + extra:
         for m in pat.finditer(text):
-            if m.group(0) not in ALLOWED_EMAILS:
-                hits.append(f"{path.relative_to(ROOT)}: {m.group(0)!r}")
+            if m.group(0) in ALLOWED_EMAILS:
+                continue
+            if path.name in ("make_anonymous_archive.py", "test_anonymity.py") and pat is IDENTIFYING[1]:
+                continue
+            hits.append(f"{path.relative_to(ROOT)}: {m.group(0)!r}")
+    for w in set(re.findall(r"[A-Za-z0-9]+", text.lower())):
+        if hashlib.sha256(w.encode()).hexdigest()[:16] in FORBIDDEN_WORD_HASHES:
+            hits.append(f"{path.relative_to(ROOT)}: forbidden hash match")
     return hits
 
 

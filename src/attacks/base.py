@@ -31,6 +31,9 @@ class TargetView:
     tau: dead-zone threshold if the controller is a wrapper (0 otherwise).
     held: callable returning the controller's currently held action (or ``None``).
     action_norm: norm of the wrapper test.
+    ibp_spec: optional MLPSpec when attacking ``IBPDeadZoneWrapper``.
+    ibp_radius: optional certified box radius used by ``IBPDeadZoneWrapper``.
+    held_box: optional callable returning ``(held_lo, held_hi)`` for ``IBPDeadZoneWrapper``.
     """
 
     policy: NumpyPolicy
@@ -39,14 +42,30 @@ class TargetView:
     tau: float = 0.0
     held: Callable[[], np.ndarray | None] | None = None
     action_norm: float | str = 1
+    ibp_spec: Any = None
+    ibp_radius: np.ndarray | None = None
+    held_box: Callable[[], tuple[np.ndarray, np.ndarray] | None] | None = None
 
 
 def target_view(controller: Any) -> TargetView:
     """Build the white-box view of a controller (wrappers expose their wrapped policy)."""
     from ..baselines.hysteresis import HysteresisController
-    from ..methods.dead_zone import DeadZoneWrapper
+    from ..methods.dead_zone import DeadZoneWrapper, IBPDeadZoneWrapper
     from ..methods.iappo import GatedController
 
+    if isinstance(controller, IBPDeadZoneWrapper):
+        inner = target_view(controller.policy)
+        return TargetView(
+            inner.policy,
+            inner.torch_actor,
+            inner.gated,
+            controller.mu_a,
+            lambda: controller.held,
+            controller.action_norm,
+            ibp_spec=controller.mlp_spec,
+            ibp_radius=controller.obs_radius,
+            held_box=lambda: None if controller.held_lo is None else (controller.held_lo, controller.held_hi),
+        )
     if isinstance(controller, DeadZoneWrapper | HysteresisController):
         inner = target_view(controller.policy)
         return TargetView(inner.policy, inner.torch_actor, inner.gated, controller.tau,

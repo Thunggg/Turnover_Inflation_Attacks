@@ -1,19 +1,19 @@
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-\paragraph{What is and is not new in the defense.}
-Hysteresis, dead bands and event-triggered updates are classical~\cite{goebel2009hybrid,tabuada2007event,astrom2002comparison}, and no-trade bands are standard for transaction costs~\cite{davis1990portfolio}. Our contributions are the adversarial objective, the failure laws for smoothness and narrow bands (Theorems~\ref{thm:A}--\ref{thm:B}), and the certified threshold (Theorem~\ref{thm:C}).
+\paragraph{What is and is not new.}
+Hysteresis, dead bands and event-triggered updates are classical~\cite{goebel2009hybrid,tabuada2007event,astrom2002comparison}, and no-trade bands are standard for transaction costs~\cite{davis1990portfolio}. Our contributions are the adversarial objective, the smoothness/band failure laws (Theorems~\ref{thm:A}--\ref{thm:B}), and the certified threshold (Theorem~\ref{thm:C}).
 
 \paragraph{Assumptions and scope.}
-Theorem~\ref{thm:A}(ii) assumes local monotonicity on a positively visited region (verified numerically via local slopes). Reward bounds rely on Assumption~\ref{ass:q}, audited empirically across 150 FQE critics (Table~\ref{tab:a4}). Theorem~\ref{thm:B} and Proposition~\ref{prop:band} analyse 1D reset bands with fixed cost; multi-asset regions and proportional-cost reflection remain open. Theorem~\ref{thm:C} requires a valid Lipschitz bound and known $\eps$; if the true budget exceeds $\tau/(2L)$ (or $\mu_a$ for \cdz{}-IBP), violations can emerge abruptly (Remark~\ref{rem:threshold}, RQ4), though action/turnover monitoring (RQ5) flags them quickly.
+Theorem~\ref{thm:A}(ii) assumes local monotonicity on a visited region (verified via local slopes), and Assumption~\ref{ass:q} is audited across 150 FQE critics (Table~\ref{tab:a4}). Theorem~\ref{thm:B} and Proposition~\ref{prop:band} cover 1D reset bands with fixed cost; multi-asset regions and proportional-cost reflection remain open. Theorem~\ref{thm:C} needs a valid Lipschitz bound and known $\eps$; exceeding $\tau/(2L)$ (or $\mu_a$) causes abrupt violations (Remark~\ref{rem:threshold}, RQ4), though action/turnover monitors (RQ5) flag them.
 
 \paragraph{Cost of holding.}
-Holding an action delays reactions, which can be unsafe during fast balance recovery; state-dependent thresholds or large-deviation overrides are natural extensions and assume holding remains feasible.
+Holding delays reactions, which can hurt fast balance recovery unless paired with large-deviation overrides.
 
 \paragraph{Lipschitz tightness, \cdz{}-IBP, and remaining trade-offs.}
-While global \cdz{} satisfies Theorem~\ref{thm:C} with zero violations across all $120/120$ stateless wrapped cells (and keeps switch ratio $0.00$ on all $40/40$ state-dependent \iappo{} cells, which are flagged as uncertified under Theorem~\ref{thm:C}'s stateless premise), layer-product norms on unconstrained PPO reach $\hat L\in[21.6,327.4]$ at $\dt_0/16$ (and up to $\hat L=465.0$ across all intervals), freezing the held action and hurting clean return on Hopper ($955\!\to\!40.3$) and Market Making ($-5.61\!\to\!-256$).
-Local box separation (\cdz{}-IBP, Proposition~\ref{prop:ibp}) eliminates freezing with zero violations across $2.61\times 10^6$ switches---achieving Hopper return $1{,}200$ at $\dt=0.002$ and $1{,}867$ at $\dt=0.008$ while cutting $\Delta\TO$ $92\%$--$93\%$, and matching or exceeding raw PPO on Portfolio and converged Market Making.
-Tighter relaxations (CROWN/LipSDP) can shrink overhead further on unconstrained MLPs, and both the converged ($\dt_0/4$, Appendix~\ref{app:exp}) and finest ($\dt_0/16$) regimes yield identical defense rankings.
+Global \cdz{} satisfies Theorem~\ref{thm:C} with $0$ violations across $120/120$ stateless cells ($0.00$ ratio on $40/40$ uncertified state-dependent \iappo{} cells), whereas PPO layer products ($\hat L\in[21.6,327.4]$ at $\dt_0/16$, up to $465.0$) freeze control and hurt Hopper ($955\!\to\!40.3$) and Market Making ($-5.61\!\to\!-256$).
+\cdz{}-IBP (Propositions~\ref{prop:ibp}--\ref{prop:ibp_impulse}) avoids freezing with $0$ violations across $1.65\times 10^6$ level switches and $1.49\times 10^6$ impulse steps, lifting converged Portfolio net return from $-0.200$ (PPO) to $+0.093$ and Hopper to $2{,}189$ ($-93.2\%$ $\Delta\TO$).
+Limits: on undertrained $\dt_0/16$ Portfolio PPO it cuts $\Delta\TO$ by $5.6\%$ ($3.05\!\to\!2.88$) while $\Delta\text{Fee}$ rises $6.4\times$ ($1.24\times 10^{-3}\!\to\!8.24\times 10^{-3}$, though $\text{Fee}_{\mathrm{att}}$ drops $0.116\!\to\!0.090$), and on $\dt_0/4$ two-sided Inventory it cuts $\text{Fee}_{\mathrm{att}}$ ($800\!\to\!14.3$--$74.1$) while lowering clean task return ($-0.37\!\to\!-64.1$). Tighter relaxations (CROWN/LipSDP) and composing stateless target heads with gates remain open.
 
 \paragraph{Observation-stream filtering vs.\ action-side certificates.}
 Second-difference CUSUM catches naive square-wave \tia{}-Alt on noise-free Pendulum ($100\%$) and Portfolio ($82.4\%$), but white-noise \tia{}-Rand and critic-guided \tia{}-PGD drop observation-detector hit rates to $16.8\%$--$27.4\%$ on Portfolio and $0\%$--$14.6\%$ on 11D Hopper.

@@ -1,6 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-A controller that pays for action changes can be attacked through its bill while its reward stays intact.
-Smooth policies make this attack cheap to hide and stronger at higher decision frequencies; band policies resist it up to a threshold and then fail completely; a certified dead zone---globally (\cdz{}) or via local interval bounds (\cdz{}-IBP)---bounds action changes independently of frequency for every within-budget attack.
-Our diffusion checks ($41/41$) and 5-seed RL benchmark across six tasks confirm these laws: smooth baselines and noise-sized hysteresis fail, \tia{}-Rand and \tia{}-PGD evade observation and reward monitors on stochastic and high-dimensional tasks, \iappo{}+adv.\ cuts $99.96\%$--$100\%$ of induced turnover on financial tasks, and \cdz{}-IBP achieves zero violations across $2.89\times 10^6$ within-budget switches ($\eps_{\mathrm{att}}\le\eps$) while preserving MuJoCo locomotion return.
+Controllers billed per action change can be drained through fees while task reward remains intact.
+Smooth policies cannot stop this high-frequency blow-up, and band policies fail abruptly past $2\eps=w$, whereas a certified dead zone---globally (\cdz{}) or via local interval bounds (\cdz{}-IBP)---bounds switches independently of frequency for all within-budget attacks.
+Our $41/41$ diffusion checks and 5-seed RL benchmark show that smooth baselines and noise-sized hysteresis fail, \tia{}-Rand and \tia{}-PGD evade observation and reward monitors, \iappo{}+adv.\ cuts $99.96\%$--$100\%$ of finest-grid financial $\Delta\TO$, and \cdz{}-IBP incurs zero violations across $1.65\times 10^6$ level switches ($\eps_{\mathrm{att}}\le\eps$) and $1.49\times 10^6$ impulse steps in $58$--$60\,\mu\mathrm{s}$/step while preserving converged net return on Portfolio ($+0.093$) and Hopper ($2{,}189$).

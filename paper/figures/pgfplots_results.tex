@@ -48,39 +48,41 @@
 \addplot[hs/clean] table[col sep=comma, x=freq, y=sw_wr_clean] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{dead zone, clean}
 \end{loglogaxis}
 \end{tikzpicture}}
-% ---- Figure: adaptive attacker (REAL, results/rl/rq4_adaptive_multi.csv from rq4_adaptive_all.csv) ----
+% ---- Figure: adaptive attacker (REAL, results/rl/rq4_adaptive_multi.csv) ----
 \newcommand{\figAdaptive}{%
 \begin{tikzpicture}
-\begin{axis}[hs/axis, width=0.47\textwidth, height=0.22\textwidth,
+\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.22\textwidth,
   xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$},
   ylabel={switches / certified bound},
-  xmin=0.45, xmax=2.05, ymin=-0.2, ymax=7.2,
+  xmin=0.45, xmax=2.05, ymin=0.001, ymax=120,
   xtick={0.5,0.75,1.0,1.25,1.5,2.0},
-  legend style={at={(0.5,1.03)}, anchor=south, font=\scriptsize, draw=none, fill=none, legend cell align=left, /tikz/every even column/.append style={column sep=6pt}},
-  legend columns=2, name=adleft]
-\addplot[hs/def] table[col sep=comma, x=ratio, y=sr_cdz_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} (all 4 envs, $0.00$)}
-\addplot[hs/att] table[col sep=comma, x=ratio, y=sr_hyst_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL (Pendulum)}
-\addplot[hs/clean] table[col sep=comma, x=ratio, y=sr_hyst_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL (Hopper)}
-\addplot[hs/other] table[col sep=comma, x=ratio, y=sr_hyst_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL (Portfolio)}
+  legend style={at={(0.5,1.03)}, anchor=south, font=\scriptsize, draw=none, fill=none, legend cell align=left, /tikz/every even column/.append style={column sep=4pt}},
+  legend columns=3, name=adleft]
+\addplot[hs/def] table[col sep=comma, x=ratio, y=sr_cdz_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} Port.}
+\addplot[hs/def, dashed] table[col sep=comma, x=ratio, y=sr_cdz_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} Hop.}
+\addplot[hs/clean] table[col sep=comma, x=ratio, y=sr_ibp_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{IBP Port.}
+\addplot[hs/clean, dashed] table[col sep=comma, x=ratio, y=sr_ibp_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{IBP Hop.}
+\addplot[hs/att] table[col sep=comma, x=ratio, y=sr_hyst_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Pend.}
+\addplot[hs/other] table[col sep=comma, x=ratio, y=sr_hyst_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Hop.}
 \draw[hsPurple, dashdotted, line width=0.8pt] (axis cs:0.45,1.0) -- (axis cs:2.05,1.0);
-\node[font=\scriptsize, text=hsPurple, anchor=south east] at (axis cs:2.03,1.15) {certificate $=1$};
-\draw[black!60, densely dashed] (axis cs:1.0,-0.2) -- (axis cs:1.0,7.2);
-\node[font=\scriptsize, anchor=west] at (axis cs:1.03,3.0) {$\eps_{\mathrm{att}}=\eps$};
-\end{axis}
+\node[font=\scriptsize, text=hsPurple, anchor=south west] at (axis cs:0.47,1.25) {certificate $=1$};
+\draw[black!60, densely dashed] (axis cs:1.0,0.001) -- (axis cs:1.0,120);
+\node[font=\scriptsize, anchor=west] at (axis cs:1.03,18) {$\eps_{\mathrm{att}}=\eps$};
+\end{semilogyaxis}
 \begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.22\textwidth,
   at={($(adleft.east)+(1.6cm,0)$)}, anchor=west,
   xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$},
   ylabel={induced turnover $\Delta\TO$},
-  xmin=0.45, xmax=2.05, ymin=0.005, ymax=600,
+  xmin=0.45, xmax=2.05, ymin=0.0015, ymax=600,
   xtick={0.5,0.75,1.0,1.25,1.5,2.0},
   legend columns=3,
   legend style={at={(0.5,1.03)}, anchor=south, font=\scriptsize, draw=none, fill=none, /tikz/every even column/.append style={column sep=4pt}}]
 \addplot[hs/att] table[col sep=comma, x=ratio, y=to_hyst_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Pend.}
 \addplot[hs/def] table[col sep=comma, x=ratio, y=to_cdz_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} Pend.}
 \addplot[hs/clean] table[col sep=comma, x=ratio, y=to_hyst_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Hop.}
-\addplot[hs/def, dashed] table[col sep=comma, x=ratio, y=to_cdz_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} Hop.}
+\addplot[hs/clean, dashed] table[col sep=comma, x=ratio, y=to_ibp_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{IBP Hop.}
 \addplot[hs/other] table[col sep=comma, x=ratio, y=to_hyst_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Port.}
 \addplot[hs/def, dotted] table[col sep=comma, x=ratio, y=to_cdz_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} Port.}
-\draw[black!60, densely dashed] (axis cs:1.0,0.005) -- (axis cs:1.0,600);
+\draw[black!60, densely dashed] (axis cs:1.0,0.0015) -- (axis cs:1.0,600);
 \end{semilogyaxis}
 \end{tikzpicture}}

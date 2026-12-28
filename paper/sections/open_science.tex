@@ -2,9 +2,9 @@
 \label{sec:openscience}
 
 We release, via an anonymised artifact repository for review (URL provided in the submission portal and archived permanently upon publication), the following artifacts:
-(1) the \texttt{tia} package: environments E1 to E4 with configurable decision interval, the three attackers, \iappo{}, the adversarial training loop and the \cdz{} wrapper;
-(2) \texttt{theory\_sim.py}, which regenerates every numerical-validation figure of this paper in about one minute on a CPU;
-(3) one configuration file per research question and the scripts that turn result CSV files into the tables and plots;
-(4) the complete result CSVs, exported LaTeX tables, sensitivity sweeps and $41/41$ theory-verification checks behind Figures~\ref{fig:frequency}, \ref{fig:phase}, \ref{fig:wrapper} and~\ref{fig:adaptive} and Tables~\ref{tab:main}--\ref{tab:sens}, together with the trained 5-seed policy checkpoints.
+(1) the \texttt{tia} package: environments E1 to E4 with configurable decision interval, the four attackers (\tia{}-Alt, \tia{}-Rand, \tia{}-PGD, \tia{}-Adaptive), \iappo{}, the adversarial training loop and the \cdz{}/\cdz{}-IBP wrappers;
+(2) \texttt{src/experiments/theory\_validation.py} and \texttt{src/theory/checks.py} (\texttt{tia verify-theory}), which regenerate every numerical-validation figure and the $41/41$ theorem checks in under one minute on a CPU;
+(3) one configuration file per research question and the scripts (\texttt{scripts/run\_experiment.py}, \texttt{scripts/export\_for\_paper.py}, \texttt{scripts/run\_astar\_upgrades.py}, \texttt{scripts/run\_revision\_ec2.py}) that turn result CSV files into the tables and plots;
+(4) the complete result CSVs, exported LaTeX tables, sensitivity sweeps, $41/41$ theory-verification checks, latency benchmarks, and environment package manifest (\texttt{pip\_freeze\_ec2.txt}) behind Figures~\ref{fig:frequency}, \ref{fig:phase}, \ref{fig:wrapper} and~\ref{fig:adaptive} and Tables~\ref{tab:main}--\ref{tab:sens}, together with the trained 5-seed policy checkpoints.
 The market-making simulator (E3) and the standalone PyTorch/NumPy cross-validation suite (\texttt{r02\_v2\_unified}, Appendix~\ref{app:v2}) with its 5-seed CSVs in \texttt{results/v2/} are part of the release.
 No artifact is withheld.
