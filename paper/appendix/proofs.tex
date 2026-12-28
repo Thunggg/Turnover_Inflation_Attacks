@@ -51,10 +51,10 @@ $\E\norm{\int_s^t\sigma_u\,dW_u}_2\le(\E\int_s^t\norm{\sigma_u}_F^2\,du)^{1/2}\l
 
 \begin{lemma}[Counting large martingale moves]
 \label{lem:count}
-Let $(M_t)$ be a square-integrable martingale in $\R^n$ with $\E\norm{M_T-M_0}_2^2\le V$, and let $0\le\theta_0\le\theta_1\le\dots\le T$ be stopping times. For $c>0$, the number $J_c$ of indices $j$ with $\norm{M_{\theta_{j+1}}-M_{\theta_j}}_2\ge c$ satisfies $\E[J_c]\le V/c^2$.
+Let $(M_t)$ be a square-integrable martingale in $\R^n$ with $\E\norm{M_T-M_0}_2^2\le V$, and let $0\le\theta_0\le\theta_1\le\dots\le T$ be stopping times with at most finitely many distinct values on $[0,T]$ almost surely. For $c>0$, the number $J_c$ of indices $j$ with $\norm{M_{\theta_{j+1}}-M_{\theta_j}}_2\ge c$ satisfies $\E[J_c]\le V/c^2$.
 \end{lemma}
 \begin{proof}
-By optional stopping the increments $M_{\theta_{j+1}}-M_{\theta_j}$ are orthogonal in $L^2$, so $\E\sum_j\norm{M_{\theta_{j+1}}-M_{\theta_j}}_2^2\le\E\norm{M_T-M_0}_2^2\le V$. Each counted index contributes at least $c^2$ to the sum.
+For any deterministic integer $m\ge1$, optional stopping applied to the bounded stopping times $\theta_0\le\dots\le\theta_m\le T$ gives $L^2$-orthogonality of the increments $M_{\theta_{j+1}}-M_{\theta_j}$, hence $\E\sum_{j=0}^{m-1}\norm{M_{\theta_{j+1}}-M_{\theta_j}}_2^2=\E\norm{M_{\theta_m}-M_{\theta_0}}_2^2\le\E\norm{M_T-M_0}_2^2\le V$. Letting $m\to\infty$ by monotone convergence yields $\E\sum_{j\ge0}\norm{M_{\theta_{j+1}}-M_{\theta_j}}_2^2\le V$. Each counted index contributes at least $c^2$ to the sum, so $c^2\E[J_c]\le V$.
 \end{proof}
 
 \begin{lemma}[Performance difference]
@@ -123,7 +123,16 @@ For a non-adapted attack the $t_j$ need not be stopping times. Define the greedy
 (iii) At every step $\norm{\bar a_k-\pi(\tilde x_k)}\le\tau$, because the wrapper either executes $\pi(\tilde x_k)$ or holds an action within $\tau$ of it, and $\norm{\pi(\tilde x_k)-\pi(x_k)}\le L\eps$. Apply Lemma~\ref{lem:pd} with $\Lambda=\tau+L\eps$.
 \end{proof}
 
+\subsection{Proof of Proposition~\ref{prop:ibp}}
+\begin{proof}
+Let $0=k_0<k_1<\dots<k_J$ be the switch steps of \cdz{}-IBP.
+(i) Because $\norm{\tilde x_k-x_k}_\infty\le\eps$ at every step, $x_{k_j}\in B_\eps(\tilde x_{k_j})$ and $x_{k_{j+1}}\in B_\eps(\tilde x_{k_{j+1}})$. By soundness of the enclosure $I$ (exact for affine maps and monotone activations such as $\tanh$/ReLU in IBP), $\pi(x_{k_j})\in I(\tilde x_{k_j},\eps)=I_{\mathrm{held}}$ and $\pi(x_{k_{j+1}})\in I(\tilde x_{k_{j+1}},\eps)$. Since a switch occurs at $k_{j+1}$ only when $\mathrm{gap}(I(\tilde x_{k_{j+1}},\eps),I_{\mathrm{held}})>\mu_a$,
+\[
+\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1\ge\inf_{\substack{u\in I(\tilde x_{k_{j+1}},\eps)\\v\in I_{\mathrm{held}}}}\norm{u-v}_1=\mathrm{gap}>\mu_a .
+\]
+(ii) For any Lipschitz constant $L>0$ of $\pi$, part~(i) implies $\norm{x_{k_{j+1}}-x_{k_j}}_\infty>\mu_a/L=:d$. Thus $t_j=k_j\dt$ are admissible $d$-oscillation times of the true state $x$, giving $\mathrm{SW}_N\le M_d(x)$ pathwise. Under Assumption~\ref{ass:plant}, repeating the drift--martingale decomposition of Theorem~\ref{thm:C}(ii) with $d=\mu_a/L$ yields the same $\dt$-independent expectation bounds.
+\end{proof}
+
 \paragraph{Remark on local time.}
-In one dimension, $M_d(x)$ is at most one plus the number of crossings of the grid intervals $[jd/2,(j+1)d/2]$ by the path, and for Brownian motion the normalised number of downcrossings of a shrinking interval converges to local time (L\'evy's downcrossing theorem; see~\cite{revuz1999continuous,karatzas1998brownian}).
-% TODO: pin the exact theorem numbers in the cited editions before submission.
+In one dimension, $M_d(x)$ is at most one plus the number of crossings of the grid intervals $[jd/2,(j+1)d/2]$ by the path, and for Brownian motion the normalised number of downcrossings of a shrinking interval converges to local time (L\'evy's downcrossing theorem~\cite{revuz1999continuous,karatzas1998brownian}).
 We state this only as context; no result above uses it.

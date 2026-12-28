@@ -34,7 +34,7 @@ Then $\abs{Q^\pi_\dt(x,a)-Q^\pi_\dt(x,a')}\le\ell_Q\,\dt\,\norm{a-a'}$.
 \end{assumption}
 
 Assumption~\ref{ass:q} says that holding a slightly different action for a time $\dt$ changes the return by $O(\dt)$; it holds, for instance, when the reward rate and the drift are Lipschitz in the action and the value function is Lipschitz in the state.
-We do not verify it for learned critics and treat it as a modelling assumption (Section~\ref{sec:discussion}).
+In Section~\ref{sec:eval} and Appendix~\ref{app:exp} we empirically audit $\hat\ell_Q=\norm{\nabla_a Q^\pi_\dt}_\infty/\dt$ on trained FQE critics across all six environments and five frequencies.
 
 \subsection{The smoothness paradox}
 
@@ -67,6 +67,12 @@ A policy can meet the budget at a decision interval $\dt\le\dt_0$ only if $\ell 
 Regularisation that lowers $L$ lowers the reward bound (iii) and the upper bound (i) in proportion, but to meet a fixed cost budget as $\dt\to0$ the directional gain $\ell p$ must vanish: the policy must stop responding to the state on the region it visits.
 The limitation of the theorem is that Assumption~\ref{ass:mono} is local; a policy can evade the lower bound by being locally constant, which is what band policies and the wrapper do.
 With a fixed cost $K>0$ the situation of smooth policies is worse still, since a strictly monotone policy on a diffusion changes its action at every step even without an attack.
+
+\begin{remark}[Stealthy randomised signs retain the $1/\dt$ rate]
+\label{rem:rand}
+A deterministic alternating perturbation $(-1)^k\eps v$ has a sharp Nyquist peak in the observation stream.
+Replacing $(-1)^k$ by i.i.d.\ Rademacher signs $s_k\in\{-1,+1\}$ (\tia{}-Rand) produces a white-noise perturbation with zero lag-1 autocorrelation ($\E[\delta_k\delta_{k-1}^\top]=0$), yet $\P(s_k\neq s_{k-1})=\tfrac12$, so conditioning on sign flips in~\eqref{eq:pathA} yields $\E[\TO_N]\ge\frac{T}{\dt}(\ell\eps p-L\rho(\dt))$---retaining the exact $\Omega(\eps T/\dt)$ blow-up with half the constant.
+\end{remark}
 
 \subsection{Band policies: a phase transition}
 
@@ -153,4 +159,15 @@ For general networks there is a gap between $2\ell\eps$ and $2L\eps$ that local 
 \end{remark}
 
 The limitation of Theorem~\ref{thm:C} is conservatism: the bound in (ii) ignores cancellations between drift and noise, and a global $\hat L$ can far exceed the local slope.
-Section~\ref{sec:eval} measures the gap.
+Proposition~\ref{prop:ibp} removes the global-slope looseness via local interval bounds.
+
+\begin{proposition}[Box-separated local certified dead zone (\cdz{}-IBP)]
+\label{prop:ibp}
+Let $I(\tilde x,\eps)\supseteq\pi(B_\eps(\tilde x))$ be any sound enclosure of $\pi$ on the $\ell_\infty$ ball of radius $\eps$ around $\tilde x$ (e.g., IBP for monotone-activation MLPs), and let \cdz{}-IBP switch only when $\mathrm{gap}(I(\tilde x_k,\eps),I_{\mathrm{held}})>\mu_a>0$.
+Then for every $\eps$-bounded attack and every $\dt$:
+(i)~at every switch step $k_{j+1}$ after $k_j$, the true unperturbed policy satisfies $\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1>\mu_a$;
+(ii)~consequently, for \emph{every} valid Lipschitz constant $L$ of $\pi$ (including the unknown true minimum constant $L^\star$), $\mathrm{SW}_N\le M_{\mu_a/L}(x)$ pathwise, and the expectation bounds of Theorem~\ref{thm:C}(ii) hold with $d=\mu_a/L$, independent of $\dt$.
+\end{proposition}
+
+\emph{Proof sketch.} By soundness of $I$, $\pi(x_{k_j})\in I_{\mathrm{held}}$ and $\pi(x_{k_{j+1}})\in I(\tilde x_{k_{j+1}},\eps)$, so $\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1\ge\mathrm{gap}>\mu_a$, forcing $\norm{x_{k_{j+1}}-x_{k_j}}_\infty>\mu_a/L$ (Appendix~\ref{app:proofs}). \qed
+Section~\ref{sec:eval} evaluates both global \cdz{} and local \cdz{}-IBP.

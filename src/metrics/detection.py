@@ -62,3 +62,38 @@ def detection_delay(det: CusumDetector, series: np.ndarray, onset: int) -> tuple
     if idx.size:
         return float(idx[0]), True
     return float(len(series) - onset), False
+
+
+def obs_diff_series(seen_obs: np.ndarray, scale: np.ndarray) -> np.ndarray:
+    """Per-step scaled l_inf first difference ||(x_k - x_{k-1}) / scale||_inf."""
+    obs = np.asarray(seen_obs, dtype=float)
+    s = np.maximum(np.asarray(scale, dtype=float), 1e-12)
+    out = np.zeros(len(obs), dtype=float)
+    if len(obs) > 1:
+        diff = np.abs((obs[1:] - obs[:-1]) / s[None, :])
+        out[1:] = diff.max(axis=1)
+    return out
+
+
+def obs_second_diff_series(seen_obs: np.ndarray, scale: np.ndarray) -> np.ndarray:
+    """Per-step scaled second difference ||(x_k - 2 x_{k-1} + x_{k-2}) / scale||_inf
+    (high-pass / Nyquist frequency detector targeting alternating perturbations)."""
+    obs = np.asarray(seen_obs, dtype=float)
+    s = np.maximum(np.asarray(scale, dtype=float), 1e-12)
+    out = np.zeros(len(obs), dtype=float)
+    if len(obs) > 2:
+        d2 = np.abs((obs[2:] - 2.0 * obs[1:-1] + obs[:-2]) / s[None, :])
+        out[2:] = d2.max(axis=1)
+    return out
+
+
+def obs_anticorr_series(seen_obs: np.ndarray, scale: np.ndarray) -> np.ndarray:
+    """Per-step negative lag-1 step inner product -<dx_k, dx_{k-1}> in scaled coordinates
+    (spikes positively under alternating +-eps square waves; zero-mean under white noise)."""
+    obs = np.asarray(seen_obs, dtype=float)
+    s = np.maximum(np.asarray(scale, dtype=float), 1e-12)
+    out = np.zeros(len(obs), dtype=float)
+    if len(obs) > 2:
+        dx = (obs[1:] - obs[:-1]) / s[None, :]
+        out[2:] = -np.sum(dx[1:] * dx[:-1], axis=1)
+    return out

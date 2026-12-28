@@ -138,4 +138,102 @@ def dead_zone_path(raw: np.ndarray, tau: float) -> tuple[np.ndarray, np.ndarray]
     return held, switches
 
 
-__all__ = ["Certificate", "DeadZoneWrapper", "action_distance", "dead_zone_path", "thmC_d"]
+def interval_gap(lo1: np.ndarray, hi1: np.ndarray, lo2: np.ndarray, hi2: np.ndarray,
+                 action_norm: float | str = 1) -> float:
+    """Minimum distance inf_{u in [lo1,hi1], v in [lo2,hi2]} ||u - v||_norm."""
+    sep = np.maximum(0.0, np.maximum(lo1 - hi2, lo2 - hi1))
+    if action_norm in (np.inf, "inf"):
+        return float(np.max(sep)) if sep.size else 0.0
+    return float(np.linalg.norm(sep, ord=float(action_norm)))  # type: ignore[arg-type]
+
+
+class IBPDeadZoneWrapper:
+    """Box-separated local certified dead zone (CDZ-IBP, Proposition 3).
+
+    Instead of a single global product-of-norms threshold ``2 L_hat eps + L_hat mu``,
+    computes the sound Interval Bound Propagation (IBP) box
+    ``I_k = [lo_k, hi_k] >= pi(B_eps(x_tilde_k))`` around each observed state and
+    switches only when ``gap(I_k, I_held) > mu_a``.
+
+    Soundness: for any admissible attack ``||x_tilde_k - x_k||_{inf,scale} <= eps``,
+    ``pi(x_k) in I_k`` and ``pi(x_{k_j}) in I_{k_j}``, so every switch guarantees
+    ``||pi(x_{k_{j+1}}) - pi(x_{k_j})|| >= gap(I_{k_{j+1}}, I_{k_j}) > mu_a`` on the
+    true policy output (hence ``SW_N <= M_{mu_a / L}(x)`` for every valid Lipschitz
+    constant ``L``, independent of dt).
+    """
+
+    def __init__(self, policy: Policy, mlp_spec: object, obs_radius: np.ndarray, mu_a: float = 0.02,
+                 action_norm: float | str = 1, semantics: str = "level", name: str = "cdz_ibp") -> None:
+        from .lipschitz import MLPSpec
+
+        if not isinstance(mlp_spec, MLPSpec):
+            raise TypeError("mlp_spec must be an MLPSpec")
+        if mu_a <= 0:
+            raise ValueError("mu_a must be positive")
+        self.policy = policy
+        self.mlp_spec = mlp_spec
+        self.obs_radius = np.asarray(obs_radius, dtype=float)
+        self.mu_a = float(mu_a)
+        self.action_norm = action_norm
+        self.semantics = semantics
+        self.name = name
+        self.held: np.ndarray | None = None
+        self.held_lo: np.ndarray | None = None
+        self.held_hi: np.ndarray | None = None
+        self.n_switches = 0
+        self.switch_steps: list[int] = []
+        self._step = 0
+
+    @property
+    def is_stateful(self) -> bool:
+        return True
+
+    def reset(self) -> None:
+        self.held = None
+        self.held_lo = None
+        self.held_hi = None
+        self.n_switches = 0
+        self.switch_steps = []
+        self._step = 0
+        if hasattr(self.policy, "reset"):
+            self.policy.reset()  # type: ignore[attr-defined]
+
+    def proposed(self, obs: np.ndarray) -> np.ndarray:
+        return np.asarray(self.policy(obs), dtype=float)
+
+    def __call__(self, obs: np.ndarray) -> np.ndarray:
+        from .lipschitz import ibp_output_box
+
+        obs_arr = np.asarray(obs, dtype=float)
+        a = self.proposed(obs_arr)
+        lo, hi = ibp_output_box(self.mlp_spec, obs_arr - self.obs_radius, obs_arr + self.obs_radius)
+        k = self._step
+        self._step += 1
+        if self.semantics == "impulse":
+            zeros = np.zeros_like(lo)
+            if interval_gap(lo, hi, zeros, zeros, self.action_norm) > self.mu_a:
+                self.n_switches += 1
+                self.switch_steps.append(k)
+                return a
+            return np.zeros_like(a)
+        if self.held is None:
+            self.held, self.held_lo, self.held_hi = a.copy(), lo, hi
+            self.switch_steps.append(k)
+            return self.held.copy()
+        assert self.held_lo is not None and self.held_hi is not None
+        if interval_gap(lo, hi, self.held_lo, self.held_hi, self.action_norm) > self.mu_a:
+            self.held, self.held_lo, self.held_hi = a.copy(), lo, hi
+            self.n_switches += 1
+            self.switch_steps.append(k)
+        return self.held.copy()
+
+
+__all__ = [
+    "Certificate",
+    "DeadZoneWrapper",
+    "IBPDeadZoneWrapper",
+    "action_distance",
+    "dead_zone_path",
+    "interval_gap",
+    "thmC_d",
+]

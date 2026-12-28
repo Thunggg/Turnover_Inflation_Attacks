@@ -26,8 +26,9 @@ At step $k$ the attacker solves
 \end{equation}
 by projected gradient ascent with signed steps~\cite{madry2018towards}. The first term is the switching cost of the proposed action and the second a proxy for the loss of task reward. Here $c(u)=\kappa\norm{u}+K\,s_\rho(\norm{u})$ and $s_\rho$ is a smooth surrogate of the indicator $\1\{u\ne0\}$ (for gated policies, the gate logit).
 The multiplier $\lambda_k$ is updated by dual ascent on a running estimate of the reward loss against the budget $\eta$, so the attack spends its perturbation where turnover is cheap in reward.
-We use three variants.
+We use four variants.
 \tia{}-Alt is the black-box attack $\delta_k=(-1)^k\eps v$ along a sensitive direction $v$; it needs no gradients and is the attack analysed in Theorem~\ref{thm:A}.
+\tia{}-Rand replaces $(-1)^k$ by i.i.d.\ Rademacher signs $s_k\in\{-1,+1\}$, giving a flat white-noise spectrum (zero lag-1 autocorrelation) that evades alternating-sign observation monitors while still flipping sign on half of all steps.
 \tia{}-PGD is~\eqref{eq:pgd}.
 \tia{}-Adaptive knows the wrapper: it replaces the switching term by $\norm{\pi(x_k+\delta)-\bar a_{k-1}}-\tau$, to push the proposed change over the threshold, and plans over a short horizon so that it can first move the held action to a favourable point.
 
@@ -85,6 +86,12 @@ The wrapper needs a valid upper bound $\hat L$ on the Lipschitz constant of $\pi
 For networks trained with a Lipschitz constraint~\cite{barbara2024lipschitz,song2023lipsnet} the bound is available by construction; otherwise we use the product of layer-wise operator norms, which is valid but conservative.
 The certificate (Theorem~\ref{thm:C}) depends on $\pi$ only through $\hat L$, so the wrapper composes with Steps 2 and 3: a policy with a smaller $\hat L$ gets a smaller threshold and loses less clean reward.
 For vector actions the test can be applied per coordinate or per group of actuators with separate thresholds; the proof is unchanged.
+
+\paragraph{Local interval-bound dead zone (\cdz{}-IBP).}
+For unconstrained MLPs, the global layer-product bound $\hat L$ can exceed the true local slope by orders of magnitude, making $\tau=2\hat L\eps+\hat L\mu$ overly wide and freezing the controller.
+To eliminate this conservatism without sacrificing soundness, \cdz{}-IBP computes the sound Interval Bound Propagation (IBP) output box $I_k=[\underline a_k,\overline a_k]\supseteq\pi(B_\eps(\tilde x_k))$ at each step (one forward interval pass through the monotone activations) and holds the previous action $\bar a_{k-1}$ together with its switch-time box $I_{\mathrm{held}}$.
+It switches only when the box gap $\mathrm{gap}(I_k,I_{\mathrm{held}}):=\inf_{u\in I_k,v\in I_{\mathrm{held}}}\norm{u-v}_1=\sum_r\max(0,\underline a_{k,r}-\overline a_{\mathrm{held},r},\underline a_{\mathrm{held},r}-\overline a_{k,r})$ exceeds a chosen action margin $\mu_a>0$.
+Because $\pi(x_k)\in I_k$ and $\pi(x_{k_j})\in I_{\mathrm{held}}$ for every admissible attack, no switch can occur unless the \emph{true} unperturbed policy output has moved by strictly more than $\mu_a$ (Proposition~\ref{prop:ibp}).
 
 The wrapper differs from a low-pass filter or a rate limiter, which reduce the size of each change but still let a change through at every step, and from HyRL-style hysteresis~\cite{depriester2022hyrl}, whose band is sized for expected measurement noise near a switching surface and comes with no bound on the number of switches.
 It is closest to send-on-delta and event-triggered schemes in networked control~\cite{miskowicz2006send,tabuada2007event,heemels2012introduction,astrom2002comparison}; what is new is the choice of threshold against an adversary and the resulting certificate.

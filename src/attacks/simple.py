@@ -82,3 +82,30 @@ class RandomAttack(Attack):
     def perturb(self, obs: np.ndarray, held_action: np.ndarray, k: int) -> np.ndarray:
         b = self.bound(obs)
         return obs + self.rng.uniform(-1.0, 1.0, size=obs.shape) * b
+
+
+class TIARand(TIAAlt):
+    """Stealthy randomized-sign TIA: delta_k = s_k * eps * v with Markov/Rademacher signs.
+
+    With ``p_flip = 0.5`` (default), ``s_k`` are i.i.d. Rademacher signs in {-1, +1}:
+    the perturbation has a flat white-noise power spectrum (zero lag-1 autocorrelation,
+    evading alternating-sign/spectral observation detectors) while still flipping sign
+    with probability 0.5 per step and inducing expected turnover >= 0.5 * l * eps * p * T/dt.
+    """
+
+    name = "tia_rand"
+
+    def __init__(self, threat_model: ThreatModel, direction: np.ndarray | None = None, coord: int | None = None,
+                 policy: NumpyPolicy | None = None, p_flip: float = 0.5, seed: int | None = None) -> None:
+        super().__init__(threat_model, direction=direction, coord=coord, policy=policy, seed=seed)
+        self.p_flip = float(p_flip)
+        self._sign = 1.0
+
+    def reset(self, seed: int | None = None) -> None:
+        super().reset(seed)
+        self._sign = 1.0 if self.rng.random() < 0.5 else -1.0
+
+    def perturb(self, obs: np.ndarray, held_action: np.ndarray, k: int) -> np.ndarray:
+        if self.rng.random() < self.p_flip:
+            self._sign = -self._sign
+        return obs + self._sign * self.bound(obs) * self._direction(obs)

@@ -14,7 +14,7 @@
 % ---- Figure: band phase transition (REAL, results/theory/thmB_phase.csv, thmB_frequency.csv) ----
 \newcommand{\figPhase}{%
 \begin{tikzpicture}
-\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.30\textwidth, xlabel={attack budget relative to band, $\eps/w$}, ylabel={interventions on $[0,T]$},
+\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.26\textwidth, xlabel={attack budget relative to band, $\eps/w$}, ylabel={interventions on $[0,T]$},
   xmin=0, xmax=1, ymin=10, ymax=40000, legend pos=south east, name=left]
 \addplot[hs/att] table[col sep=comma, x=ratio, y=count, restrict expr to domain={\thisrow{dt}}{0.0005:0.002}] {\resdir/theory/thmB_phase.csv}; \addlegendentry{$\dt=10^{-3}$}
 \addplot[hs/other] table[col sep=comma, x=ratio, y=count, restrict expr to domain={\thisrow{dt}}{0.005:0.02}] {\resdir/theory/thmB_phase.csv}; \addlegendentry{$\dt=10^{-2}$}
@@ -22,7 +22,7 @@
 \draw[black!60, densely dashed] (axis cs:0.5,10) -- (axis cs:0.5,40000);
 \node[font=\scriptsize, anchor=south west, rotate=90] at (axis cs:0.495,12) {$2\eps=w$};
 \end{semilogyaxis}
-\begin{loglogaxis}[hs/axis, width=0.47\textwidth, height=0.30\textwidth, at={($(left.east)+(1.6cm,0)$)}, anchor=west,
+\begin{loglogaxis}[hs/axis, width=0.47\textwidth, height=0.26\textwidth, at={($(left.east)+(1.6cm,0)$)}, anchor=west,
   xlabel={decision frequency $1/\dt$}, ylabel={interventions on $[0,T]$}, log basis x=2,
   xtick={8,32,128,512,2048}, xticklabels={8,32,128,512,2048}, legend pos=north west, ymin=5, ymax=60000]
 \addplot[hs/att] table[col sep=comma, x=freq, y=count_above] {\resdir/theory/thmB_frequency.csv}; \addlegendentry{$\eps=0.6w$ (above)}
@@ -46,7 +46,7 @@
 % ---- Figure: adaptive attacker (REAL, results/rl/rq4_adaptive_multi.csv from rq4_adaptive_all.csv) ----
 \newcommand{\figAdaptive}{%
 \begin{tikzpicture}
-\begin{axis}[hs/axis, width=0.47\textwidth, height=0.31\textwidth,
+\begin{axis}[hs/axis, width=0.47\textwidth, height=0.27\textwidth,
   xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$},
   ylabel={switches / certified bound},
   xmin=0.45, xmax=2.05, ymin=-0.2, ymax=7.2,
@@ -62,7 +62,7 @@
 \draw[black!60, densely dashed] (axis cs:1.0,-0.2) -- (axis cs:1.0,7.2);
 \node[font=\scriptsize, anchor=south west, rotate=90] at (axis cs:0.99,1.8) {$\eps_{\mathrm{att}}=\eps$};
 \end{axis}
-\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.31\textwidth,
+\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.27\textwidth,
   at={($(adleft.east)+(1.6cm,0)$)}, anchor=west,
   xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$},
   ylabel={induced turnover $\Delta\TO$},
