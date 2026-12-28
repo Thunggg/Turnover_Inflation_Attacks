@@ -13,7 +13,9 @@ Usage:
 
 import argparse
 import concurrent.futures
+import gc
 import json
+import multiprocessing
 import os
 import sys
 import time
@@ -38,14 +40,18 @@ def _append_or_write_csv(path: str, rows: List[Dict]) -> None:
     if not rows:
         return
     df = pd.DataFrame(rows)
-    if os.path.exists(path):
-        old = pd.read_csv(path)
-        df = pd.concat([old, df], ignore_index=True)
-    df.to_csv(path, index=False)
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        df.to_csv(path, mode="a", header=False, index=False)
+    else:
+        df.to_csv(path, index=False)
 
 
 def _rl_worker(task: dict) -> List[Dict]:
     torch.set_num_threads(1)
+    try:
+        torch.set_num_interop_threads(1)
+    except RuntimeError:
+        pass
     env_name = task["env_name"]
     algo = task["algo"]
     seed = task["seed"]
@@ -83,7 +89,9 @@ def _rl_worker(task: dict) -> List[Dict]:
         switch_cost_fixed=cfg.rl_switch_cost_fixed,
         device=cfg.device,
     )
-    print(f"  [RL done] env={env_name} algo={algo} seed={seed} ({time.time() - t0:.1f}s)")
+    del policy
+    gc.collect()
+    print(f"  [RL done] env={env_name} algo={algo} seed={seed} ({time.time() - t0:.1f}s)", flush=True)
     return rows
 
 
@@ -120,10 +128,10 @@ def main() -> None:
         json.dump(cfg.__dict__, f, indent=2)
 
     t_start = time.time()
-    print(f"=== R02 Suite | mode={cfg.mode} | seeds={cfg.seeds} | device={cfg.device} | workers={args.workers} ===")
+    print(f"=== R02 Suite | mode={cfg.mode} | seeds={cfg.seeds} | device={cfg.device} | workers={args.workers} ===", flush=True)
 
     if "portfolio" in args.exps:
-        print("\n[1/4] Running Exp 1: Portfolio with proportional & fixed fees...")
+        print("\n[1/4] Running Exp 1: Portfolio with proportional & fixed fees...", flush=True)
         all_rows = []
         for s in cfg.seeds:
             all_rows.extend(
@@ -140,9 +148,11 @@ def main() -> None:
                 )
             )
         pd.DataFrame(all_rows).to_csv(os.path.join(cfg.out_dir, "exp1_portfolio.csv"), index=False)
+        del all_rows
+        gc.collect()
 
     if "inventory" in args.exps:
-        print("\n[2/4] Running Exp 2: (s, S) Inventory & No-Trade Band Phase Transition...")
+        print("\n[2/4] Running Exp 2: (s, S) Inventory & No-Trade Band Phase Transition...", flush=True)
         all_rows = []
         for s in cfg.seeds:
             all_rows.extend(
@@ -156,9 +166,11 @@ def main() -> None:
                 )
             )
         pd.DataFrame(all_rows).to_csv(os.path.join(cfg.out_dir, "exp2_inventory.csv"), index=False)
+        del all_rows
+        gc.collect()
 
     if "mm" in args.exps:
-        print("\n[3/4] Running Exp 3: Hawkes Market Making with Fee Budget...")
+        print("\n[3/4] Running Exp 3: Hawkes Market Making with Fee Budget...", flush=True)
         all_rows = []
         for s in cfg.seeds:
             all_rows.extend(
@@ -175,9 +187,11 @@ def main() -> None:
                 )
             )
         pd.DataFrame(all_rows).to_csv(os.path.join(cfg.out_dir, "exp3_market_making.csv"), index=False)
+        del all_rows
+        gc.collect()
 
     if "rl" in args.exps:
-        print("\n[4/4] Running Exp 4: RL Continuous Control (PPO / SA-PPO / Lip-PPO / Impulse-PPO / Adv-PPO)...")
+        print("\n[4/4] Running Exp 4: RL Continuous Control (PPO / SA-PPO / Lip-PPO / Impulse-PPO / Adv-PPO)...", flush=True)
         rl_csv = os.path.join(cfg.out_dir, "exp4_rl_control.csv")
         completed_keys = set()
         if cfg.resume and os.path.exists(rl_csv):
@@ -209,15 +223,26 @@ def main() -> None:
                         "ckpt_path": os.path.join(ckpt_dir, f"{en}_{algo}_s{s}.pt"),
                     })
 
-        if args.workers <= 1 or len(tasks) <= 1:
+        total_tasks = len(tasks)
+        print(f"  [RL queue] {total_tasks} pending jobs (workers={args.workers})", flush=True)
+        if args.workers <= 1 or total_tasks <= 1:
             torch.set_num_threads(1)
-            for t in tasks:
+            for idx, t in enumerate(tasks, 1):
                 rows = _rl_worker(t)
                 _append_or_write_csv(rl_csv, rows)
+                del rows
+                gc.collect()
+                print(f"  [progress] {idx}/{total_tasks} saved", flush=True)
         else:
-            with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as ex:
-                for rows in ex.map(_rl_worker, tasks):
+            pool_kwargs = {"max_workers": args.workers, "mp_context": multiprocessing.get_context("spawn")}
+            with concurrent.futures.ProcessPoolExecutor(**pool_kwargs) as ex:
+                futs = {ex.submit(_rl_worker, t): t for t in tasks}
+                for idx, fut in enumerate(concurrent.futures.as_completed(futs), 1):
+                    rows = fut.result()
                     _append_or_write_csv(rl_csv, rows)
+                    del rows
+                    gc.collect()
+                    print(f"  [progress] {idx}/{total_tasks} saved", flush=True)
 
     print("\n[Post-processing] Aggregating summary tables and plotting figures...")
     report = summarize_results(cfg.out_dir)

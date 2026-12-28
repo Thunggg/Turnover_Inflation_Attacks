@@ -70,11 +70,29 @@ class AdaptiveTIA(Attack):
         return best
 
     def _pgd_candidate(self, obs: np.ndarray, held: np.ndarray, b: np.ndarray) -> np.ndarray | None:
-        if self.target.torch_actor is None:
+        actor = self.target.torch_actor
+        if actor is None:
             return None
+        if getattr(actor, "fast_numpy_supported", False):
+            bt = np.asarray(b, dtype=np.float32)
+            o = np.asarray(obs, dtype=np.float32)
+            h = np.asarray(held, dtype=np.float32).ravel()
+            delta = np.zeros_like(o)
+            step_size = np.float32(0.25) * bt
+            gated = self.target.gated
+            for _ in range(10):
+                prop, cache = actor.numpy_forward_cache(o + delta)
+                if gated:
+                    d_prop = np.zeros_like(prop)
+                    d_prop[1:] = np.sign(prop[1:] - h).astype(np.float32)
+                else:
+                    d_prop = np.sign(prop - h).astype(np.float32)
+                g = actor.numpy_backward(d_prop, cache)
+                delta = np.clip(delta + step_size * np.sign(g), -bt, bt)
+            return (o + delta).astype(float)
+
         import torch
 
-        actor = self.target.torch_actor
         bt = torch.as_tensor(b, dtype=torch.float32)
         o = torch.as_tensor(obs, dtype=torch.float32)
         h = torch.as_tensor(held, dtype=torch.float32).reshape(-1)

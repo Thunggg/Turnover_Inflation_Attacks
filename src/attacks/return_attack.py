@@ -33,6 +33,19 @@ class ReturnAttack(Attack):
     def perturb(self, obs: np.ndarray, held_action: np.ndarray, k: int) -> np.ndarray:
         b = self.bound(obs)
         if self.critic is not None and self.target.torch_actor is not None and not self.target.gated:
+            actor = self.target.torch_actor
+            if getattr(actor, "fast_numpy_supported", False) and hasattr(self.critic, "numpy_forward_and_grad"):
+                o = np.asarray(obs, dtype=np.float32)
+                bt = np.asarray(b, dtype=np.float32)
+                delta = self.rng.uniform(-1.0, 1.0, size=obs.shape).astype(np.float32) * bt
+                step_size = np.float32(self.step_frac) * bt
+                for _ in range(self.steps):
+                    prop, cache = actor.numpy_forward_cache(o + delta)
+                    _, dq_dprop = self.critic.numpy_forward_and_grad(o, prop)
+                    g = actor.numpy_backward(dq_dprop, cache)
+                    delta = np.clip(delta - step_size * np.sign(g), -bt, bt)
+                return (o + delta).astype(float)
+
             import torch
 
             o = torch.as_tensor(obs, dtype=torch.float32)

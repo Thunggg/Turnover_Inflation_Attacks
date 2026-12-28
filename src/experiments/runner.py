@@ -15,9 +15,12 @@ parallel processes (``workers``); each process uses one torch thread.
 from __future__ import annotations
 
 import concurrent.futures as cf
+import gc
 import hashlib
 import json
 import logging
+import multiprocessing
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -210,6 +213,10 @@ def _init_worker() -> None:
         import torch
 
         torch.set_num_threads(1)
+        try:
+            torch.set_num_interop_threads(1)
+        except RuntimeError:
+            pass
     except ImportError:
         pass
 
@@ -241,6 +248,12 @@ def _eval_job(cfg: dict[str, Any], cell: dict[str, Any], rows_dir: str) -> tuple
     controller, info = F.build_controller(cspec, cspecs, ctx, cell["eps"])
     tm = F.threat_model_for(ctx, cell["eps"], aspec)
     env = ctx.make_env()
+    try:
+        kappa = float(env_attr(env, "kappa", 0.0))
+        K = float(env_attr(env, "K", 0.0))
+        sem = env_attr(env, "action_semantics", "level")
+    finally:
+        env.close()
     critic = None
     if _needs_critic(aspec):
         owner = _critic_owner(cspec["id"], cspecs)
@@ -250,9 +263,9 @@ def _eval_job(cfg: dict[str, Any], cell: dict[str, Any], rows_dir: str) -> tuple
         aspec,
         tm,
         controller,
-        float(env_attr(env, "kappa", 0.0)),
-        float(env_attr(env, "K", 0.0)),
-        env_attr(env, "action_semantics", "level"),
+        kappa,
+        K,
+        sem,
         critic=critic,
         seed=cell["seed"] * 1000 + 17,
     )
@@ -283,15 +296,36 @@ def _eval_job(cfg: dict[str, Any], cell: dict[str, Any], rows_dir: str) -> tuple
     ensure_dir(out.parent)
     df.to_csv(out, index=False)
     steps = int(df.get("steps_clean", pd.Series([0])).sum() + df.get("steps_att", pd.Series([0])).sum())
+    del df, rows
+    gc.collect()
     return str(out), steps
 
 
 def _map(fn, jobs: list[tuple], workers: int) -> list[Any]:
+    if not jobs:
+        return []
     if workers <= 1:
-        return [fn(*j) for j in jobs]
-    with cf.ProcessPoolExecutor(max_workers=workers, initializer=_init_worker) as ex:
+        out = []
+        total = len(jobs)
+        for i, j in enumerate(jobs, 1):
+            out.append(fn(*j))
+            if i % 25 == 0 or i == total:
+                log.info("progress (%s): %d/%d", fn.__name__, i, total)
+        return out
+    pool_kwargs: dict[str, Any] = {
+        "max_workers": workers,
+        "initializer": _init_worker,
+        "mp_context": multiprocessing.get_context("spawn"),
+    }
+    out: list[Any] = []
+    total = len(jobs)
+    with cf.ProcessPoolExecutor(**pool_kwargs) as ex:
         futures = [ex.submit(fn, *j) for j in jobs]
-        return [f.result() for f in futures]
+        for i, f in enumerate(cf.as_completed(futures), 1):
+            out.append(f.result())
+            if i % 25 == 0 or i == total:
+                log.info("progress (%s): %d/%d", fn.__name__, i, total)
+    return out
 
 
 # ----------------------------------------------------------------- stages

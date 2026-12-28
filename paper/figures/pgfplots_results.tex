@@ -43,15 +43,38 @@
 \addplot[hs/clean] table[col sep=comma, x=freq, y=sw_wr_clean] {\resdir/theory/thmA_frequency.csv}; \addlegendentry{dead zone, clean}
 \end{loglogaxis}
 \end{tikzpicture}}
-% ---- Figure: adaptive attacker (PLACEHOLDER, results/placeholder/rq4_adaptive.csv) ----
+% ---- Figure: adaptive attacker (REAL, results/rl/rq4_adaptive_multi.csv from rq4_adaptive_all.csv) ----
 \newcommand{\figAdaptive}{%
 \begin{tikzpicture}
-\begin{axis}[hs/axis, xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$}, ylabel={switches / certified bound},
-  xmin=0.5, xmax=2, ymin=0, ymax=2.9, legend style={at={(0.5,-0.34)}, anchor=north}]
-\addplot[hs/def] table[col sep=comma, x=ratio, y=cdz] {\resdir/placeholder/rq4_adaptive.csv}; \addlegendentry{\cdz{} (hypothesis)}
-\addplot[hs/att] table[col sep=comma, x=ratio, y=hyst] {\resdir/placeholder/rq4_adaptive.csv}; \addlegendentry{uncertified hysteresis (hypothesis)}
-\draw[black!60, densely dashed] (axis cs:1,0) -- (axis cs:1,2.1);
-\node[draw=hsRed, fill=white, text=hsRed, font=\scriptsize\bfseries, align=center, text width=0.72\columnwidth] at (axis cs:1.25,2.5)
-  {Placeholder / expected trend only; replace with actual experimental results before submission.};
+\begin{axis}[hs/axis, width=0.47\textwidth, height=0.31\textwidth,
+  xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$},
+  ylabel={switches / certified bound},
+  xmin=0.45, xmax=2.05, ymin=-0.2, ymax=7.2,
+  xtick={0.5,0.75,1.0,1.25,1.5,2.0},
+  legend style={at={(0.98,0.52)}, anchor=east, font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1, legend cell align=left},
+  legend columns=1, name=adleft]
+\addplot[hs/def] table[col sep=comma, x=ratio, y=sr_cdz_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} (all 4 envs, $0.00$)}
+\addplot[hs/att] table[col sep=comma, x=ratio, y=sr_hyst_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL (Pendulum)}
+\addplot[hs/clean] table[col sep=comma, x=ratio, y=sr_hyst_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL (Hopper)}
+\addplot[hs/other] table[col sep=comma, x=ratio, y=sr_hyst_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL (Portfolio)}
+\draw[hsPurple, dashdotted, line width=0.8pt] (axis cs:0.45,1.0) -- (axis cs:2.05,1.0);
+\node[font=\scriptsize, text=hsPurple, anchor=south east] at (axis cs:2.03,1.05) {certificate $=1$};
+\draw[black!60, densely dashed] (axis cs:1.0,-0.2) -- (axis cs:1.0,7.2);
+\node[font=\scriptsize, anchor=south west, rotate=90] at (axis cs:0.99,1.8) {$\eps_{\mathrm{att}}=\eps$};
 \end{axis}
+\begin{semilogyaxis}[hs/axis, width=0.47\textwidth, height=0.31\textwidth,
+  at={($(adleft.east)+(1.6cm,0)$)}, anchor=west,
+  xlabel={attacker budget relative to certified budget, $\eps_{\mathrm{att}}/\eps$},
+  ylabel={induced turnover $\Delta\TO$},
+  xmin=0.45, xmax=2.05, ymin=0.005, ymax=600,
+  xtick={0.5,0.75,1.0,1.25,1.5,2.0},
+  legend pos=south east, legend columns=2, legend style={font=\tiny, draw=none, fill=white, fill opacity=0.85, text opacity=1}]
+\addplot[hs/att] table[col sep=comma, x=ratio, y=to_hyst_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Pend.}
+\addplot[hs/def] table[col sep=comma, x=ratio, y=to_cdz_pend] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} Pend.}
+\addplot[hs/clean] table[col sep=comma, x=ratio, y=to_hyst_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Hop.}
+\addplot[hs/def, dashed] table[col sep=comma, x=ratio, y=to_cdz_hop] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} Hop.}
+\addplot[hs/other] table[col sep=comma, x=ratio, y=to_hyst_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{HyRL Port.}
+\addplot[hs/def, dotted] table[col sep=comma, x=ratio, y=to_cdz_port] {\resdir/rl/rq4_adaptive_multi.csv}; \addlegendentry{\cdz{} Port.}
+\draw[black!60, densely dashed] (axis cs:1.0,0.005) -- (axis cs:1.0,600);
+\end{semilogyaxis}
 \end{tikzpicture}}

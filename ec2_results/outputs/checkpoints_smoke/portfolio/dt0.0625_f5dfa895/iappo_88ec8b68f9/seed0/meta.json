@@ -1,0 +1,32 @@
+{
+  "L_target": null,
+  "alpha1": 0.0,
+  "alpha2": 0.0,
+  "dt": 0.0625,
+  "env": "portfolio",
+  "env_kwargs": {
+    "T": 2.0
+  },
+  "gamma": 0.9394130628134758,
+  "gated": true,
+  "input_scale": [
+    0.8483014171740472,
+    0.5301417174073244,
+    1.0
+  ],
+  "kind": "iappo",
+  "num_timesteps": 512,
+  "obs_scale": [
+    0.8483014171740472,
+    0.5301417174073244
+  ],
+  "observe_held": true,
+  "reimplementation": false,
+  "seed": 0,
+  "semantics": "level",
+  "spec": {
+    "id": "iappo",
+    "kind": "iappo"
+  },
+  "total_timesteps": 512
+}

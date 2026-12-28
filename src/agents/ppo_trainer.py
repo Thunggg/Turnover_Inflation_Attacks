@@ -201,6 +201,7 @@ def train_rl_policy(
 
     policy.project_lipschitz()
     policy.eval()
+    env.close()
     return policy
 
 
@@ -279,6 +280,10 @@ def evaluate_rl_policy(
                             a_prev_batch[ep_i] = a_act.astype(np.float32)
                             if done:
                                 active[ep_i] = False
+
+                    for e in envs:
+                        e.close()
+                    del envs
 
                     rows.append({
                         "env": env_name,

@@ -15,3 +15,8 @@ _paper_src/
 *.log
 .ipynb_checkpoints/
 .DS_Store
+*.pem
+ec2/
+results_smoke/
+**/raw_results.csv
+*.zip

@@ -1,25 +1,26 @@
-\section{Experimental Protocol Details}
+\section{Experimental Protocol Details and Additional Results}
 \label{app:exp}
 
-Figure~\ref{fig:setup} gives the full evaluation matrix.
+Figure~\ref{fig:setup} summarises the evaluation matrix across environments, frequencies, attacks and controllers.
 
 \begin{figure*}[t]
 \centering
 \input{figures/fig_experimental_setup}
-\caption{\textbf{Evaluation matrix: four environments, five frequencies, four attacks, eight controllers.} Each controller is trained per environment and frequency, evaluated clean and under each attack on paired rollouts, and scored on the same metrics. Dotted red arrows mark where the attacker acts.}
+\caption{\textbf{Evaluation matrix: four environment families (six tasks), five frequencies, four attacks, ten controllers.} Each controller is trained per environment and frequency over 5 seeds, evaluated clean and under each attack on 100 paired rollouts, and scored on the same metrics. Dotted red arrows mark where the attacker acts.}
 \label{fig:setup}
 \end{figure*}
 
-\paragraph{Numerical validation (executed).}
+\paragraph{Numerical validation (executed; $41/41$ checks passed).}
 State: $dx=-\mathrm{clip}(x,-2,2)dt+dW$, Euler scheme with step $\dt$, $x_0=0$, $T=10$.
 Policy $\pi(x)=x$; attack $\delta_k=(-1)^k0.05$; wrapper threshold $\tau=0.2$.
 Band experiment: $y=W$ sampled every $\dt$, reset band $w=0.5$, attack $\delta_k=\eps\,\mathrm{sign}(y_k)$, $\eps/w\in\{0,0.05,\dots,1\}$.
-Five seeds of 300 paths each; we report the mean over seeds of the per-seed mean, and the standard deviation across seeds.
+Five seeds of 300 paths each; we report the mean over seeds of the per-seed mean.
+All $41/41$ quantitative checks of Theorems~\ref{thm:A}--\ref{thm:C} and Propositions~\ref{prop:band}--\ref{prop:onesided} hold in \texttt{outputs/verify\_main/theory\_checks.csv}.
 Table~\ref{tab:valid} lists the values quoted in the text.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
-\caption{\textbf{Numerical validation at selected decision intervals} (mean over 5 seeds; source \texttt{results/theory/thmA\_frequency.csv}). TO: turnover; SW: action changes; ``DZ'': with the dead zone.}
+\caption{\textbf{Numerical validation at selected decision intervals} (mean over 5 seeds; source: \texttt{results/theory/thmA\_frequency.csv}). TO: turnover; SW: action changes; ``DZ'': with the dead zone.}
 \label{tab:valid}
 \footnotesize
 \begin{tabular}{@{}rrrrrr@{}}
@@ -34,10 +35,82 @@ $1/\dt$ & TO clean & TO att. & TO DZ att. & SW DZ att. & loss DZ \\
 \end{tabular}
 \end{table}
 
-\paragraph{RL benchmark (not yet executed).}
-Training: PPO with the Stable-Baselines3 defaults unless listed in Appendix~\ref{app:impl}; 5 seeds; one policy per environment, frequency and controller.
-Evaluation: 100 paired episodes per seed.
-Sensitivity studies: $\eps$ grid, margin $\mu\in\{0.5,1,2\}\times$ default, fee ratio $K/\kappa$, and the reward-loss budget $\eta\in\{0.5\%,1\%,5\%\}$ of clean return.
+\paragraph{Additional main-table environments (Pendulum, one-sided Inventory, and Lipschitz $L=4$).}
+Table~\ref{tab:main_app} reports the two benchmark tasks omitted from Table~\ref{tab:main} for space: Pendulum ($\dt=0.003125$) and one-sided Inventory ($\dt=2^{-6}$), together with Lipschitz $L=4$ on all tasks.
+On Pendulum, smooth baselines and HyRL suffer $\Delta\TO\in[57.5,350.1]$, while \cdz{} cuts $\Delta\TO$ to $0.025$--$0.214$ (with \cdz{} on Lipschitz preserving active switching and higher clean return).
+On one-sided Inventory at $\dt=2^{-6}$, every controller has $\Delta\TO=0.00$ and $\Delta\text{Fee}=0.00$, confirming Proposition~\ref{prop:onesided}.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Companion RQ2 results on Pendulum ($\dt=0.003125$) and one-sided Inventory ($\dt=2^{-6}$)} under \tia{}-PGD, $\eps=0.05$ (5 seeds; source: \texttt{results/rl/main\_table.csv}). On one-sided Inventory every row has $\Delta\TO=0.00$, $\Delta\text{Fee}=0.00$, Ret.\ $=-101.8\pm 0.9$.}
+\label{tab:main_app}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Controller & Pend.\ $\Delta\TO\downarrow$ & Pend.\ $\Delta$Fee$\downarrow$ & Pend.\ Ret.$\uparrow$ \\
+\midrule
+PPO & 350.1$\pm$109.6 & 3.50$\pm$1.10 & -978$\pm$79 \\
+SA-PPO & 233.5$\pm$105.2 & 2.34$\pm$1.05 & \textbf{-956$\pm$81} \\
+Lipschitz ($L\!=\!1$) & 57.5$\pm$9.5 & 0.58$\pm$0.10 & -1182$\pm$13 \\
+Lipschitz ($L\!=\!4$) & 89.2$\pm$34.1 & 0.89$\pm$0.34 & -1170$\pm$16 \\
+HyRL hysteresis & 344.3$\pm$115.4 & 3.44$\pm$1.15 & -979$\pm$78 \\
+\iappo{} & 238.9$\pm$201.5 & 2.39$\pm$2.02 & -1000$\pm$126 \\
+\iappo{} + adv. & 86.6$\pm$67.2 & 0.87$\pm$0.67 & -1202$\pm$39 \\
+\cdz{} on PPO & 0.067$\pm$0.017 & 6.7e-4$\pm$1.7e-4 & -1282$\pm$23 \\
+\cdz{} on Lipschitz & 0.214$\pm$0.094 & 2.1e-3$\pm$9.4e-4 & -1216$\pm$13 \\
+\cdz{} on \iappo{}+adv. & \textbf{0.025$\pm$0.006} & \textbf{2.5e-4$\pm$6.2e-5} & -1280$\pm$16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{CUSUM detectability (RQ5).}
+Table~\ref{tab:cusum} reports false-alarm rate (FA), detection hit rate, and mean detection delay (out of $1{,}280$ steps on Portfolio, $\dt=2^{-8}$, $\eps=0.05$) for reward-based vs.\ action-change CUSUM monitors calibrated on clean rollouts.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{CUSUM detection on E1 Portfolio} (horizon $1{,}280$ steps; 5 seeds; source: \texttt{results/rl/rq5\_detection.csv}).}
+\label{tab:cusum}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Reward CUSUM} & \multicolumn{3}{c}{Action-change CUSUM} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Scenario & FA & Hit & Delay & FA & Hit & Delay \\
+\midrule
+PPO + \tia{}-PGD & 4.0\% & 1.4\% & 1272 & 5.2\% & 6.4\% & 1239 \\
+PPO + \tia{}-Alt & 4.0\% & 1.4\% & 1272 & 5.2\% & 3.2\% & 1260 \\
+\cdz{} (emp.\ slope) & 8.8\% & 4.0\% & 1256 & 8.0\% & \textbf{19.6\%} & \textbf{1147} \\
+\cdz{} (full defense) & 5.2\% & 3.0\% & 1261 & 9.2\% & 0.0\% & 1280 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sensitivity studies (executed).}
+Table~\ref{tab:sens} summarises the four sensitivity sweeps on E1 Portfolio ($\dt=2^{-8}$, 5 seeds; sources \texttt{results/rl/sensitivity\_*.csv}):
+(1)~$\eps\in\{0.005,0.01,0.02,0.05,0.10,0.20\}$: PPO $\Delta\TO$ grows linearly from $0.36$ to $12.01$ ($33\times$), whereas \cdz{} stays in $[0.0023,0.080]$ with switch ratio $\le 0.0006$;
+(2)~margin $\mu\in\{0.05,0.10,0.20\}$: \cdz{} keeps $\Delta\TO\le0.106$ and switch ratio $\le 0.0002$ under both \tia{}-PGD and \tia{}-Adaptive;
+(3)~fixed fee $K\in\{0,0.0005,0.002\}$: PPO suffers $\Delta\TO=6.99$ at $K=0$ (and $3.05$ at $K=0.0005$), whereas \iappo{} and \cdz{} remain in $[0.0006,0.029]$ across all $K$;
+(4)~reward-loss stealth budget $\eta\in\{0.5\%,1\%,5\%\}$: PPO $\Delta\TO=3.051$ and \cdz{} $\Delta\TO=0.0256$ are invariant across $\eta$, confirming that stealth imposes virtually zero cost on the attacker.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Sensitivity sweeps on E1 Portfolio} ($\dt=2^{-8}$, \tia{}-PGD, 5 seeds; sources: \texttt{results/rl/sensitivity\_*.csv}).}
+\label{tab:sens}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Sweep & Setting & PPO $\Delta\TO\downarrow$ & \iappo{} $\Delta\TO\downarrow$ & \cdz{} $\Delta\TO\downarrow$ \\
+\midrule
+Budget $\eps$ & $0.005$ / $0.02$ / $0.10$ / $0.20$ & 0.36 / 1.41 / 5.68 / 12.01 & -- & 0.002 / 0.035 / 0.048 / 0.080 \\
+Margin $\mu$ & $0.05$ / $0.10$ / $0.20$ & -- & -- & 0.106 / 0.026 / 0.026 \\
+Fixed fee $K$ & $0$ / $0.0005$ / $0.002$ & 6.99 / 3.05 / 0.51 & 0.011 / 0.002 / 0.0006 & 0.015 / 0.026 / 0.029 \\
+Stealth $\eta$ & $0.5\%$ / $1\%$ / $5\%$ & 3.05 / 3.05 / 3.05 & -- & 0.026 / 0.026 / 0.026 \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \paragraph{Reproducibility checklist.}
-Seeds fixed and logged; all hyperparameters in configuration files; every table and plot generated from CSV by script; minimum software versions listed in \texttt{requirements.txt}; expected run times stated in the README; no external data.
+Seeds ($0\dots 4$) fixed and logged; all hyperparameters stored in YAML configuration files; every table and plot generated from CSV by script (\texttt{scripts/export\_for\_paper.py}); exact software versions logged in \texttt{export\_manifest.json}; no external datasets.

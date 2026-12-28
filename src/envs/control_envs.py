@@ -16,6 +16,9 @@ class BaseControlEnv:
     def step(self, action: np.ndarray) -> Tuple[np.ndarray, float, bool, dict]:
         raise NotImplementedError
 
+    def close(self) -> None:
+        pass
+
 
 class PendulumControlEnv(BaseControlEnv):
     """Variable-dt inverted pendulum stabilization with RK4 sub-integration."""
@@ -164,6 +167,9 @@ class HopperGymEnv(BaseControlEnv):
         self.step_idx += 1
         done = bool(terminated or truncated or (self.step_idx >= self.max_steps))
         return np.asarray(obs, dtype=np.float32), float(rew) * (self.frame_skip / 4.0), done, info
+
+    def close(self) -> None:
+        self._env.close()
 
 
 def make_control_env(env_name: str, freq: int = 50, T: float = 3.0) -> BaseControlEnv:

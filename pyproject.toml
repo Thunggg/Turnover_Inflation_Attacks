@@ -28,8 +28,22 @@ all = ["torch>=2.2", "stable-baselines3>=2.3", "gymnasium[mujoco]>=1.0", "pytest
 [project.scripts]
 tia = "tia.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+package-dir = {tia = "src"}
+packages = [
+  "tia",
+  "tia.agents",
+  "tia.analysis",
+  "tia.attacks",
+  "tia.baselines",
+  "tia.envs",
+  "tia.experiments",
+  "tia.methods",
+  "tia.metrics",
+  "tia.processes",
+  "tia.theory",
+  "tia.utils",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

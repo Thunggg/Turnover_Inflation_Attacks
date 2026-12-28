@@ -2,20 +2,26 @@
 \label{app:impl}
 
 \paragraph{Environments.}
-E1: log-price with Ornstein--Uhlenbeck expected return; observation (return signal, current weight); action target weight in $[-1,1]$; reward is risk-adjusted wealth change minus fees.
-E2: gamma-distributed, non-negative demand increments with mean and variance proportional to $\dt$; observation inventory level; action order quantity; costs: holding, backlog, fixed ordering cost.
-E3: mid-price Brownian, order arrivals with intensity decaying exponentially in the quote distance as in~\cite{avellaneda2008high}; observation (mid-price change, inventory, remaining fee budget); action (bid offset, ask offset); a re-quote is a change of either offset.
-E4: Gymnasium \texttt{Pendulum-v1} and \texttt{Hopper-v5} with frame skip scaled to set $\dt$.
+E1: log-price with Ornstein--Uhlenbeck expected return; observation (return signal, current weight); action target weight in $[-1,1]$; reward is risk-adjusted wealth change minus fees ($\kappa=0.002$, default $K=0.0005$, $\dt_0=0.0625$).
+E2: gamma-distributed, non-negative demand increments with mean and variance proportional to $\dt$; observation inventory level; action order quantity (one-sided) or signed order/return (two-sided); costs: holding, backlog, fixed ordering cost ($\dt_0=0.25$).
+E3: mid-price Brownian, order arrivals with intensity decaying exponentially in the quote distance as in~\cite{avellaneda2008high}; observation (mid-price change, inventory, remaining fee budget); action (bid offset, ask offset); a re-quote is a change of either offset ($\dt_0=0.0625$).
+E4: Gymnasium \texttt{Pendulum-v1} ($\dt_0=0.05$) and MuJoCo \texttt{Hopper-v5} ($\dt_0=0.032$) with frame skip scaled to set $\dt$.
 
-\paragraph{Hyperparameters (planned).}
-PPO: learning rate $3\cdot10^{-4}$, 2048 steps per update, batch size 64, 10 epochs, $\gamma=e^{-\beta\dt}$ with $\beta$ fixed per environment, GAE $\lambda=0.95$, clip range 0.2, two hidden layers of 64 $\tanh$ units.
-\tia{}-PGD: 10 signed gradient steps of size $\eps/4$; dual step size 0.05.
-Adversarial training: $\alpha_1=1$, $\alpha_2=0.1$, attacker refreshed every update.
-\cdz{}: margin $\mu$ equal to 10\% of the observation standard deviation.
-These are starting values to be tuned on a validation seed; final values will be reported.
+\paragraph{Hyperparameters (executed).}
+All RL runs used 5 training seeds ($0\dots 4$), $10^6$ environment steps per policy, and $100$ paired clean/attacked evaluation episodes per seed with observation scaling estimated from clean rollouts ($\eps$ in units of observation standard deviation).
+PPO: learning rate $3\cdot10^{-4}$, $2{,}048$ steps per update, batch size $64$, $10$ epochs, $\gamma=e^{-\beta\dt}$ ($\beta=0.1$ on E2 and $1.0$ on E1/E3/E4), GAE $\lambda=0.95$, clip range $0.2$, two hidden layers of $64$ $\tanh$ units.
+Task-reward critic for \tia{}-PGD: Fitted Q-Evaluation (FQE) over $10$ episodes and $20$ iterations.
+\tia{}-PGD: $10$ signed gradient steps of size $\eps/4$; dual step size $0.05$; stealth fraction $\eta=1\%$ of clean return.
+\tia{}-Adaptive: $2$-step lookahead with full knowledge of $\tau$, $\hat L$ and the held action.
+Adversarial training: $\alpha_1=1.0$, $\alpha_2=0.1$, attack probability $0.5$, $\eps_{\mathrm{train}}=0.05$.
+SA-PPO: $\alpha_1=1.0$.
+Lipschitz-constrained PPO: spectral projection with target $L\in\{1.0,4.0\}$.
+HyRL hysteresis: noise multiplier $k_{\mathrm{noise}}=2.0$.
+\cdz{}: margin $\mu=0.1$ (10\% of the observation scale).
 
-\paragraph{Licences.}
-Gymnasium and Stable-Baselines3 are distributed under the MIT licence and MuJoCo under Apache~2.0. \pending{Confirm licence statements against the installed versions.}
+\paragraph{Software versions and licences.}
+Executed with Python~3.12.3, PyTorch~2.16.0+cpu (BSD-3-Clause), Gymnasium~1.4.0 (MIT), Stable-Baselines3~2.9.2 (MIT), and MuJoCo~4.2.0 (Apache~2.0); all licences verified against the installed package metadata.
 
-\paragraph{Compute.}
-One GPU with 32\,GB of memory. PPO on these state-based tasks is CPU-bound; see the README for per-experiment time estimates.
+\paragraph{Compute and runtime.}
+Executed on an AWS EC2 \texttt{g6.4xlarge} instance (AMD EPYC 7R13, 16 vCPUs, 60\,GiB RAM, CPU-only workers with \texttt{OMP\_NUM\_THREADS=1} and exact float32 analytic NumPy backpropagation for the $2\times 64$ PGD inner loop, verified bit-identical to PyTorch autograd at max diff $0.00$).
+Total wall-clock time across all $1{,}040$ trained policies/critics and $4{,}755$ evaluation cells (theory, verification, RQ1--RQ5, and four sensitivity sweeps) was approximately 52 hours on 16 CPU workers (peak RAM $6.3$\,GiB).

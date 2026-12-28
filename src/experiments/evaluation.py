@@ -106,13 +106,16 @@ def evaluate_pairs(env_factory: Callable[[], gym.Env], controller: Any, attack: 
       measured on extra attacked episodes with onset ``onset_fraction x N``.
     """
     env = env_factory()
-    clean = [run_episode(env, controller, s, gamma) for s in seeds]
-    attacked: list[EpisodeResult | None] = [None] * len(seeds)
-    if attack is not None:
-        if stealth_from_clean:
-            mean_clean = float(np.mean([c.task_return for c in clean]))
-            attack.set_stealth_budget(tm.stealth_budget(mean_clean), max(c.steps for c in clean))
-        attacked = [run_episode(env, controller, s, gamma, attack, tm) for s in seeds]
+    try:
+        clean = [run_episode(env, controller, s, gamma) for s in seeds]
+        attacked: list[EpisodeResult | None] = [None] * len(seeds)
+        if attack is not None:
+            if stealth_from_clean:
+                mean_clean = float(np.mean([c.task_return for c in clean]))
+                attack.set_stealth_budget(tm.stealth_budget(mean_clean), max(c.steps for c in clean))
+            attacked = [run_episode(env, controller, s, gamma, attack, tm) for s in seeds]
+    finally:
+        env.close()
     scale = tm.scale(clean[0].true_obs.shape[1])
     rows = []
     for s, c, a in zip(seeds, clean, attacked):
@@ -161,4 +164,5 @@ def _detection(env_factory, controller, attack, tm, seeds, gamma, clean, cfg) ->
                         "det_hit_action": hit_a})
     finally:
         attack.tm = tm
+        env.close()
     return out

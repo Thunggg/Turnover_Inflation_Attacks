@@ -25,7 +25,8 @@ def _torch():
 
 class TorchMeanActor:
     """Differentiable map raw obs -> mean action of an SB3 ``MlpPolicy`` (clipped to the
-    action bounds unless ``clip=False``)."""
+    action bounds unless ``clip=False``). Also exposes an exact analytic NumPy forward/VJP
+    path (with automatic tensor-version cache invalidation) for fast CPU PGD loops."""
 
     def __init__(self, model: Any, obs_scale: np.ndarray, low: np.ndarray, high: np.ndarray, clip: bool = True,
                  extra_input: Any = None) -> None:
@@ -36,6 +37,114 @@ class TorchMeanActor:
         self.high = torch.as_tensor(np.asarray(high, dtype=np.float32))
         self.clip = clip
         self.extra_input = extra_input  # callable returning a tensor appended to the input
+
+        # Fast analytic NumPy MLP cache (exact match for Tanh/ReLU Linear stacks)
+        self._inv_scale_np = (1.0 / np.asarray(obs_scale, dtype=np.float32)).astype(np.float32)
+        self._low_np = np.asarray(low, dtype=np.float32)
+        self._high_np = np.asarray(high, dtype=np.float32)
+        self._np_layers: list[Any] | None = None
+        self._np_act: str | None = None
+        self._np_versions: tuple[int, ...] | None = None
+        self._np_W: list[np.ndarray] = []
+        self._np_b: list[np.ndarray] = []
+        self._init_fast_numpy(torch)
+
+    def _init_fast_numpy(self, torch: Any) -> None:
+        act_name = {torch.nn.Tanh: "tanh", torch.nn.ReLU: "relu"}.get(getattr(self.policy, "activation_fn", None))
+        if act_name is None:
+            return
+        # Only enable when pi_features_extractor is FlattenExtractor / identity
+        fe = getattr(self.policy, "pi_features_extractor", None)
+        if fe is not None and type(fe).__name__ != "FlattenExtractor":
+            return
+        pnet = self.policy.mlp_extractor.policy_net
+        layers: list[Any] = []
+        for m in pnet:
+            if isinstance(m, torch.nn.Linear):
+                layers.append(m)
+            elif isinstance(m, (torch.nn.Tanh, torch.nn.ReLU)):
+                continue
+            else:
+                return
+        if not isinstance(self.policy.action_net, torch.nn.Linear):
+            return
+        layers.append(self.policy.action_net)
+        self._np_layers = layers
+        self._np_act = act_name
+
+    @property
+    def fast_numpy_supported(self) -> bool:
+        return self._np_layers is not None
+
+    def _sync_numpy_weights(self) -> tuple[list[np.ndarray], list[np.ndarray]]:
+        assert self._np_layers is not None
+        vers = tuple((l.weight._version, l.bias._version) for l in self._np_layers)
+        if vers != self._np_versions:
+            self._np_W = [l.weight.detach().cpu().numpy().astype(np.float32, copy=True) for l in self._np_layers]
+            self._np_b = [l.bias.detach().cpu().numpy().astype(np.float32, copy=True) for l in self._np_layers]
+            self._np_versions = vers
+        return self._np_W, self._np_b
+
+    def _prepare_input_np(self, x: np.ndarray) -> tuple[np.ndarray, int]:
+        arr = np.asarray(x, dtype=np.float32).ravel()
+        obs_dim = arr.size
+        if self.extra_input is not None:
+            ex = self.extra_input()
+            ex_np = ex.detach().cpu().numpy().astype(np.float32).ravel() if hasattr(ex, "detach") else np.asarray(ex, dtype=np.float32).ravel()
+            arr = np.concatenate([arr, ex_np])
+        return arr * self._inv_scale_np, obs_dim
+
+    def numpy_forward(self, x: np.ndarray) -> np.ndarray:
+        if not self.fast_numpy_supported:
+            torch = _torch()
+            with torch.no_grad():
+                return self(torch.as_tensor(np.asarray(x, dtype=np.float32))).numpy()
+        W, b = self._sync_numpy_weights()
+        h, _ = self._prepare_input_np(x)
+        if self._np_act == "tanh":
+            for i in range(len(W) - 1):
+                h = np.tanh(W[i] @ h + b[i])
+        else:
+            for i in range(len(W) - 1):
+                h = np.maximum(W[i] @ h + b[i], 0.0)
+        out = W[-1] @ h + b[-1]
+        if self.clip:
+            out = np.clip(out, self._low_np, self._high_np)
+        return out
+
+    def numpy_forward_cache(self, x: np.ndarray) -> tuple[np.ndarray, tuple[Any, ...]]:
+        """Forward pass returning (output, cache) for exact analytic VJP via ``numpy_backward``."""
+        W, b = self._sync_numpy_weights()
+        h, obs_dim = self._prepare_input_np(x)
+        acts: list[np.ndarray] = [h]
+        if self._np_act == "tanh":
+            for i in range(len(W) - 1):
+                h = np.tanh(W[i] @ h + b[i])
+                acts.append(h)
+        else:
+            for i in range(len(W) - 1):
+                h = np.maximum(W[i] @ h + b[i], 0.0)
+                acts.append(h)
+        raw = W[-1] @ h + b[-1]
+        out = np.clip(raw, self._low_np, self._high_np) if self.clip else raw
+        return out, (W, acts, raw, obs_dim)
+
+    def numpy_backward(self, d_out: np.ndarray, cache: tuple[Any, ...]) -> np.ndarray:
+        """Exact vector-Jacobian product d(scalar)/d(x) given d(scalar)/d(out)."""
+        W, acts, raw, obs_dim = cache
+        g = np.asarray(d_out, dtype=np.float32)
+        if self.clip:
+            g = g * ((raw > self._low_np) & (raw < self._high_np)).astype(np.float32)
+        g = W[-1].T @ g
+        if self._np_act == "tanh":
+            for i in range(len(W) - 2, -1, -1):
+                a = acts[i + 1]
+                g = W[i].T @ (g * (1.0 - a * a))
+        else:
+            for i in range(len(W) - 2, -1, -1):
+                a = acts[i + 1]
+                g = W[i].T @ (g * (a > 0.0).astype(np.float32))
+        return (g * self._inv_scale_np)[:obs_dim]
 
     def __call__(self, x):
         torch = _torch()
@@ -69,10 +178,7 @@ class SB3MeanController:
         pass
 
     def __call__(self, obs: np.ndarray) -> np.ndarray:
-        torch = _torch()
-        with torch.no_grad():
-            a = self.torch_actor(torch.as_tensor(np.asarray(obs, dtype=np.float32)))
-        return a.numpy().astype(float)
+        return self.torch_actor.numpy_forward(obs).astype(float)
 
 
 def mlp_spec_from_sb3(model: Any, obs_scale: np.ndarray, low: np.ndarray | None, high: np.ndarray | None,

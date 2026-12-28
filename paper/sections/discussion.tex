@@ -22,7 +22,8 @@ The certificate is for a known $\eps$.
 If the true budget exceeds $\tau/(2L)$ nothing is guaranteed, and by Remark~\ref{rem:threshold} failure can be abrupt.
 A turnover monitor (RQ5) would at least reveal such a violation quickly.
 
-\paragraph{State of the empirical evidence.}
-The evidence in this version is a numerical validation on synthetic diffusions with a linear and a band policy.
-It confirms the theorems; it does not show that trained RL controllers on realistic simulators behave the same way.
-That is the purpose of the benchmark in Section~\ref{sec:eval}, which is specified and not yet run.
+\paragraph{Lipschitz tightness and the clean-return trade-off.}
+Our RL benchmark exposes a central practical lesson: Theorem~\ref{thm:C} holds with zero violations across all $160$ wrapped configurations, but the product of layer spectral norms $\hat L$ for unconstrained MLPs is loose ($\hat L\in[21.6,327.4]$), producing wide thresholds ($\tau\in[4.3,65.5]$) that freeze the held action and sharply reduce clean return on high-rate tasks such as Hopper ($955\!\to\!40.3$) and Market Making ($-5.61\!\to\!-256$).
+Wrapping a Lipschitz-constrained policy ($\hat L\in[0.52,2.70]$, $\tau\in[0.10,0.54]$) preserves active switching and substantially improves clean return ($+0.0004$ vs.\ $-0.600$ on Portfolio; $-37.9$ vs.\ $-256$ on Market Making; $94.3$ vs.\ $40.3$ on Hopper), and pairing \cdz{} with \iappo{} improves clean return $5.5\times$ over wrapping PPO on Portfolio.
+Tighter certified bounds---such as LipSDP, orthogonal layers, or local Lipschitz certificates over reachable state tubes---are the highest-leverage path to shrinking $\tau$ without sacrificing the pathwise guarantee.
+Finally, finite-horizon PPO training ($10^6$ steps) degrades on the finest decision intervals ($\dt_0/16$) where episode horizons reach $1{,}280$--$3{,}200$ steps, motivating horizon-invariant RL architectures alongside \cdz{}.

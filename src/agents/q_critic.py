@@ -38,7 +38,20 @@ class QCritic:
             torch.nn.Linear(hidden, 1),
         )
         self.scale = torch.as_tensor(np.asarray(obs_scale, dtype=np.float32))
+        self._inv_scale_np = (1.0 / np.asarray(obs_scale, dtype=np.float32)).astype(np.float32)
+        self._np_layers = [m for m in self.net if isinstance(m, torch.nn.Linear)]
+        self._np_versions: tuple[Any, ...] | None = None
+        self._np_W: list[np.ndarray] = []
+        self._np_b: list[np.ndarray] = []
         self.obs_dim, self.act_dim = obs_dim, act_dim
+
+    def _sync_numpy_weights(self) -> tuple[list[np.ndarray], list[np.ndarray]]:
+        vers = tuple((l.weight._version, l.bias._version) for l in self._np_layers)
+        if vers != self._np_versions:
+            self._np_W = [l.weight.detach().cpu().numpy().astype(np.float32, copy=True) for l in self._np_layers]
+            self._np_b = [l.bias.detach().cpu().numpy().astype(np.float32, copy=True) for l in self._np_layers]
+            self._np_versions = vers
+        return self._np_W, self._np_b
 
     def __call__(self, obs, act):
         import torch
@@ -47,12 +60,26 @@ class QCritic:
         return self.net(x).squeeze(-1)
 
     def numpy(self, obs: np.ndarray, act: np.ndarray) -> float:
-        import torch
+        W, b = self._sync_numpy_weights()
+        x = np.concatenate([np.asarray(obs, dtype=np.float32).ravel() * self._inv_scale_np,
+                            np.asarray(act, dtype=np.float32).ravel()])
+        h1 = np.tanh(W[0] @ x + b[0])
+        h2 = np.tanh(W[1] @ h1 + b[1])
+        return float((W[2] @ h2 + b[2])[0])
 
-        with torch.no_grad():
-            return float(
-                self(torch.as_tensor(np.asarray(obs, np.float32)), torch.as_tensor(np.asarray(act, np.float32)))
-            )
+    def numpy_forward_and_grad(self, obs_np: np.ndarray, act_np: np.ndarray) -> tuple[float, np.ndarray]:
+        """Exact Q(obs, act) and dQ/d(act) in float32 NumPy."""
+        W, b = self._sync_numpy_weights()
+        o_scaled = np.asarray(obs_np, dtype=np.float32).ravel() * self._inv_scale_np
+        a = np.asarray(act_np, dtype=np.float32).ravel()
+        x = np.concatenate([o_scaled, a])
+        h1 = np.tanh(W[0] @ x + b[0])
+        h2 = np.tanh(W[1] @ h1 + b[1])
+        val = float((W[2] @ h2 + b[2])[0])
+        dh2 = W[2][0] * (1.0 - h2 * h2)
+        dh1 = (W[1].T @ dh2) * (1.0 - h1 * h1)
+        dx = W[0].T @ dh1
+        return val, dx[o_scaled.size:]
 
     def state_dict(self) -> dict[str, Any]:
         return {"net": self.net.state_dict(), "scale": self.scale, "dims": (self.obs_dim, self.act_dim)}
@@ -74,24 +101,27 @@ def collect_transitions(
 ) -> dict[str, np.ndarray]:
     rng = np.random.default_rng(seed)
     obs_l, act_l, rew_l, nxt_l, done_l = [], [], [], [], []
-    for ep in range(n_episodes):
-        env = env_factory()
-        obs, _ = env.reset(seed=seed + ep)
-        if hasattr(policy, "reset"):
-            policy.reset()  # type: ignore[attr-defined]
+    env = env_factory()
+    try:
         act = box(env.action_space)
         low, high = act.low, act.high
-        done = False
-        while not done:
-            a = np.asarray(policy(obs), dtype=float)
-            a = np.clip(a + noise * (high - low) * rng.standard_normal(a.shape), low, high)
-            nxt, _, term, trunc, info = env.step(a)
-            obs_l.append(obs)
-            act_l.append(a)
-            rew_l.append(info["task_reward"])
-            nxt_l.append(nxt)
-            done_l.append(float(term))
-            obs, done = nxt, term or trunc
+        for ep in range(n_episodes):
+            obs, _ = env.reset(seed=seed + ep)
+            if hasattr(policy, "reset"):
+                policy.reset()  # type: ignore[attr-defined]
+            done = False
+            while not done:
+                a = np.asarray(policy(obs), dtype=float)
+                a = np.clip(a + noise * (high - low) * rng.standard_normal(a.shape), low, high)
+                nxt, _, term, trunc, info = env.step(a)
+                obs_l.append(obs)
+                act_l.append(a)
+                rew_l.append(info["task_reward"])
+                nxt_l.append(nxt)
+                done_l.append(float(term))
+                obs, done = nxt, term or trunc
+    finally:
+        env.close()
     return {
         k: np.asarray(v, dtype=np.float32)
         for k, v in dict(obs=obs_l, act=act_l, rew=rew_l, nxt=nxt_l, done=done_l).items()

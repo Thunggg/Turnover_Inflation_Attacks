@@ -282,7 +282,10 @@ def train_variant(env: gym.Env, variant: VariantConfig, ppo_cfg: PPOConfig, obs_
     if scale.size > base_mask.size:
         mask[base_mask.size:] = 0.0
     callbacks = _sb3_callbacks(variant, mask, n_layers=len(ppo_cfg.net_arch) + 1)
-    model.learn(total_timesteps=total_timesteps, callback=callbacks or None)
+    try:
+        model.learn(total_timesteps=total_timesteps, callback=callbacks or None)
+    finally:
+        train_env.close()
     meta = {"kind": variant.kind, "input_scale": scale.tolist(), "gamma": gamma, "seed": seed,
             "total_timesteps": int(total_timesteps), "num_timesteps": int(model.num_timesteps),
             "L_target": variant.L_target, "alpha1": variant.alpha1, "alpha2": variant.alpha2,

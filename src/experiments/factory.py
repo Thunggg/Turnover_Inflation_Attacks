@@ -72,33 +72,39 @@ def obs_scale_for(ctx: CellContext, mode: Any = "estimate", episodes: int = 3) -
     """Observation scale (unit of eps): 'estimate' (random-policy std, cached per env and
     dt, fixed seed), 'ones', or an explicit list."""
     env = ctx.make_env()
-    dim = int(np.prod(env.observation_space.shape))
-    if isinstance(mode, list | tuple):
-        return np.asarray(mode, dtype=float)
-    if mode == "ones":
-        return np.ones(dim)
-    path = ctx.checkpoint_root / env_key(ctx.env_name, ctx.dt, ctx.env_kwargs) / "obs_scale.json"
-    if path.exists():
-        return np.asarray(read_json(path)["obs_scale"], dtype=float)
-    scale = estimate_obs_scale(env, n_episodes=episodes, seed=12345)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    write_json(path, {"obs_scale": scale, "method": "std under uniform random actions", "seed": 12345,
-                      "episodes": episodes})
-    return scale
+    try:
+        dim = int(np.prod(env.observation_space.shape))
+        if isinstance(mode, list | tuple):
+            return np.asarray(mode, dtype=float)
+        if mode == "ones":
+            return np.ones(dim)
+        path = ctx.checkpoint_root / env_key(ctx.env_name, ctx.dt, ctx.env_kwargs) / "obs_scale.json"
+        if path.exists():
+            return np.asarray(read_json(path)["obs_scale"], dtype=float)
+        scale = estimate_obs_scale(env, n_episodes=episodes, seed=12345)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_json(path, {"obs_scale": scale, "method": "std under uniform random actions", "seed": 12345,
+                          "episodes": episodes})
+        return scale
+    finally:
+        env.close()
 
 
 def threat_model_for(ctx: CellContext, eps: float, attack_spec: dict[str, Any] | None = None) -> ThreatModel:
     env = ctx.make_env()
-    p = dict((attack_spec or {}).get("params") or {})
-    kind = (attack_spec or {}).get("kind", "none")
-    assert ctx.obs_scale is not None
-    return ThreatModel(
-        eps=float(eps), obs_scale=tuple(float(s) for s in ctx.obs_scale),
-        attackable=tuple(bool(m) for m in env_attr(env, "attackable_mask")),
-        knowledge="black_box" if kind == "tia_alt" else "white_box",
-        knows_defense=kind == "tia_adaptive", stealth_fraction=p.get("stealth_fraction"),
-        adaptivity=p.get("adaptivity", "adapted"),
-    )
+    try:
+        p = dict((attack_spec or {}).get("params") or {})
+        kind = (attack_spec or {}).get("kind", "none")
+        assert ctx.obs_scale is not None
+        return ThreatModel(
+            eps=float(eps), obs_scale=tuple(float(s) for s in ctx.obs_scale),
+            attackable=tuple(bool(m) for m in env_attr(env, "attackable_mask")),
+            knowledge="black_box" if kind == "tia_alt" else "white_box",
+            knows_defense=kind == "tia_adaptive", stealth_fraction=p.get("stealth_fraction"),
+            adaptivity=p.get("adaptivity", "adapted"),
+        )
+    finally:
+        env.close()
 
 
 def checkpoint_dir(ctx: CellContext, spec: dict[str, Any]) -> Path:

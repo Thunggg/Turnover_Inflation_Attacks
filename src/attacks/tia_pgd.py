@@ -186,20 +186,116 @@ class TIAPGD(Attack, _DualMixin):
         s = torch.sigmoid(prop[..., :1] / self.rho)
         return s * prop[..., 1:] + (1 - s) * held
 
+    def _perturb_fast_numpy(self, obs: np.ndarray, held_action: np.ndarray, use_critic: bool) -> np.ndarray:
+        actor = self.target.torch_actor
+        b = np.asarray(self.bound(obs), dtype=np.float32)
+        o = np.asarray(obs, dtype=np.float32)
+        held = np.asarray(held_action, dtype=np.float32).ravel()
+        rho = float(self.rho)
+        kappa = float(self.kappa)
+        K = float(self.K)
+        gated = self.target.gated
+        is_level = self.semantics == "level"
+
+        q_clean = 0.0
+        if use_critic:
+            prop0 = actor.numpy_forward(o)
+            if gated:
+                g0 = float(prop0[0]) / rho
+                s0 = 1.0 / (1.0 + np.exp(-np.clip(g0, -60.0, 60.0)))
+                exec0 = np.float32(s0) * prop0[1:] + np.float32(1.0 - s0) * held
+            else:
+                exec0 = prop0
+            q_clean = float(self.critic.numpy(o, exec0))
+
+        delta = self.rng.uniform(-1.0, 1.0, size=obs.shape).astype(np.float32) * b
+        best_delta: np.ndarray | None = None
+        best_val = -np.inf
+        best_proxy = 0.0
+        step_size = np.float32(self.step_frac) * b
+        lam = float(self.lam)
+
+        for step in range(self.steps + 1):
+            prop, cache = actor.numpy_forward_cache(o + delta)
+            if gated:
+                g_val = float(prop[0])
+                u_vec = prop[1:]
+                s = float(1.0 / (1.0 + np.exp(-np.clip(g_val / rho, -60.0, 60.0))))
+                diff_h = u_vec - held
+                cost = kappa * float(np.abs(diff_h).sum()) + K
+                obj = s * cost
+                exec_a = np.float32(s) * u_vec + np.float32(1.0 - s) * held
+            else:
+                diff_h = (prop - held) if is_level else prop
+                r = float(np.abs(diff_h).sum())
+                exp_r = float(np.exp(-r / rho))
+                obj = kappa * r + K * (1.0 - exp_r)
+                exec_a = prop
+
+            proxy = 0.0
+            dq_dexec: np.ndarray | None = None
+            if use_critic:
+                if step < self.steps:
+                    q_val, dq_dexec = self.critic.numpy_forward_and_grad(o, exec_a)
+                else:
+                    q_val = float(self.critic.numpy(o, exec_a))
+                diff_q = q_clean - q_val
+                if diff_q > 0.0:
+                    proxy = diff_q
+                    obj -= lam * proxy
+
+            if obj > best_val:
+                best_val = obj
+                best_delta = delta.copy()
+                best_proxy = proxy
+
+            if step == self.steps:
+                break
+
+            if gated:
+                ds_dg = s * (1.0 - s) / rho
+                d_prop = np.empty_like(prop)
+                d_g = ds_dg * cost
+                d_u = (s * kappa) * np.sign(diff_h).astype(np.float32)
+                if use_critic and proxy > 0.0 and lam != 0.0 and dq_dexec is not None:
+                    d_u = d_u + np.float32(lam * s) * dq_dexec
+                    d_g += lam * ds_dg * float(np.dot(dq_dexec, diff_h))
+                d_prop[0] = np.float32(d_g)
+                d_prop[1:] = d_u
+            else:
+                d_r = kappa + (K / rho) * exp_r
+                d_prop = np.float32(d_r) * np.sign(diff_h).astype(np.float32)
+                if use_critic and proxy > 0.0 and lam != 0.0 and dq_dexec is not None:
+                    d_prop = d_prop + np.float32(lam) * dq_dexec
+
+            grad = actor.numpy_backward(d_prop, cache)
+            delta = np.clip(delta + step_size * np.sign(grad), -b, b)
+
+        if use_critic:
+            self._dual_update(best_proxy)
+        assert best_delta is not None
+        return (o + best_delta).astype(float)
+
     def perturb(self, obs: np.ndarray, held_action: np.ndarray, k: int) -> np.ndarray:
+        actor = self.target.torch_actor
+        use_critic = self.critic is not None and self.eta_step is not None
+        if (
+            getattr(actor, "fast_numpy_supported", False)
+            and (not use_critic or hasattr(self.critic, "numpy_forward_and_grad"))
+        ):
+            return self._perturb_fast_numpy(obs, held_action, use_critic)
+
         import torch
 
-        actor = self.target.torch_actor
         b = torch.as_tensor(self.bound(obs), dtype=torch.float32)
         o = torch.as_tensor(obs, dtype=torch.float32)
         held = torch.as_tensor(held_action, dtype=torch.float32).reshape(-1)
-        use_critic = self.critic is not None and self.eta_step is not None
         with torch.no_grad():
             q_clean = self.critic(o, self._executed(actor(o), held)) if use_critic else None
         start = torch.as_tensor(self.rng.uniform(-1.0, 1.0, size=obs.shape), dtype=torch.float32) * b
         delta = start.clone()
         best_delta, best_val, best_proxy = None, -np.inf, 0.0
-        for _ in range(self.steps + 1):
+        for step in range(self.steps + 1):
             delta = delta.detach().requires_grad_(True)
             prop = actor(o + delta)
             obj = self._surrogate(prop, held)
@@ -210,6 +306,8 @@ class TIAPGD(Attack, _DualMixin):
             val = float(obj.detach())
             if val > best_val:
                 best_val, best_delta, best_proxy = val, delta.detach().clone(), float(proxy.detach())
+            if step == self.steps:
+                break
             (grad,) = torch.autograd.grad(obj.sum(), delta)
             delta = delta.detach() + self.step_frac * b * torch.sign(grad)
             delta = torch.maximum(torch.minimum(delta, b), -b)
