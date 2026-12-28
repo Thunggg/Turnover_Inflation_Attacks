@@ -1,0 +1,54 @@
+\section{Introduction}
+\label{sec:intro}
+
+A market-making agent quotes around a mid-price and pays a fee whenever it re-quotes.
+Suppose an adversary can shift the price the agent \emph{observes} by one tick, up on even steps and down on odd steps.
+The agent's policy is smooth, so each quote moves by a tiny amount and its profit per trade is almost unchanged; a return-based robustness test would report that the agent is robust.
+The agent nevertheless re-quotes at every step, and its fee budget, sized for a few hundred re-quotes a day, is gone within minutes.
+Nothing in the reward signal looks wrong until the budget is exhausted.
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig_overview}
+\caption{\textbf{A smooth policy bounds the size of each action change, not their number; a dead zone bounds the number.} (a) The adversary shifts observations by $\pm\eps$; an $L$-Lipschitz policy passes every flip to the actuator, so switching cost grows like $\eps T/\dt$ while task reward loses only $O(L\eps)$ (Theorem~\ref{thm:A}). (b) The same pipeline with a dead zone of threshold $\tau>2L\eps$: the executed action changes only when the true state has moved by more than $\tau/L-2\eps$, which yields a bound that does not depend on $\dt$ (Theorem~\ref{thm:C}). Dashed red boxes and dotted arrows mark the adversary; thick green boxes mark the defense.}
+\label{fig:overview}
+\end{figure*}
+
+This failure is not specific to finance.
+Many controllers pay for each \emph{change} of action: proportional and fixed transaction fees in portfolio management~\cite{davis1990portfolio,korn1998portfolio}, fixed ordering costs in inventory control~\cite{scarf1960optimality}, and wear in actuators, where fluctuating actions are a recognised problem for learned policies~\cite{mysore2021caps,song2023lipsnet}.
+The adversarial-robustness literature for RL has concentrated on a different objective.
+Attacks on observations~\cite{huang2017adversarial,zhang2020samdp,zhang2021optimal,sun2022strongest} and the defenses and certificates built against them~\cite{zhang2020samdp,oikarinen2021radial,wu2022crop,kumar2022policy,wang2025camp} are scored by the drop in return.
+Two exceptions change the objective but not to ours: attacks on safe RL maximise a state-based safety cost~\cite{liu2023saferl}, and attacks with an attacker-chosen reward steer the agent towards another goal~\cite{tretschk2018sequential}.
+To the best of our knowledge, within the literature we verified (Section~\ref{sec:related}), no work studies an adversary whose objective is the victim's \emph{action-switching} cost, nor how that cost scales with the decision frequency.
+
+\paragraph{The attack.}
+We call this a \emph{turnover-inflation attack} (\tia{}).
+The adversary perturbs each observation by at most $\eps$ in $\ell_\infty$ and maximises turnover (the summed size of action changes) or the number of changes, subject to a bound on the loss of task reward so that reward monitors stay silent.
+The economic analogue in cloud security is denial of wallet, where the attacker exhausts a billing budget and not availability~\cite{kelly2021dow}; resource-exhaustion attacks are also known for neural inference~\cite{shumailov2021sponge} and LLM agents~\cite{dong2026clawdrain}.
+The controller version has a property those do not: its strength grows with the decision frequency.
+
+\paragraph{Why the standard remedy fails.}
+The usual defense against observation attacks is to make the policy smooth, by adversarial regularisation~\cite{zhang2020samdp,shen2020smooth} or by bounding its Lipschitz constant~\cite{barbara2024lipschitz,kobayashi2022l2c2}.
+Smoothness bounds how far one perturbation moves one action.
+It does not bound how often the action moves.
+Theorem~\ref{thm:A} makes this precise: for an $L$-Lipschitz policy that is locally strictly monotone, an alternating perturbation induces extra turnover of at least $\ell\eps p\,T/\dt$ and at most of order $L\eps T/\dt$ on a horizon $T$ with decision interval $\dt$, while the reward loss is at most of order $L\eps$ uniformly in $\dt$.
+Lowering $L$ scales both bounds down together and leaves the $1/\dt$ rate in place; only a policy that is locally constant escapes.
+We call this the \emph{smoothness paradox}.
+
+\paragraph{What does work.}
+Classical impulse control prescribes band policies: do nothing inside a band, intervene at its boundary~\cite{harrison1983impulse,korn1998portfolio}.
+Theorem~\ref{thm:B} shows that a band of width $w$ is safe exactly up to a threshold: for $2\eps<w$ the attack adds $O(\eps)$ interventions, and for $2\eps>w$ it forces an intervention at essentially every step.
+Theorem~\ref{thm:C} turns this into a defense for arbitrary Lipschitz policies.
+A \emph{certified dead zone} (\cdz{}) holds the previous action unless the proposed change exceeds $\tau>2L\eps$; the number of changes is then bounded by the number of oscillations of size $\tau/L-2\eps$ of the \emph{true} state, a quantity the adversary cannot influence through the sensor and that does not depend on $\dt$.
+Hysteresis itself is classical, and has been used against measurement noise in RL~\cite{depriester2022hyrl}; our contribution is the attack, the two negative results that explain when smoothness and bands fail, and the certificate.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item \textbf{Attack and impossibility result.} We define turnover-inflation attacks with a reward-loss constraint and prove that against Lipschitz, locally monotone policies they add turnover of order $\eps T/\dt$ at a reward cost $O(L\eps)$ (Theorem~\ref{thm:A}). On a controlled diffusion at $\dt=2^{-12}$ the attack multiplies turnover by $8.0$ with a tracking loss of $0.025$ (Section~\ref{sec:motivation}).
+\item \textbf{Phase transition for band policies.} For reset band policies we prove at most $1+\sigma^2T/(w-2\eps)^2$ expected interventions when $2\eps<w$ and ping-pong interventions at every step when $2\eps\ge w$; widening the band by $2\eps$ restores the clean intervention bound at a clean-cost increase of at most $(8h/3)\eps^2$ (Theorem~\ref{thm:B}, Proposition~\ref{prop:band}). One-sided $(s,S)$ policies turn out to be immune (Proposition~\ref{prop:onesided}).
+\item \textbf{Certified defenses (\cdz{} \& \cdz{}-IBP) and 5-seed RL benchmark.} Global \cdz{} guarantees $\E[\mathrm{SW}_N]\le 2\bar bT/d+4\bar\sigma^2T/d^2$ ($d=\tau/L-2\eps$) for every $\dt$ (Theorem~\ref{thm:C}), and our box-separated local variant \cdz{}-IBP removes layer-product Lipschitz conservatism while preserving pathwise soundness (Proposition~\ref{prop:ibp}). Across 5 seeds on six environments (1{,}040 trained policies), global \cdz{} satisfies Theorem~\ref{thm:C} with zero violations on $120/120$ stateless cells (and keeps $0.00$ switch ratio on $40/40$ state-dependent \iappo{} cells), \cdz{}-IBP has zero violations across $2.61\times 10^6$ \tia{}-PGD switches and $2.82\times 10^5$ adaptive switches within budget while preserving clean return (e.g., Hopper $1{,}200$ vs.\ $955$ raw PPO, cutting $\Delta\TO$ by $92\%$), \iappo{}+adv.\ eliminates $99.96\%$--$100\%$ of induced turnover on Portfolio and Inventory, ablations show empirical slopes inflate $\Delta\TO$ $978\times$, and a 5-detector study shows observation-stream monitors catch naive \tia{}-Alt but are evaded by randomised-sign \tia{}-Rand and \tia{}-PGD on stochastic and high-dimensional tasks (Section~\ref{sec:eval}).
+\end{itemize}
+
+Figure~\ref{fig:overview} summarises the gap and the fix.
+All proofs are in Appendix~\ref{app:proofs}.
+Every numerical validation ($41/41$ theorem checks) and every RL benchmark table and figure in Sections~\ref{sec:motivation} and~\ref{sec:eval} is generated directly from executed 5-seed runs.

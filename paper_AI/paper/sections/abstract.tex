@@ -1,0 +1,13 @@
+\begin{abstract}
+Reinforcement-learning (RL) controllers that trade, reorder stock or drive actuators pay for every change of action: fees, ordering costs, wear.
+Robustness evaluations for RL almost always score lost return, so a controller can pass them and still be drained.
+We study \emph{turnover-inflation attacks} (\tia{}): an adversary perturbs observations by at most $\eps$ to maximise switching cost while keeping the reward loss under a stealth budget, a denial-of-wallet attack on controllers.
+We prove a \emph{smoothness paradox}: against an $L$-Lipschitz, locally strictly monotone policy sampled every $\dt$, an alternating perturbation adds turnover of order $\eps T/\dt$ on $[0,T]$ while reward drops by only $O(L\eps)$, so Lipschitz regularisation does not stop the attack at high frequency.
+Band (impulse) policies of width $w$ show a phase transition at $2\eps=w$.
+A \emph{certified dead zone} that holds the previous action unless the change exceeds $\tau>2L\eps$ switches no more often than the true state oscillates, for every $\dt$.
+In a numerical validation on a controlled diffusion, the attack inflates turnover $8.0\times$ (511 to 4{,}096) at a constant tracking loss of $0.025$, and the dead zone cuts attacked turnover to $88$; a band policy goes from 279 to 5{,}273 interventions as $\eps/w$ crosses $0.5$.
+We design \tia{}-PGD, randomised-sign \tia{}-Rand, impulse-aware PPO (\iappo{}), adversarial training, global \cdz{}, and a local interval-bound variant (\cdz{}-IBP) that eliminates global Lipschitz conservatism while keeping the frequency-independent certificate.
+Across 5 seeds and six RL tasks (1{,}040 trained policies), smooth baselines and noise-sized hysteresis suffer severe frequency-growing turnover (up to $\Delta\TO=945$ on Pendulum and $161$ on Hopper) with minimal reward drop, while one-sided inventory exhibits the predicted immunity.
+\iappo{}+adv.\ cuts Portfolio $\Delta\TO$ by $99.96\%$ ($3.05\!\to\!0.0012$) and eliminates two-sided Inventory $\Delta\TO$ ($4.83\!\to\!0$); global \cdz{} satisfies Theorem~\ref{thm:C} on $120/120$ stateless cells (with $0.00$ switch ratio on $40/40$ state-dependent cells), and \cdz{}-IBP incurs zero violations across $2.89\times 10^6$ switches within the certified budget ($\eps_{\mathrm{att}}\le\eps$) under \tia{}-PGD and white-box \tia{}-Adaptive while preserving clean return (Hopper $1{,}200$ vs.\ $955$ PPO at $92\%$ lower $\Delta\TO$; Portfolio $+0.104$ vs.\ $-0.322$).
+A 5-detector CUSUM study shows observation-stream monitors catch naive \tia{}-Alt on Portfolio ($82.4\%$) and Pendulum ($100\%$), but \tia{}-Rand and \tia{}-PGD evade them on Portfolio ($16.8\%$--$27.4\%$) and Hopper ($0\%$--$14.6\%$).
+\end{abstract}

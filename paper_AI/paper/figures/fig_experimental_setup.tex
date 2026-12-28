@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{st/.style={text width=23mm, minimum height=19mm}}
+\node[hs/honest, st] (env) at (1.35,0)  {\textbf{Environments}\\[1pt]{\scriptsize E1 portfolio\\E2 inventory\\E3 market making\\E4 locomotion}};
+\node[hs/infra, st]  (frq) at (4.30,0)  {\textbf{Frequencies}\\[1pt]{\scriptsize $\dt_0\times\{1,\frac12,\frac14,\frac18,\frac1{16}\}$\\5 seeds each}};
+\node[hs/honest, st] (ctl) at (7.25,0)  {\textbf{Baselines}\\[1pt]{\scriptsize PPO, SA-PPO\\Lipschitz policy\\HyRL-style}};
+\node[hs/safe, st]   (our) at (7.25,-2.45) {\textbf{Proposed}\\[1pt]{\scriptsize IA-PPO (+adv.)\\CDZ wrapper}};
+\node[hs/infra, st]  (rol) at (10.20,0) {\textbf{Paired rollouts}\\[1pt]{\scriptsize clean vs.\ attacked\\same noise seed\\mean action}};
+\node[hs/adv, st]    (att) at (10.20,-2.45) {\textbf{Attacks}\\[1pt]{\scriptsize TIA-Alt, TIA-PGD\\TIA-Adaptive\\return attack}};
+\node[hs/infra, st]  (met) at (13.15,0) {\textbf{Metrics}\\[1pt]{\scriptsize turnover, switches\\fees, task return\\induced $=$ att.$-$clean}};
+\node[hs/theory, st] (thy) at (13.15,-2.45) {\textbf{Certificates}\\[1pt]{\scriptsize bounds of\\Thms.~\ref{thm:A}--\ref{thm:C}}};
+\node[hs/infra, st]  (out) at (16.10,0) {\textbf{Outputs}\\[1pt]{\scriptsize CSV files\\Tables~\ref{tab:main}, \ref{tab:ablation}\\Figs.~\ref{fig:frequency}--\ref{fig:adaptive}}};
+\draw[hs/flow] (env.east) -- (frq.west);
+\draw[hs/flow] (frq.east) -- (ctl.west);
+\draw[hs/flow] (ctl.east) -- (rol.west);
+\draw[hs/flow] (our.north east) -- (rol.south west);
+\draw[hs/flow] (frq.south) |- (our.west);
+\draw[hs/attack] (att.north) -- (rol.south);
+\draw[hs/flow] (rol.east) -- (met.west);
+\draw[hs/flow] (met.east) -- (out.west);
+\draw[hs/ctrl, draw=hsPurple] (thy.east) -| (out.south);
+\end{tikzpicture}

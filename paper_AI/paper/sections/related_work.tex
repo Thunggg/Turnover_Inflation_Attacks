@@ -1,0 +1,39 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Observation attacks on RL.}
+Early attacks transferred adversarial examples to policies~\cite{huang2017adversarial,kos2017delving,behzadan2017vulnerability} and timed them strategically~\cite{lin2017tactics}.
+Later work formalised the state-adversarial MDP and optimal adversaries~\cite{zhang2020samdp,zhang2021optimal,sun2022strongest,russo2019optimal}; surveys are available~\cite{ilahi2022challenges}.
+The objective is the victim's return.
+Three lines change the objective.
+Tretschk et al.\ impose an arbitrary adversarial reward on the agent~\cite{tretschk2018sequential}.
+Liu et al.\ attack safe RL by maximising a safety cost or, counter-intuitively, the reward~\cite{liu2023saferl}; their cost is a function of state and action, not of action \emph{changes}, and frequency plays no role.
+Illusory attacks constrain detectability~\cite{franzmeyer2024illusory}, close in spirit to our stealth budget. Temporally coupled perturbations~\cite{liang2024grad} limit variation speed, excluding our alternating attack. Observation perturbations in power-system RL~\cite{brodamilian2024bifurcation} and time-series perturbations on model-based controllers~\cite{li2022modelbased} raise operating cost, but neither targets switching cost nor studies frequency.
+
+\paragraph{Robust and certified RL.}
+Regularisation-based defenses~\cite{zhang2020samdp,oikarinen2021radial,liang2022wocar,shen2020smooth}, Bellman-error training~\cite{li2024cardqn} and smoothing certificates~\cite{wu2022crop,kumar2022policy,sun2024sdqn,wang2025camp} bound return or per-step action stability under $\ell_p$ perturbations, per discrete step.
+Lipschitz-bounded policy networks~\cite{barbara2024lipschitz} and action-smoothness regularisers~\cite{mysore2021caps,kobayashi2022l2c2,song2023lipsnet} reduce action fluctuation under noise.
+Theorem~\ref{thm:A} shows that none of these properties bounds adversarial switching cost at high frequency.
+Adaptive attacks have repeatedly broken empirical defenses in RL~\cite{tseng2025go}, which is why we evaluate a wrapper-aware attacker and rely on a certificate.
+
+\paragraph{Hysteresis and hybrid control in RL.}
+HyRL~\cite{depriester2022hyrl} is the closest defense: it trains two overlapping policies and switches between them with hysteresis so that small measurement noise cannot cause chattering near critical points.
+The noise is not adversarial with respect to cost, and no bound on the number of switches is given.
+Dwell-time analyses in switched and hybrid control~\cite{liberzon2003switching,goebel2009hybrid} address stability, not an adversary's budget.
+
+\paragraph{Impulse control and transaction costs.}
+Band policies arise in classical models with fixed or proportional costs~\cite{harrison1983impulse,scarf1960optimality,korn1998portfolio,eastham1988optimal,morton1995optimal,zakamouline2006european}, and asymptotics for small costs are well developed~\cite{whalley1997asymptotic,janecek2004asymptotic}.
+Robust formulations exist: Perninge studies impulse control under nonlinear expectation, where an adversary chooses the probability law~\cite{perninge2023impulse}.
+That adversary changes the model; ours perturbs observations of a fixed model, and our question is the number of interventions it can force.
+
+\paragraph{Learning-based trading and hedging.}
+RL has been applied to trading with transaction costs~\cite{moody2001learning,jiang2017portfolio}, market making~\cite{spooner2018market} and hedging~\cite{buehler2019deep}.
+Adversarial work in this area perturbs the data distribution or market parameters to degrade the hedging loss or profit~\cite{he2025distributional,schneider2026wrap,spooner2020robust}; He et al.\ report hedging-loss metrics and do not report turnover~\cite{he2025distributional}, and none of these works takes turnover as the attacker's objective.
+
+\paragraph{Resource-exhaustion attacks.}
+Algorithmic-complexity attacks~\cite{crosby2003denial}, denial of wallet in serverless computing~\cite{kelly2021dow}, sponge examples and slowdown attacks on neural inference~\cite{shumailov2021sponge,hong2021panda}, and token-exhaustion attacks on LLM agents~\cite{dong2026clawdrain} all make the victim spend resources while outputs stay correct.
+Wear-out attacks on actuators in industrial control systems pursue a similar goal~\cite{pasikhani2026baiting}.
+\tia{} brings this objective to RL controllers and adds the frequency dimension.
+
+\paragraph{Switching costs and sensor attacks.}
+Online-learning theory bounds \emph{policy}-switching costs during training~\cite{bai2019switching,shi2023switching}, whereas we bound action changes of a fixed deployed policy. False-data injection and stealthy sensor attacks on conventional controllers~\cite{liu2009false,mo2009secure,teixeira2012attack,teixeira2015secure,urbina2016limiting,giraldo2018survey} focus on detection; our stealth constraint adapts that model to learned policies and switching costs.
