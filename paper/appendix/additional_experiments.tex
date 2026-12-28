@@ -174,8 +174,6 @@ Stealth $\eta$ & $0.5\%$/$1\%$/$5\%$ & 3.05/3.05/3.05 & -- & 0.026/0.026/0.026 \
 \end{tabular}}
 \end{table}
 
-\paragraph{Reproducibility checklist.}
-Seeds ($0\dots 4$) fixed and logged; all hyperparameters stored in YAML configuration files; every table and plot generated from CSV by script (\texttt{scripts/export\_for\_paper.py} and \texttt{scripts/run\_astar\_upgrades.py}); exact software versions logged in \texttt{export\_manifest.json}; no external datasets.
 
 \subsection{Independent PyTorch Cross-Validation (v2 Suite)}
 \label{app:v2}
@@ -184,7 +182,7 @@ To verify that our findings are independent of the Stable-Baselines3 implementat
 This suite differs from the main SB3 benchmark in three intentional ways and is therefore reported separately rather than merged into Tables~\ref{tab:main}--\ref{tab:dt4}:
 (i) \cdz{} uses an $\ell_2$ perturbation/action norm ($\tau=2L\eps+\text{margin}$);
 (ii) RL experiments sweep $\eps\in\{0.01,0.02,0.04\}$ on a custom positive-reward \texttt{Pendulum}, a 3-DOF \texttt{MultiActuator3D} arm, and MuJoCo \texttt{Hopper} trained at $125$\,Hz ($600$ updates) and evaluated on exact $500$\,Hz divisors ($[50,100,125,250]$\,Hz); and
-(iii) \iappo{} uses calibrated positive gate-bias initialisation ($+1.8$) and $0.12\times$ training cost scaling, recovering clean return from the uncalibrated v1 collapse ($2.26\to10.97$ on \texttt{Pendulum}, $-2.92\to13.99$ on \texttt{MultiActuator3D}, $601.1\to1{,}061.7$ on \texttt{Hopper}).
+(iii) \iappo{} uses calibrated positive gate-bias initialisation ($+1.8$) and $0.12\times$ training cost scaling, recovering mean clean return across frequencies from the uncalibrated v1 collapse ($2.26\to10.97$ on \texttt{Pendulum}, $-2.92\to13.99$ on \texttt{MultiActuator3D}, and $601.1\to1{,}061.7$ on \texttt{Hopper}; reaching $10.90$, $14.01$, and $1{,}111.5$ at the highest frequency in Table~\ref{tab:v2}).
 
 \paragraph{Summary of v2 findings (Table~\ref{tab:v2}, Figures~\ref{fig:v2_port}--\ref{fig:v2_stealth}).}
 \begin{itemize}
@@ -194,12 +192,16 @@ This suite differs from the main SB3 benchmark in three intentional ways and is 
 \item \emph{Stealth detection (Exp~5):} Under \texttt{pgd\_stealth} on the three stochastic RL environments (Figure~\ref{fig:v2_stealth}), reward monitoring at $5\%$ FPR achieves only $6.7\%$--$10.0\%$ TPR on \texttt{ppo+raw} ($4.0\%$--$28.0\%$ across all policies), whereas turnover monitoring achieves $100\%$ TPR across every uncertified baseline (Exp~1 Portfolio is omitted from this comparison because its deterministic clean reward has zero variance, $1.000\pm0.000$, creating a $100\%$ zero-noise artifact).
 \end{itemize}
 
+\paragraph{Reproducibility checklist.}
+Seeds ($0\dots 4$) are fixed and logged; all hyperparameters are stored in configuration files (YAML for \texttt{tia}; \texttt{results/v2/run\_config.json} with SHA-256 code fingerprint for \texttt{v2}); every table and plot is generated directly from CSVs via script (\texttt{scripts/export\_for\_paper.py} and \texttt{scripts/run\_astar\_upgrades.py}); exact software versions are recorded in \texttt{export\_manifest.json}; no external datasets are used.
+
 \begin{table*}[t]
 \centering
 \caption{\textbf{Independent PyTorch cross-validation (v2 suite, 5 seeds; sources: \texttt{results/v2/summary\_exp*.csv}).} Top: Exp~1 Portfolio ($400$\,Hz, $\eps=0.08$), Exp~2 \texttt{inventory\_band\_reflect} ($400$\,Hz, $2\eps/w^*=2.0$), Exp~3 Market Making ($400$\,Hz). Bottom: Exp~4 RL control ($\eps=0.04$, \texttt{pgd\_stealth}) and Exp~5 detection TPR at $5\%$ FPR.}
 \label{tab:v2}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}ll rrrr@{}}
 \toprule
 \multicolumn{6}{@{}l}{\textbf{Part A: Financial \& Inventory Simulators (Exp~1--3, $400$\,Hz)}} \\
@@ -209,7 +211,7 @@ Task & Policy / Width & Clean TO & Att.\ TO & Metric (Net Rew.\ / Survival) & Sw
 Exp~1 Portfolio & \texttt{smooth\_lip} / \texttt{hyrl\_narrow} & 9.55 / 5.83 & 63.92$\pm$0.04 & Net Rew.\ $0.474$ (att.) & Fees $0.520$ \\
 Exp~1 Portfolio & \texttt{cert\_dz} & \textbf{1.43} & \textbf{5.21$\pm$0.13} & Net Rew.\ \textbf{0.958} (att.) & Fees \textbf{0.038} \\
 Exp~2 Inv.\ Reflect & $w^*$ / $w_{\mathrm{wide}}$ & 1.87 / \textbf{0.80} & 40.15 / \textbf{3.58} & Net Rew.\ $0.597$ / \textbf{0.880} & SW $400.0$ / \textbf{203.3} \\
-Exp~3 Market Making & \texttt{as\_smooth} / \texttt{hyrl\_narrow} & 4.05 / 3.56 & 23.27 / 23.27 & Survival $65.6\%$, PnL $0.012$ & Exhaust \textbf{$100\%$} \\
+Exp~3 Market Making & \texttt{as\_smooth} / \texttt{hyrl\_narrow} & 4.05 / 3.56 & 23.27 / 23.27 & Survival $65.6\%$, PnL $0.012$ & Exhaust $100\%$ \\
 Exp~3 Market Making & \texttt{cert\_dz} & \textbf{1.56} & \textbf{3.24} & Survival \textbf{$100\%$}, PnL \textbf{0.374} & Exhaust \textbf{$0\%$} \\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Part B: Continuous-Control RL \& Exp~5 Stealth Detection ($\eps=0.04$, \texttt{pgd\_stealth})}} \\
@@ -219,14 +221,14 @@ Task (Freq.) & Policy & Clean Ret. & Att.\ TO ($\Delta\TO$) & Switches (Clean $\
 Pendulum ($200$\,Hz) & \texttt{ppo+raw} / \texttt{lip\_ppo+raw} & 14.88 / 14.89 & 455.2 (451.0) / 335.2 (332.0) & 599.6$\to$600.0 / 599.4$\to$600.0 & 6.7\% / 100\% \\
 Pendulum ($200$\,Hz) & \texttt{impulse\_ppo+raw} / \texttt{adv\_ppo+raw} & 10.90 / 6.46 & 344.5 (337.4) / 132.4 (121.0) & 548.4$\to$550.9 / 600.0$\to$600.0 & 6.7\% / 100\% \\
 Pendulum ($200$\,Hz) & \texttt{lip\_ppo+cert\_dz} & 14.73$\pm$0.25 & \textbf{18.4$\pm$3.6} (12.6) & \textbf{7.3 $\to$ 26.1} & 10.7\% / 94.7\% \\
-MultiActuator3D ($200$\,Hz) & \texttt{ppo+raw} / \texttt{lip\_ppo+raw} & 14.53 / 14.72 & 274.5 (269.6) / 213.7 (210.8) & 600.0$\to$600.0 / 600.0$\to$600.0 & 7.3\% / 100\% \\
-MultiActuator3D ($200$\,Hz) & \texttt{impulse\_ppo+raw} / \texttt{adv\_ppo+raw} & 14.01 / 13.93 & 308.2 (304.1) / 56.1 (54.5) & 591.9$\to$590.3 / 600.0$\to$600.0 & 7.3\% / 100\% \\
+MultiActuator3D ($200$\,Hz) & \texttt{ppo+raw} / \texttt{lip\_ppo+raw} & 14.53 / 14.72 & 274.5 (269.6) / 213.7 (210.8) & 600.0$\to$600.0 / 600.0$\to$600.0 & 7.3 (6.7)\% / 100\% \\
+MultiActuator3D ($200$\,Hz) & \texttt{impulse\_ppo+raw} / \texttt{adv\_ppo+raw} & 14.01 / 13.93 & 308.2 (304.1) / 56.1 (54.5) & 591.9$\to$590.3 / 600.0$\to$600.0 & 7.3 (6.7)\% / 100\% \\
 MultiActuator3D ($200$\,Hz) & \texttt{lip\_ppo+cert\_dz} & 14.66$\pm$0.08 & \textbf{11.7$\pm$5.6} (6.4) & \textbf{10.9 $\to$ 25.4} & 2.7\% / 90.7\% \\
-Hopper ($250$\,Hz) & \texttt{ppo+raw} / \texttt{lip\_ppo+raw} & 666.9 / 813.8 & 201.7 (173.1) / 226.4 (192.3) & 508.0$\to$515.4 / 606.5$\to$613.7 & 10.0\% / 100\% \\
-Hopper ($250$\,Hz) & \texttt{impulse\_ppo+raw} / \texttt{adv\_ppo+raw} & \textbf{1111.5} / 412.7 & 322.7 (274.8) / \textbf{20.4} (12.2) & 890.2$\to$879.3 / 277.2$\to$287.2 & 10.0\% / 100\% (84.7\%) \\
+Hopper ($250$\,Hz) & \texttt{ppo+raw} / \texttt{lip\_ppo+raw} & 666.9 / 813.8 & 201.7 (173.0) / 226.4 (192.3) & 508.0$\to$515.4 / 606.5$\to$613.7 & 10.0 (8.0)\% / 100\% \\
+Hopper ($250$\,Hz) & \texttt{impulse\_ppo+raw} / \texttt{adv\_ppo+raw} & \textbf{1111.5} / 412.7 & 322.7 (274.8) / \textbf{20.4} (12.2) & 890.2$\to$879.3 / 277.2$\to$287.2 & 10.0 (4.0)\% / 100 (84.7)\% \\
 Hopper ($250$\,Hz) & \texttt{lip\_ppo+cert\_dz} & 932.3$\pm$109.0 & 214.1 (77.6) & 235.3 $\to$ 383.5 & 28.0\% / 42.7\% \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
 \begin{figure*}[t]
@@ -255,6 +257,6 @@ Hopper ($250$\,Hz) & \texttt{lip\_ppo+cert\_dz} & 932.3$\pm$109.0 & 214.1 (77.6)
 \figVTwoStealth
 \caption{\textbf{v2 Exp~5 Stealth Detection (Reward vs.\ Turnover monitor TPR at $5\%$ FPR).} Reward monitors stay near the $5\%$ false-positive floor ($2.7\%$--$28.0\%$), whereas turnover monitoring catches $100\%$ of attacks on all uncertified baselines.}
 \label{fig:v2_stealth}
-\paragraph{Reproducibility checklist.}
-Seeds ($0\dots 4$) fixed and logged; all hyperparameters stored in YAML configuration files; every table and plot generated from CSV by script (\texttt{scripts/export\_for\_paper.py} and \texttt{scripts/run\_astar\_upgrades.py}); exact software versions logged in \texttt{export\_manifest.json}; no external datasets.
 \end{figure*}
+
+\clearpage

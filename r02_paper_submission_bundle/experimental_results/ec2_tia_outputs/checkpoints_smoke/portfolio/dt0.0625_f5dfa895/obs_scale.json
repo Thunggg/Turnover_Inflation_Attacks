@@ -1,9 +1,0 @@
-{
-  "episodes": 3,
-  "method": "std under uniform random actions",
-  "obs_scale": [
-    0.8483014171740472,
-    0.5301417174073244
-  ],
-  "seed": 12345
-}

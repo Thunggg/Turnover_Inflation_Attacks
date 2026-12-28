@@ -10,7 +10,7 @@ class RunConfig:
     mode: str = "smoke"
     seeds: List[int] = field(default_factory=lambda: [0, 1])
     device: str = "cpu"
-    out_dir: str = "results_paper_v2"
+    out_dir: str = "results/v2"
     resume: bool = True
 
     # Exp 1: Portfolio (Theorems A & C)
@@ -122,7 +122,7 @@ def get_preset(mode: str, device: str = "auto") -> RunConfig:
             mode="paper",
             seeds=[0, 1, 2, 3, 4],
             device=dev,
-            out_dir="results_paper_v2",
+            out_dir="results/v2",
             port_freqs=[25, 50, 100, 200, 400],
             port_episodes=100,
             port_eps_list=[0.02, 0.05, 0.08],
