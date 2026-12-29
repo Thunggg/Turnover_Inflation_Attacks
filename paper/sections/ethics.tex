@@ -7,13 +7,13 @@ If applied to a deployed agent, the simple alternating attack could directly har
 The attack requires write access to a controller's observation channel, which is already a serious compromise; because the alternating attack is simple, we judge that documenting it together with a certified action-side defense and monitoring guidance reduces risk more than withholding it.
 
 \paragraph{Experiments.}
-All experiments use simulators that we wrote or that are publicly available.
-No live trading venue, production control system, third-party service or real account was probed or attacked, and no human subjects or personal data are involved.
-For that reason, institutional human-subjects ethics review is not required under standard research-ethics guidelines.
+All RL experiments use simulators that we wrote or that are publicly available.
+Our Binance 1-second \texttt{BTCUSDT} case study caches historical public kline data solely from Binance's public market-data endpoint under its public data terms and runs passive offline replay with zero live order submission, account interaction, or venue load.
+No production control system or human subjects are involved, so institutional ethics review is not required.
 
 \paragraph{Disclosure.}
 The attack does not exploit a flaw in a specific product, so there is no vendor to notify.
 Because no third-party production system or commercial platform is affected, no vendor disclosure was required; should future extensions evaluate a third-party platform, we will follow coordinated disclosure prior to publication.
 
-\paragraph{Dual use.}
-The released code contains the attack only as part of the evaluation harness for simulated environments; it has no component for intercepting real data feeds.
+\paragraph{Dual use and safe deployment.}
+The released code contains the attack only as part of the evaluation harness for simulated environments and offline historical replay; it has no component for intercepting live feeds. Because our evaluation shows hard spend caps convert fee drain into denial-of-service, we advise operators pairing monitors with soft dead-zone widening rather than execution halts.

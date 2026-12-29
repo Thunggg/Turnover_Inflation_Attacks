@@ -8,7 +8,7 @@ Dead bands and event-triggered updates are classical~\cite{goebel2009hybrid,tabu
 Assumption~\ref{ass:plant} holds on diffusions/ODEs but not across jumps or contacts, though pathwise Theorem~\ref{thm:C}(i) and Proposition~\ref{prop:ibp}(i) need no It\^o assumption.
 Because $\hat\ell_Q$ grows $14\times$--$15\times$ on Portfolio/two-sided Inventory and $\approx 70\times$ on Hopper (Table~\ref{tab:a4}), we verify stealth directly and enforce a per-step critic veto.
 Global \cdz{} ($d=0.10$) yields non-vacuous $M_d<N$, whereas converting \cdz{}-IBP's $\mu_a=0.02$ to state space via global $L_{\mathrm{glob}}$ yields vacuous bounds ($92.6\%$--$99.9\%$ of $N$); trajectory-local Lipschitz count bounds and multi-asset band thresholds remain open.
-In deployment, operators should set $\eps$ from the physical/venue perturbation envelope and pair \cdz{}-IBP with an action-rate monitor to catch out-of-budget spikes ($\eps_{\mathrm{att}}>\eps$).
+In deployment, operators should set $\eps$ from the physical/venue perturbation envelope and pair \cdz{}-IBP with an action-rate CUSUM monitor that softly widens $\mu_a$ (e.g.\ doubling $\mu_a$) upon out-of-budget spikes ($\eps_{\mathrm{att}}>\eps$) rather than hard-halting execution, preventing fee drain from becoming DoS.
 
 \paragraph{Utility costs, freezing, and system scope.}
 Holding actions incurs real utility costs: \cdz{}-IBP drops Hopper $L=4$ return ($2.85\mathrm{k}\to 1.87\mathrm{k}$ clean, $2.97\mathrm{k}\to 2.19\mathrm{k}$ attacked), Pendulum PPO ($-227\to -648$ clean), and two-sided Inventory ($-0.37\to -54.4$ to $-64.1$, where band widening $w+2\eps$ is preferred).

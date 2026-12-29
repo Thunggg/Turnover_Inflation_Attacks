@@ -10,7 +10,7 @@ Nothing in the reward signal looks wrong until the budget is exhausted.
 \begin{figure*}[t]
 \centering
 \input{figures/fig_overview}
-\caption{\textbf{A smooth policy bounds the size of each action change, not their number; a dead zone bounds the number.} (a) The adversary shifts observations by $\pm\eps$; an $L$-Lipschitz policy passes every flip to the actuator, so switching cost grows like $\eps T/\dt$ while task reward loses only $O(L\eps)$ (Theorem~\ref{thm:A}). (b) The same pipeline with a dead zone of threshold $\tau>2L\eps$: each switch requires true-state movement exceeding $\tau/L-2\eps$, yielding a pathwise bound $M_d(x)$ and an attack- and $\dt$-independent expectation bound (Theorem~\ref{thm:C}). Dashed red boxes and dotted arrows mark the adversary; thick green boxes mark the defense.}
+\caption{\textbf{A smooth policy bounds each action change, not their number; a two-tier dead zone certifies count or per-switch separation.} (a) Observation shifts $\pm\eps$ cause switching cost $\Theta(\eps T/\dt)$ at $O(L\eps)$ reward loss (Theorem~\ref{thm:A}). (b) Tier-1 global \cdz{} ($\tau>2L\eps$) yields a $\dt$-independent count bound (Theorem~\ref{thm:C}), while Tier-2 local \cdz{}-IBP ($\mathrm{gap}>\mu_a$) certifies pathwise output separation on neural RL (Proposition~\ref{prop:ibp}).}
 \label{fig:overview}
 \end{figure*}
 

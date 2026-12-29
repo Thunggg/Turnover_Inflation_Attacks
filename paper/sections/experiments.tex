@@ -65,12 +65,13 @@ HyRL hysteresis~\cite{depriester2022hyrl} & 16.8 / 18.9 & 0.10 / 0.11 & 0.070 / 
 \midrule
 \cdz{} on PPO & 0.16 / 0.17$^{\dagger}$ & 8e-4 / 8e-4$^{\dagger}$ & -0.03 / -0.03$^{\dagger}$ & 0.0 / 0.0$^{\dagger}$ & 0.0 / 0.0$^{\dagger}$ & -102 / -102$^{\dagger}$ & 0.22 / 0.23$^{\dagger}$ & 0.01 / 0.01$^{\dagger}$ & 2.98 / 2.45$^{\dagger}$ & 2.05 / 2.11$^{\dagger}$ & 0.02 / 0.02$^{\dagger}$ & 38.2 / 38.3$^{\dagger}$ \\
 \cdz{} on Lip.\ ($L\!=\!1$) & 0.18 / \textbf{0.19} & 0.001 / \textbf{0.001} & 0.008 / 0.008 & 0.00 / \textbf{0.52} & 0.02 / \textbf{3.76} & -102 / -103 & 0.59 / 0.60$^{\dagger}$ & 0.01 / 0.01$^{\dagger}$ & -3.07 / -3.16$^{\dagger}$ & 0.48 / \textbf{0.45} & 0.005 / \textbf{0.005} & 94.4 / 95.7 \\
-\cdz{} on \iappo{}+adv. & 0.42 / 0.44$^{\dagger}$ & 0.001 / 0.001$^{\dagger}$ & -0.22 / -0.23$^{\dagger}$ & 0.0 / 0.0$^{\dagger}$ & 0.0 / 0.0$^{\dagger}$ & -102 / -102$^{\dagger}$ & 0.23 / 0.24$^{\dagger}$ & 0.01 / 0.01$^{\dagger}$ & 0.19 / -0.62$^{\dagger}$ & 1.05 / 1.05$^{\dagger}$ & 0.01 / 0.01$^{\dagger}$ & 47.6 / 47.5$^{\dagger}$ \\
+\cdz{} on \iappo{}+adv.\ (uncert.) & 0.42 / 0.44$^{\dagger}$ & 0.001 / 0.001$^{\dagger}$ & -0.22 / -0.23$^{\dagger}$ & 0.0 / 0.0$^{\dagger}$ & 0.0 / 0.0$^{\dagger}$ & -102 / -102$^{\dagger}$ & 0.23 / 0.24$^{\dagger}$ & 0.01 / 0.01$^{\dagger}$ & 0.19 / -0.62$^{\dagger}$ & 1.05 / 1.05$^{\dagger}$ & 0.01 / 0.01$^{\dagger}$ & 47.6 / 47.5$^{\dagger}$ \\
 \midrule
 \cdz{}-IBP on PPO & 16.2 / 18.2 & 0.094 / 0.106 & 0.101 / \textbf{0.093} & 2.75 / 4.06 & 9.68 / 14.3 & -73.8 / -34.4 & 72.3 / 73.3 & 2.00 / 2.00 & 1.75 / 1.42 & 69.5 / 115 & 0.70 / 1.15 & 1.03k / 1.44k \\
 \cdz{}-IBP on Lip.\ ($L\!=\!1$) & 2.88 / 3.20 & 0.046 / 0.051 & 0.014 / 0.009 & 2.78 / 4.08 & 50.5 / 74.1 & -114 / -93.3 & 8.87 / 9.11 & 1.66 / 1.69 & -12.8 / -12.2 & 2.80 / 3.00 & 0.028 / 0.030 & 372 / 376 \\
 \cdz{}-IBP on Lip.\ ($L\!=\!4$) & 8.74 / 9.85 & 0.105 / 0.119 & 0.029 / 0.017 & 3.10 / 4.51 & 31.7 / 45.8 & -86.0 / -52.0 & 13.8 / 14.1 & 1.72 / 1.74 & 0.74 / 0.60 & 47.5 / 58.5 & 0.48 / 0.59 & 1.87k / 2.19k \\
 \bottomrule
+\multicolumn{13}{@{}l}{\tiny $^{\ddagger}$Continuous Hopper PPO and $L\!=\!4$ switch every step ($\bar N\!\approx\!\mathrm{SW}+1$: $869\to 981$ PPO, $854\to 897$ $L\!=\!4$, i.e.\ $+12.9\%$/$+5.1\%$ steps vs.\ $1.79\times$/$1.43\times$ per-step fee; \cdz{}-IBP holds actions so $\bar N$ is not separately logged).}
 \end{tabular}}
 \end{table*}
 
@@ -128,7 +129,7 @@ Single-thread CPU latency (AMD EPYC~7R13) is $13.3/14.5\,\mu\mathrm{s}$ (raw MLP
 
 \subsection{RQ4: adaptive attacker}
 
-We evaluate white-box \tia{}-Adaptive across $\eps_{\mathrm{att}}/\eps\in[0.5,2.0]$ ($\eps=0.05$) at $\dt_0/4$ against global \cdz{} ($L=1$), \cdz{}-IBP ($L=4$, analytical IBP-box solver), and HyRL (Figure~\ref{fig:adaptive}).
+We evaluate white-box \tia{}-Adaptive across $\eps_{\mathrm{att}}/\eps\in[0.5,2.0]$ ($\eps=0.05$) at $\dt_0/4$ against global \cdz{} ($L=1$), \cdz{}-IBP ($L=4$, analytical IBP-box solver), and HyRL (Figure~\ref{fig:adaptive}), omitting the stealth penalty ($\lambda_k=0$) to stress-test soundness in the worst case.
 Global \cdz{} ($L=1$) switches only $1.2$--$5.0$ times/episode (nearly frozen).
 Active \cdz{}-IBP ($L=4$) resists white-box IBP-box \tia{}-Adaptive at $\eps_{\mathrm{att}}=\eps$ with $0$ violations across $530{,}153$ within-budget switches and bounded cost: Hopper Net Ret.\ $1{,}912\to 2{,}211$ (fees $0.580$, $\Delta\TO=9.19$, SW $172\to 213.5$), Portfolio Net Ret.\ $+0.035\to +0.021$ (fees $0.120$, $\Delta\TO=0.82$, SW $175\to 202.2$), and Market Making Net Ret.\ $+1.40\to +1.37$ (fees $1.737$, $\Delta\TO=-0.12$, SW $172\to 173.7$; Lipschitz Pendulum is unsolved at $-1{,}089$).
 Above $\eps_{\mathrm{att}}>\eps$, violations jump sharply (Portfolio $0\to 374\to 1{,}975\to 5{,}917$ at $1.25\eps$--$2.0\eps$), whereas HyRL breaches the bound $44.2\times$--$48.3\times$ on Pendulum and inflates Hopper $\Delta\TO$ to $184.6$.
@@ -136,7 +137,7 @@ Above $\eps_{\mathrm{att}}>\eps$, violations jump sharply (Portfolio $0\to 374\t
 \begin{figure*}[t]
 \centering
 \figAdaptive
-\caption{\textbf{Adaptive attacker against \cdz{} ($L=1$), \cdz{}-IBP ($L=4$), and HyRL ($\dt_0/4$, $\eps=0.05$, 5 seeds $\times$ 50 ep).} Left: post-initial switches / bound vs.\ $\eps_{\mathrm{att}}/\eps$. Right: $\Delta\TO$. Global \cdz{} ($L=1$) is nearly frozen ($1.2$--$5$ switches), whereas \cdz{}-IBP ($L=4$) stays active ($172$--$214$ switches) with $0$ violations for $\eps_{\mathrm{att}}\le\eps$ and sharp violation onset above $\eps$.}
+\caption{\textbf{Worst-case adaptive attacker ($\lambda_k=0$, no stealth cap) against \cdz{} ($L=1$), \cdz{}-IBP ($L=4$), and HyRL ($\dt_0/4$, $\eps=0.05$, 5 seeds $\times$ 50 ep).} Left: post-initial switches / bound vs.\ $\eps_{\mathrm{att}}/\eps$. Right: $\Delta\TO$. Global \cdz{} ($L=1$) is nearly frozen ($1.2$--$5$ switches), whereas \cdz{}-IBP ($L=4$) stays active ($172$--$214$ switches) with $0$ violations for $\eps_{\mathrm{att}}\le\eps$ and sharp violation onset above $\eps$.}
 \label{fig:adaptive}
 \end{figure*}
 
@@ -149,13 +150,13 @@ Across five clean-calibrated CUSUM monitors (5\% target FA, 50\% onset, Table~\r
 Under \emph{throttled \tia{}-PGD} ($\dt_0/4$, 5 seeds $\times$ 50 ep): on Hopper (clean FA $12.0\%$), $25\%$ amplitude or $10\%$ duty cycle drops Action-CUSUM to $32.0\%$ / $47.2\%$ while still raising fees $+14.3\%$ / $+11.8\%$; on Portfolio (FA $13.2\%$), $25\%$ duty cycle sits at $20.4\%$; on noise-free Pendulum even $10\%$ amplitude multiplies fees $4.41\times$ at $78.4\%$ hit rate.
 
 \paragraph{Real historical Binance 1-second \texttt{BTCUSDT} market-data replay.}
-We replay $10{,}000$ real 1-second Binance \texttt{BTCUSDT} klines ($25$ non-overlapping $400$\,s sessions, using actual 1s price returns and volumes for fills) with a scripted Avellaneda--Stoikov bot ($\pi(x)=-1.5x$, cancel/replace fee $0.00035$, prop.\ fee $0.005$, budget $0.25$, spoof $\eps=0.04\implies 2L\eps=0.12$; Table~\ref{tab:casestudy}), sweeping fixed dead bands below and above $2L\eps$ ($\tau\in\{0.04,\dots,0.25\}$) plus undefended and $0.15$ spend-cap baselines.
+We replay $10{,}000$ real 1-second Binance \texttt{BTCUSDT} klines ($25$ non-overlapping $400$\,s sessions, using actual 1s price returns and volumes for fills) on a \emph{scripted linear Avellaneda--Stoikov bot} ($\pi(x)=-1.5x$, cancel/replace fee $0.00035$, prop.\ fee $0.005$, budget $0.25$, spoof $\eps=0.04\implies 2L\eps=0.12$; Table~\ref{tab:casestudy}), sweeping fixed dead bands below and above $2L\eps$ ($\tau\in\{0.04,\dots,0.25\}$) plus undefended and $0.15$ spend-cap baselines.
 Every band with $\tau<2L\eps$ suffers \textbf{$100\%$ budget exhaustion} (survival $62.1\%$--$74.6\%$, net PnL collapsing from $+0.144\dots+0.239$ to $-0.010\dots+0.039$), while \emph{Spend Cap} halts at $37.3\%$ survival (DoS, $-0.006$).
 Crossing $2L\eps=0.12$ triggers the predicted transition: exhaustion drops to $12\%$ ($\tau=0.12$), $4\%$ ($\tau=0.16$, PnL $+0.248$), and \textbf{$0\%$ exhaustion / $100\%$ survival} at $\tau\in\{0.20,0.25\}$ (fees cut $52\%$--$58\%$, PnL $+0.267$ and $+0.282$, retaining $89\%$--$90\%$ of clean PnL).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Real historical Binance 1-second \texttt{BTCUSDT} replay} ($10{,}000$ real 1s bars, 25 sessions $\times$ 400\,s, scripted Avellaneda--Stoikov bot, $2L\eps=0.12$). Each cell shows \textbf{Clean / Attacked}.}
+\caption{\textbf{Real historical Binance 1-second \texttt{BTCUSDT} replay} ($10{,}000$ real 1s bars, 25 sessions $\times$ 400\,s, scripted linear Avellaneda--Stoikov bot, $2L\eps=0.12$). Each cell shows \textbf{Clean / Attacked}.}
 \label{tab:casestudy}
 \scriptsize
 \setlength{\tabcolsep}{1.7pt}
@@ -173,6 +174,7 @@ Dead band $\tau\!=\!0.12$ ($=\!2L\eps$) & 0.132 / 0.221 & 0.255 / 0.159 & 106 / 
 \textbf{Cert.\ DZ $\tau\!=\!0.20$ ($>\!2L\eps$)} & 0.086 / \textbf{0.119} & 0.301 / \textbf{0.267} & 50.0 / \textbf{67.8} & 100 / \textbf{100} & 0 / \textbf{0} \\
 \textbf{Cert.\ DZ $\tau\!=\!0.25$ ($>\!2L\eps$)} & 0.075 / \textbf{0.105} & 0.312 / \textbf{0.282} & 38.8 / \textbf{53.9} & 100 / \textbf{100} & 0 / \textbf{0} \\
 \bottomrule
-\multicolumn{6}{@{}l}{\tiny $^{\dagger}$Attacked SW is truncated by early budget exhaustion ($62.1\%$ / $37.3\%$ survival).}
+\multicolumn{6}{@{}l}{\tiny $^{\dagger}$Attacked SW is truncated by early budget exhaustion ($62.1\%$ / $37.3\%$ survival).}\\
+\multicolumn{6}{@{}l}{\tiny $^{\ddagger}$Pre-fee Gross PnL/active s stays $0.964$--$0.968\times 10^{-3}$/s (Undef.\ $0.369/382\mathrm{s}$ vs.\ $0.240/249\mathrm{s}$).}
 \end{tabular}}
 \end{table}

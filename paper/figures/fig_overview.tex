@@ -30,9 +30,9 @@
 \draw[hs/flow] (actA.south) -- (costA.north);
 % ---------------- panel (b) ----------------
 \draw[black!25, line width=0.4pt] (-0.1,-3.15) -- (17.4,-3.15);
-\node[hs/panel] at (-0.05,-3.50) {(b) Proposed pipeline: certified dead-zone wrapper};
+\node[hs/panel] at (-0.05,-3.50) {(b) Proposed pipeline: two-tier certified dead zone};
 \overviewrow{-4.55}{B}
-\node[hs/safe] (gateB) at (12.30,-4.55) {\textbf{Dead zone}\\[-1pt]{\scriptsize act iff $\|a_k-\bar a_{k-1}\|>\tau$}};
+\node[hs/safe] (gateB) at (12.30,-4.55) {\textbf{Dead zone}\\[-1pt]{\scriptsize $\norm{\Delta a}>\tau$ or $\mathrm{gap}>\mu_a$}};
 \draw[hs/flow] (polB.east) -- (gateB.west);
 \draw[hs/flow] (gateB.east) -- (actB.west);
 \begin{scope}[shift={(7.55,-6.80)}]
@@ -41,9 +41,9 @@
   \node[font=\scriptsize, anchor=west, text=hsGreen] at (0,1.02) {executed action: held, changes only with $x_t$};
 \end{scope}
 \node[hs/safe, text width=24mm] (costB) at (15.95,-5.75)
-   {\textbf{Fee budget}\\[-1pt]{\scriptsize switches indep.\ of $\Delta$}};
-\node[hs/theory, text width=24mm] (certB) at (15.95,-7.10)
-   {\textbf{Certificate}\\[-1pt]{\scriptsize Thm.~\ref{thm:C}: $\tau>2L\varepsilon$}};
+   {\textbf{Fee budget}\\[-1pt]{\scriptsize bounded count / sep.}};
+\node[hs/theory, text width=27mm] (certB) at (15.95,-7.10)
+   {\textbf{Two-tier cert.}\\[-1pt]{\scriptsize Thm.~\ref{thm:C} (count) / Prop.~\ref{prop:ibp} (sep.)}};
 \draw[hs/flow] (actB.south) -- (costB.north);
 \draw[hs/ctrl, draw=hsPurple] (certB.north) -- (costB.south);
 \end{tikzpicture}

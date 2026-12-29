@@ -101,7 +101,7 @@ HyRL hysteresis & 3.39$\pm$2.74 & 0.093$\pm$0.046 & -0.39$\pm$0.06 & 4.83$\pm$2.
 \midrule
 \cdz{} on PPO (ours) & 0.026$^{\dagger}$ & 0.002$^{\dagger}$ & -0.63$^{\dagger}$ & 0.00$^{\dagger}$ & 0.00$^{\dagger}$ & -102$^{\dagger}$ & 0.008$^{\dagger}$ & 0.010$^{\dagger}$ & -62.4$^{\dagger}$ & 0.026$^{\dagger}$ & 0.017$^{\dagger}$ & 41.2$^{\dagger}$ \\
 \cdz{} on Lip.\ ($L\!=\!1$) & 9.5e-4$^{\dagger}$ & 5.4e-4$^{\dagger}$ & -8.6e-5$^{\dagger}$ & 0.65$\pm$0.54 & 1.33k$\pm$1.53k & -1.90k$\pm$2.12k & 5.4e-4$^{\dagger}$ & 0.010$^{\dagger}$ & -37.7$^{\dagger}$ & \textbf{0.10$\pm$0.18} & \textbf{0.008$\pm$0.006} & 102$\pm$63 \\
-\cdz{} on \iappo{}+adv. & 0.005$^{\dagger}$ & 0.001$^{\dagger}$ & -0.11$^{\dagger}$ & 0.00$^{\dagger}$ & 0.00$^{\dagger}$ & -102$^{\dagger}$ & 0.001$^{\dagger}$ & 0.010$^{\dagger}$ & -256$^{\dagger}$ & 0.002$^{\dagger}$ & 0.016$^{\dagger}$ & 40.2$^{\dagger}$ \\
+\cdz{} on \iappo{}+adv.\ (uncert.) & 0.005$^{\dagger}$ & 0.001$^{\dagger}$ & -0.11$^{\dagger}$ & 0.00$^{\dagger}$ & 0.00$^{\dagger}$ & -102$^{\dagger}$ & 0.001$^{\dagger}$ & 0.010$^{\dagger}$ & -256$^{\dagger}$ & 0.002$^{\dagger}$ & 0.016$^{\dagger}$ & 40.2$^{\dagger}$ \\
 \midrule
 \cdz{}-IBP on PPO & 2.88$\pm$2.71 & 0.090$\pm$0.049 & -0.42$\pm$0.13 & 0.40$\pm$0.61 & 1.93k$\pm$1.74k & -15.0k$\pm$27.2k & 1.37$\pm$0.84 & 1.98$\pm$0.03 & -12.5$\pm$3.3 & 4.36$\pm$6.87 & 0.41$\pm$0.21 & 681$\pm$276 \\
 \cdz{}-IBP on Lip.\ ($L\!=\!1$) & \textbf{0.079$\pm$0.076} & \textbf{0.021$\pm$0.017} & \textbf{0.010$\pm$0.006} & \textbf{0.028$\pm$0.059} & 1.28k$\pm$1.75k & -1.86k$\pm$2.41k & \textbf{0.080$\pm$0.110} & 0.54$\pm$0.84 & -18.6$\pm$8.2 & 0.60$\pm$0.90 & 0.047$\pm$0.043 & 481$\pm$306 \\
@@ -131,7 +131,7 @@ SA-PPO & 233.5$\pm$105.2 & 2.34$\pm$1.05 & \textbf{-956$\pm$81} \\
 Lipschitz ($L\!=\!1$) / ($L\!=\!4$) & 57.5 / 89.2 & 0.58 / 0.89 & -1182 / -1170 \\
 HyRL hysteresis & 344.3$\pm$115.4 & 3.44$\pm$1.15 & -979$\pm$78 \\
 \iappo{} / \iappo{}+adv. & 238.9 / 86.6 & 2.39 / 0.87 & -1000 / -1202 \\
-\cdz{} on PPO / \iappo{}+adv. & 0.067 / \textbf{0.025} & 6.7e-4 / \textbf{2.5e-4} & -1282 / -1280 \\
+\cdz{} on PPO / \iappo{}+adv.\ (uncert.) & 0.067 / \textbf{0.025} & 6.7e-4 / \textbf{2.5e-4} & -1282 / -1280 \\
 \cdz{}-IBP on PPO & 1.71$\pm$1.66 & 0.017$\pm$0.017 & -1078$\pm$63 \\
 \cdz{}-IBP on Lip.\ ($L\!=\!1$ / $4$) & 0.253 / 0.337 & 2.5e-3 / 3.4e-3 & -1191 / -1173 \\
 \bottomrule
@@ -267,6 +267,58 @@ E1 Portfolio & Quiet $L\!=\!4$ ($\tau_{\mathrm{cln}}=0.04$) & 128.4 / 146.0 & 0.
 E1 Portfolio & \textbf{\cdz{}-IBP val.\ ($\bar\mu_a=0.060$)} & 56.2 / \textbf{61.9} & 0.038 / \textbf{0.041} & +0.097 / \textbf{+0.094} \\
 E3 Market mak. & Quiet $L\!=\!4$ ($\tau_{\mathrm{cln}}=0.05$) & 121.2 / 124.1 & 1.21 / 1.24 & +4.79 / +4.39 \\
 E3 Market mak. & \textbf{\cdz{}-IBP val.\ ($\bar\mu_a=0.084$)} & 38.9 / \textbf{42.2} & 0.389 / \textbf{0.422} & +11.62 / \textbf{+11.79} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Stealth-enforced and attack-baseline comparison on converged PPO ($\dt_0/4$, $\eps=0.05$, 5 seeds $\times$ 25 ep).} Logged 5-seed means (\texttt{attack\_baselines\_stealth.csv}; no separate std column stored). Rel.\ Loss is seed-mean $(G_{\mathrm{cln}}-G_{\mathrm{att}})/|G_{\mathrm{cln}}|$ (negative denotes return gain).}
+\label{tab:stealth}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ll rrrr@{}}
+\toprule
+Env & Attack & Fee (C / A) & Mean Ratio & $\Delta\TO$ & Rel.\ Loss \\
+\midrule
+Pendulum & \tia{}-PGD & 0.130 / 6.002 & 46.0$\times$ & 587.2 & +6.21\% \\
+Pendulum & Enforced-Stealth \tia{}-PGD & 0.130 / 4.557 & \textbf{34.9$\times$} & 442.6 & \textbf{-0.32\%} \\
+Pendulum & MaxDiff-PGD ($\lambda=0$) & 0.130 / 6.876 & 52.7$\times$ & 674.6 & +5.67\% \\
+Pendulum & Critic-MinQ & 0.130 / 2.121 & 16.3$\times$ & 199.1 & +0.10\% \\
+\midrule
+Hopper & \tia{}-PGD & 1.586 / 3.169 & 2.00$\times$ & 158.2 & -21.95\% \\
+Hopper & Enforced-Stealth \tia{}-PGD & 1.586 / 2.835 & 1.79$\times$ & 124.9 & -19.97\% \\
+Hopper & MaxDiff-PGD ($\lambda=0$) & 1.586 / 3.167 & 2.00$\times$ & 158.1 & -21.97\% \\
+Hopper & Critic-MinQ & 1.586 / 1.272 & 0.80$\times$ & -31.4 & +19.09\% \\
+\midrule
+Portfolio & Enforced-Stealth \tia{}-PGD & 0.372 / 0.376 & 1.01$\times$ & 2.09 & -12.05\% \\
+Portfolio & Critic-MinQ & 0.372 / 0.372 & 1.00$\times$ & -0.11 & +16.38\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Reproducible evaluation manifest across all suites.} Every reported number maps directly to a logged CSV under \texttt{paper/results/}.}
+\label{tab:manifest}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Suite & Tasks / Coverage & Seeds & Ep.\ / Paths & Logged CSV Source \\
+\midrule
+Theory checks & Diffusion + bands (41 checks) & 5 & 300 paths & \texttt{thmA\_frequency.csv}, \texttt{thmB\_phase.csv} \\
+Closed-loop diff. & Controlled OU + LQR & -- & 200 paths & \texttt{closed\_loop\_diffusion.csv} \\
+RQ1/RQ2 main & 6 RL envs $\times$ 5 freqs & 5 & 100 ep & \texttt{main\_table.csv}, \texttt{rq2\_summary\_ec2.csv} \\
+RQ2 \cdz{}-IBP & 5 active envs $\times$ 2 freqs & 5 & 50 ep & \texttt{cdz\_ibp\_summary.csv} \\
+Ops / Pareto & 3 envs (LP, RL, Cap, DB, Pareto) & 5 & 50 ep & \texttt{rebuttal\_baselines.csv}, \texttt{pareto\_*.csv} \\
+Stealth / Quiet / CAPS & E1, E3, E4 checks & 5 & 25--50 ep & \texttt{attack\_baselines\_stealth.csv}, \texttt{quiet\_victims.csv} \\
+BTCUSDT replay & 10,000 real 1s ticks (AS bot) & 25 sess. & 400\,s / sess. & \texttt{real\_btcusdt\_replay.csv} \\
+RQ3 / RQ4 & Cert.\ \& adaptive ($\lambda_k=0$) & 5 & 50--100 ep & \texttt{rq3\_certificate.csv}, \texttt{cdz\_ibp\_adaptive.csv} \\
+RQ5 CUSUM / Abl. & 5 detectors, throttle, E1 abl./sens. & 5 & 50--100 ep & \texttt{obs\_detection\_summary.csv}, \texttt{ablation.csv} \\
+Assumption~4 audit & 150 FQE critics (6 envs $\times$ 5 freqs) & 5 & 400 states & \texttt{assumption4\_lq\_summary.csv} \\
 \bottomrule
 \end{tabular}}
 \end{table}
