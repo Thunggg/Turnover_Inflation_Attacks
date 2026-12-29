@@ -80,7 +80,7 @@ For vector actions the test can be applied per coordinate or per group of actuat
 
 \paragraph{Local interval-bound dead zone (\cdz{}-IBP).}
 For unconstrained MLPs, the global layer-product bound $\hat L$ can exceed the true local slope by orders of magnitude, making $\tau=2\hat L\eps+\hat L\mu$ overly wide and freezing the controller.
-To eliminate this conservatism without sacrificing soundness, \cdz{}-IBP computes the sound Interval Bound Propagation (IBP) output box $I_k=[\underline a_k,\overline a_k]\supseteq\pi(B_\eps(\tilde x_k))$ at each step (one forward interval pass through the monotone activations) and holds the previous action $\bar a_{k-1}$ together with its switch-time box $I_{\mathrm{held}}$.
+To eliminate this conservatism without sacrificing soundness, \cdz{}-IBP (Algorithm~\ref{alg:cdz_ibp}, Appendix~\ref{app:impl}) computes the sound Interval Bound Propagation (IBP) output box $I_k=[\underline a_k,\overline a_k]\supseteq\pi(B_\eps(\tilde x_k))$ at each step via one forward interval pass through monotone activations and monotone action clipping, holding $\bar a_{k-1}$ and its switch-time box $I_{\mathrm{held}}$ across non-switching steps.
 It switches only when the box gap $\mathrm{gap}(I_k,I_{\mathrm{held}}):=\inf_{u\in I_k,v\in I_{\mathrm{held}}}\norm{u-v}_1=\sum_r\max(0,\underline a_{k,r}-\overline a_{\mathrm{held},r},\underline a_{\mathrm{held},r}-\overline a_{k,r})$ exceeds a chosen action margin $\mu_a>0$.
 Because $\pi(x_k)\in I_k$ and $\pi(x_{k_j})\in I_{\mathrm{held}}$ for every admissible attack, no switch can occur unless the \emph{true} unperturbed policy output has moved by strictly more than $\mu_a$ (Proposition~\ref{prop:ibp}).
 

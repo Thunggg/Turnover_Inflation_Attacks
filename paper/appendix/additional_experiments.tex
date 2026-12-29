@@ -252,5 +252,24 @@ $\eta$ & $0.5\%$/$1\%$/$5\%$ & 3.05/3.05/3.05 & -- & 0.026/0.026/0.026 \\
 \end{tabular}}
 \end{table}
 
+\begin{table}[ht]
+\centering
+\caption{\textbf{Quiet-when-clean economical RL victims under \tia{}-Adaptive ($\dt_0/4$, $\eps=0.05$, 5 seeds $\times$ 50 ep).} Logged 5-seed means (\texttt{quiet\_victims.csv}); validation-selected \cdz{}-IBP ($\bar\mu_a=0.060$ Portfolio, $0.084$ Market Making) strictly increases net return while cutting attacked fees $2.2\times$--$2.9\times$.}
+\label{tab:quiet}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ll rrr@{}}
+\toprule
+Task & Controller (Clean / Att.) & SW (C / A)$\downarrow$ & Fee (C / A)$\downarrow$ & Net Ret.\ (C / A)$\uparrow$ \\
+\midrule
+E1 Portfolio & Quiet $L\!=\!4$ ($\tau_{\mathrm{cln}}=0.04$) & 128.4 / 146.0 & 0.079 / 0.090 & +0.066 / +0.056 \\
+E1 Portfolio & \textbf{\cdz{}-IBP val.\ ($\bar\mu_a=0.060$)} & 56.2 / \textbf{61.9} & 0.038 / \textbf{0.041} & +0.097 / \textbf{+0.094} \\
+E3 Market mak. & Quiet $L\!=\!4$ ($\tau_{\mathrm{cln}}=0.05$) & 121.2 / 124.1 & 1.21 / 1.24 & +4.79 / +4.39 \\
+E3 Market mak. & \textbf{\cdz{}-IBP val.\ ($\bar\mu_a=0.084$)} & 38.9 / \textbf{42.2} & 0.389 / \textbf{0.422} & +11.62 / \textbf{+11.79} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \paragraph{Reproducibility checklist.}
 Seeds ($0\dots 4$) are fixed and logged; all hyperparameters are stored in configuration files; every table and plot is generated directly from logged CSV outputs via scripts in the artifact repository; exact software versions are recorded in the environment manifest; the real-tick replay dataset (\texttt{btcusdt\_1s\_replay.csv}) is cached from Binance's public market-data endpoint and included in the artifact.

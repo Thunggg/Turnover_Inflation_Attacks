@@ -1,6 +1,35 @@
 \section{Implementation Details}
 \label{app:impl}
 
+\begin{algorithm}[t]
+\caption{Local interval-bound dead zone (\cdz{}-IBP)}
+\label{alg:cdz_ibp}
+\begin{algorithmic}[1]
+\Require stateless policy $\pi$, action margin $\mu_a>0$, attack radii $r=\eps\cdot\sigma_{\mathrm{obs}}\odot m_{\mathrm{att}}$, bounds $[a_{\min},a_{\max}]$ (e.g.\ $[-1,1]^m$), semantics $\in\{\textsc{level},\textsc{impulse}\}$
+\Function{IBPBox}{$\tilde x, r$}
+  \State propagate $[\tilde x - r,\, \tilde x + r]$ via $c=Wz_c+b$, $r'=\abs{W}z_r$ and monotone activations ($\tanh$/ReLU)
+  \State \Return $[\mathrm{clip}(\underline a, a_{\min}, a_{\max}),\, \mathrm{clip}(\overline a, a_{\min}, a_{\max})]$ \Comment{monotone clip preserves soundness $\pi(x)\in I$}
+\EndFunction
+\If{semantics is \textsc{impulse}}
+  \State $I_{\mathrm{held}}\gets\{0\}$; $k_{\mathrm{start}}\gets 0$
+\Else \Comment{\textsc{level} semantics initialization at $k=0$}
+  \State observe $\tilde x_0$; $I_{\mathrm{held}}\gets\Call{IBPBox}{\tilde x_0, r}$; $\bar a_0\gets\pi(\tilde x_0)$; execute $\bar a_0$; $k_{\mathrm{start}}\gets 1$
+\EndIf
+\For{$k = k_{\mathrm{start}}, k_{\mathrm{start}}+1, \dots$}
+  \State observe $\tilde x_k$; $a_k\gets\pi(\tilde x_k)$; $I_k\gets\Call{IBPBox}{\tilde x_k, r}$
+  \If{$\mathrm{gap}(I_k, I_{\mathrm{held}}) > \mu_a$} \Comment{strict $>$ matches Proposition~\ref{prop:ibp}(i)}
+     \State execute $a_k$
+     \If{semantics is \textsc{level}}
+       \State $\bar a_k\gets a_k$; $I_{\mathrm{held}}\gets I_k$ \Comment{update $I_{\mathrm{held}}$ ONLY on switch}
+     \EndIf
+  \Else
+     \State execute $\bar a_{k-1}$ (\textsc{level}) or $0$ (\textsc{impulse}) \Comment{hold: $I_{\mathrm{held}}$ stays unchanged}
+     \If{semantics is \textsc{level}} $\bar a_k\gets\bar a_{k-1}$ \EndIf
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
 \paragraph{Environments and reward accounting.}
 E1: log-price with Ornstein--Uhlenbeck expected return; obs.\ (return signal, weight), only return signal attackable; action target weight in $[-1,1]$; logged task reward $r_k$ is risk-adjusted wealth change (excluding fees), PPO training reward is $r_k-\text{fee}_k$, and Net Return in all tables is undiscounted $G-\text{Fee}$ (zero double-counting; discounted $G$ is also logged; $\kappa=0.002$, default $K=0.0005$, $\dt_0=0.0625$).
 E2: gamma-distributed demand increments (mean/variance $\propto\dt$); obs.\ inventory; action signed/unsigned order; costs: holding, backlog, fixed order ($\dt_0=0.25$).
