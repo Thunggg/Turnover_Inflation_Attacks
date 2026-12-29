@@ -7,7 +7,7 @@
 \begin{algorithmic}[1]
 \Require stateless policy $\pi$, action margin $\mu_a>0$, frozen clean-calibration stats $\mu_{\mathrm{obs}},\sigma_{\mathrm{obs}}$ (never updated online), attack radii $r=\eps\cdot\sigma_{\mathrm{obs}}\odot m_{\mathrm{att}}$, bounds $[a_{\min},a_{\max}]$ (e.g.\ $[-1,1]^m$), semantics $\in\{\textsc{level},\textsc{impulse}\}$
 \Function{IBPBox}{$\tilde x, r$}
-  \State propagate $[\tilde x - r,\, \tilde x + r]$ via $c=Wz_c+b$, $r'=\abs{W}z_r$ and monotone activations ($\tanh$/ReLU)
+  \State propagate $[\tilde x - r,\, \tilde x + r]$ via $c=Wz_c+b$, $r'=\abs{W}z_r$ (\texttt{float64} over \texttt{float32} weights; $\mu_a\ge 0.005$) and monotone activations ($\tanh$/ReLU)
   \State \Return $[\mathrm{clip}(\underline a, a_{\min}, a_{\max}),\, \mathrm{clip}(\overline a, a_{\min}, a_{\max})]$ \Comment{monotone clip preserves soundness $\pi(x)\in I$}
 \EndFunction
 \If{semantics is \textsc{impulse}}
