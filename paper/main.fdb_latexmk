@@ -1,13 +1,11 @@
 # Fdb version 4
-["bibtex main"] 1798521924.31253 "main.aux" "main.bbl" "main" 1798521929.10996 0
-  "./references_verified.bib" 1798517649 34500 c93748a279932409a479131015135f83 ""
-  "C:/Program Files/MiKTeX/bibtex/bst/urlbst/plainurl.bst" 1675594511 33495 46cfb45e24a877059f9f7e142c7fc61c ""
-  "main.aux" 1798521928 42129 4d59946b926d8134f5bc88299de5b4b1 "pdflatex"
+["bibtex main"] 0 "main.aux" "main.bbl" "main" 0 -1
+  "main.aux" 1798523586 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1798521924.75916 "e:/NCKH/R02_Thuan_Vy_Usenix/paper/main.tex" "main.pdf" "main" 1798521929.1107 0
+["pdflatex"] 1798523577.88575 "e:/NCKH/R02_Thuan_Vy_Usenix/paper/main.tex" "main.pdf" "main" 1798523587.24292 2
   "C:/Program Files/MiKTeX/fonts/tfm/public/pslatex/pcrr8rn.tfm" 1688473586 1256 5678cf8cd2607900c94c5b03260620c2 ""
   "C:/Program Files/MiKTeX/fonts/tfm/public/pslatex/pcrr8tn.tfm" 1688473586 1352 865c1b507bebed671ec0cd60554fbd4c ""
   "C:/Program Files/MiKTeX/fonts/vf/public/pslatex/pcrr8tn.vf" 1688473586 2984 32538a6687898207c484a0e391881636 ""
@@ -271,7 +269,7 @@
   "C:/Users/ASUS/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/ASUS/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
   "C:/Users/ASUS/AppData/Local/Programs/MiKTeX/tex/latex/xkeyval/xkeyval.sty" 1656236919 4937 4ce600ce9bd4ec84d0250eb6892fcf4f ""
-  "appendix/additional_experiments.tex" 1798520650 28335 a42ab3b36a45a0f6d8f8db0319f70d67 ""
+  "appendix/additional_experiments.tex" 1798523574 28456 bc8eafa4b5685e0ef2d4aa834faaaaf1 ""
   "appendix/implementation_details.tex" 1798520650 5071 8e1621b9b8b03c2da6c1a429cd3e0eb7 ""
   "appendix/proofs.tex" 1798482310 13725 0e66ce3c36b23a0b062024d7410c3009 ""
   "e:/NCKH/R02_Thuan_Vy_Usenix/paper/main.tex" 1798517649 2320 4df9a6317f389b79bbb44e455d413b05 ""
@@ -281,9 +279,9 @@
   "figures/fig_theory_dependencies.tex" 1798517649 2067 4edd9e42b3d31665552fb50230e53949 ""
   "figures/pgfplots_results.tex" 1798520781 11386 2ec8774b10e3951e8e5c6a352c0f83fb ""
   "figures/tikz_styles.tex" 1798474839 2883 4a3d353259602a607daea585b613dc43 ""
-  "main.aux" 1798521928 42129 4d59946b926d8134f5bc88299de5b4b1 "pdflatex"
-  "main.bbl" 1798521924 33561 4165273a651a6a390753a656c25793a9 "bibtex main"
-  "main.out" 1798521928 6364 29d11af89fd323e3410a515a29ffdf04 "pdflatex"
+  "main.aux" 1798523586 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "main.bbl" 1798523584 33561 4165273a651a6a390753a656c25793a9 "bibtex main"
+  "main.out" 1798523587 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
   "main.tex" 1798517649 2320 4df9a6317f389b79bbb44e455d413b05 ""
   "results/rl/fig6_ibp_violations.csv" 1798520673 338 62f08e4343d3ad3fb19ae4d4c0fdbe6a ""
   "results/rl/pareto_hopper.csv" 1798517649 704 f7ee8504358720f5af2fd1eb40fdecc1 ""
@@ -297,7 +295,7 @@
   "sections/conclusion.tex" 1798521919 847 8ff7c674976c9ed3c6e9e94516e86b1b ""
   "sections/discussion.tex" 1798521919 3034 e1d8b4ca22497fe0d616adbf967b61da ""
   "sections/ethics.tex" 1798521688 2146 1c3da1c368258d33ca0df83e9a063348 ""
-  "sections/experiments.tex" 1798521919 26255 f7921ffb073b694c71c9f04e33cc2540 ""
+  "sections/experiments.tex" 1798523522 26278 713e1867f6b16a6e3698e322f2141ba4 ""
   "sections/implementation.tex" 1798517649 1311 9ea8886e3f59be087b5783a20920ae75 ""
   "sections/introduction.tex" 1798521688 8106 1e7dc5275d5e9ab5b5c97201ed9af2fb ""
   "sections/method.tex" 1798520650 8723 463b88aeddd2800043f726782c794314 ""
