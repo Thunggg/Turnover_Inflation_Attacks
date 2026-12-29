@@ -40,9 +40,9 @@
   \draw[hsGreen, line width=1.0pt] (0,0.38) -- (2.1,0.38) -- (2.1,0.62) -- (4.3,0.62) -- (4.3,0.36) -- (5.8,0.36);
   \node[font=\scriptsize, anchor=west, text=hsGreen] at (0,1.02) {executed action: held, changes only with $x_t$};
 \end{scope}
-\node[hs/safe, text width=24mm] (costB) at (15.95,-5.75)
-   {\textbf{Fee budget}\\[-1pt]{\scriptsize bounded count / sep.}};
-\node[hs/theory, text width=27mm] (certB) at (15.95,-7.10)
+\node[hs/safe, text width=27mm] (costB) at (15.95,-5.75)
+   {\textbf{Fee budget}\\[-1pt]{\scriptsize Tier-1: bounded count / Tier-2: cert.\ sep.}};
+\node[hs/theory, text width=27mm] (certB) at (15.95,-7.20)
    {\textbf{Two-tier cert.}\\[-1pt]{\scriptsize Thm.~\ref{thm:C} (count) / Prop.~\ref{prop:ibp} (sep.)}};
 \draw[hs/flow] (actB.south) -- (costB.north);
 \draw[hs/ctrl, draw=hsPurple] (certB.north) -- (costB.south);

@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Controllers billed per action change suffer fee drain while task reward stays intact.
-Smooth policies (including CAPS) cannot stop high-frequency blow-up, reset bands fail past $2\eps=w$, and operational heuristics either switch every step or halt via DoS.
-Tier-1 global \cdz{} certifies $\dt$-independent switch counts, while Tier-2 \cdz{}-IBP runs in $58.4$--$59.5\,\mu\mathrm{s}$ median ($76.7$--$77.4\,\mu\mathrm{s}$ p95) CPU with pathwise per-switch separation (its global-Lipschitz count bound is vacuous at small $\mu_a/L$, and holding lowers locomotion/impulse clean return).
-Across five active RL tasks, stealth-enforced \tia{} ($\le 1\%$ drop) multiplies fees $34.9\times$ on Pendulum and $1.8\times$ on Hopper; validation-tuned \cdz{}-IBP raises net return on quiet-when-clean Portfolio and Market Making, while dead zones above $2L\eps$ stop $100\%$ exhaustion on 1s Binance \texttt{BTCUSDT} replay.
+Controllers billed per action change suffer fee drain under nominal return.
+Smooth policies (CAPS) fail high-frequency bounds, reset bands break past $2\eps=w$, and operational heuristics either step-switch or halt via DoS.
+Tier-1 \cdz{} certifies $\dt$-independent switch counts; Tier-2 \cdz{}-IBP runs in $58.4$--$59.5\,\mu\mathrm{s}$ median ($76.7$--$77.4\,\mu\mathrm{s}$ p95) CPU with pathwise output separation (count bounds are vacuous at small $\mu_a/L$, and holding lowers locomotion/impulse clean return).
+Across five active RL tasks, stealth \tia{} ($\le 1\%$ drop) multiplies fees $34.9\times$ on Pendulum and $1.8\times$ on Hopper, tuned \cdz{}-IBP raises net return on quiet Portfolio/MM, and dead zones $>2L\eps$ eliminate $100\%$ exhaustion on 1s Binance \texttt{BTCUSDT} replay.

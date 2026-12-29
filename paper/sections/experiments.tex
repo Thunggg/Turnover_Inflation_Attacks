@@ -17,7 +17,7 @@ Each task runs at $\dt_0\cdot\{1,\tfrac12,\tfrac14,\tfrac18,\tfrac1{16}\}$ and $
 \paragraph{Controllers and attacks.}
 We compare PPO~\cite{schulman2017ppo}, SA-PPO~\cite{zhang2020samdp}, CAPS-PPO~\cite{mysore2021caps} (temporal+spatial action smoothness), Lipschitz PPO~\cite{barbara2024lipschitz} ($L\in\{1,4\}$), HyRL hysteresis~\cite{depriester2022hyrl}, four clean-calibrated \emph{operational baselines} (\emph{Low-Pass} $\alpha=0.3$, 75th-pct.\ \emph{Rate Limiter}, 90th-pct.\ validation-\emph{Tuned Dead Band}, $1.5\times$-clean-fee \emph{Spend Cap}), \iappo{}, \iappo{}+adv., global \cdz{} (Algorithm~\ref{alg:cdz}), and \cdz{}-IBP (default $\mu_a=0.02$, $1\%$ of $[-1,1]$, plus Pareto sweep $\mu_a\in[0.005,0.40]$).
 Attacks include uniform $\ell_\infty$ \emph{Random Noise}, \tia{}-Alt, \tia{}-Rand, \tia{}-PGD ($\eta=1\%$), \emph{Enforced-Stealth \tia{}-PGD} (hard per-step critic veto), plain \emph{MaxDiff-PGD} ($\lambda=0$), \emph{Critic-MinQ} (standard SA-MDP return attack), throttled \tia{}-PGD, and \tia{}-Adaptive.
-All RL runs report 5 training seeds ($0\dots 4$) and 25--100 paired episodes/seed (full stds in Appendix~\ref{app:exp}).
+All RL runs report 5 training seeds ($0\dots 4$) and 25--100 paired episodes/seed across suites (exact per-suite counts and stds in Appendix~\ref{app:exp}, Tables~\ref{tab:main_std} and~\ref{tab:manifest}).
 
 \subsection{RQ1: attack impact, baselines, and enforced stealth}
 
@@ -34,7 +34,7 @@ For reset bands (Figure~\ref{fig:phase}, $w=0.5$, $T=10$, $\dt=10^{-3}$), clean 
 
 \paragraph{Clean vs.\ attacked bills, attack baselines, and stealth enforcement.}
 Evaluating converged raw PPO ($\dt_0/4$, $\eps=0.05$):
-(1)~\emph{Real bill impact depends on clean quietness (Table~\ref{tab:main})}: raw Gaussian MLPs pay fixed fees $K$ on almost every clean step, so Portfolio clean fees are already $0.373$ vs.\ $0.381$ attacked ($1.02\times$), Market Making already exhausts its $2.00$ cap cleanly ($1.00\times$), and two-sided Inventory already pays fixed fees on $100\%$ of clean steps ($800\to 800$, $1.00\times$, though turnover jumps $31.0\times$ and return drops $-0.37\to -20.3$, violating $\eta=1\%$). By contrast, on $K=0$ tasks, \emph{Hopper} doubles fees ($2.02\times$: $1.58\to 3.20$ at return $3{,}073\to 3{,}422$) and \emph{Pendulum} multiplies fees $50.6\times$ ($0.121\to 6.144$), though unconstrained \tia{}-PGD drops Pendulum return $-7.3\%$ ($-227.4\to -244.1$, exceeding $\eta=1\%$).
+(1)~\emph{Real bill impact depends on clean quietness (Table~\ref{tab:main})}: raw Gaussian MLPs pay fixed fees $K$ on almost every clean step, so Portfolio clean fees are already $0.373$ vs.\ $0.381$ attacked ($1.02\times$), Market Making already exhausts its $2.00$ cap cleanly ($1.00\times$), and two-sided Inventory already pays fixed fees on $100\%$ of clean steps ($800\to 800$, $1.00\times$, though turnover jumps $31.0\times$ and return drops $-0.37\to -20.3$, violating $\eta=1\%$). By contrast, on $K=0$ tasks, \emph{Hopper} doubles fees ($2.02\times$: $1.58\to 3.20$ at return $3{,}073\to 3{,}422$, where attacked survival lengthens only $+12.9\%$ while per-step fee jumps $1.79\times$) and \emph{Pendulum} multiplies fees $50.6\times$ ($0.121\to 6.144$), though unconstrained \tia{}-PGD drops Pendulum return $-7.3\%$ ($-227.4\to -244.1$, exceeding $\eta=1\%$).
 (2)~\emph{Enforced stealth ($\le 1\%$) and attack baselines (5 seeds $\times$ 25 ep)}: adding a hard per-step critic veto (\emph{Enforced-Stealth \tia{}-PGD}) keeps Pendulum return \emph{strictly intact} (mean return $-244.2\to -244.1$; mean per-seed relative loss $(G_{\mathrm{cln}}-G_{\mathrm{att}})/|G_{\mathrm{cln}}|=-0.32\%$, i.e., $+0.32\%$ return gain within the $1\%$ cap) while multiplying mean fees \textbf{$34.9\times$} ($0.130\to 4.557$; seed-mean ratio $40.6\times$, $\Delta\TO=442.6$) and Hopper fees \textbf{$1.79\times$} ($1.59\to 2.84$, return $3{,}079\to 3{,}362$). By contrast, plain \emph{MaxDiff-PGD} ($\lambda=0$) breaches stealth on Pendulum ($-5.7\%$ return drop: $-244.2\to -256.7$), and standard return-minimising \emph{Critic-MinQ} drops return ($-19.1\%$ on Hopper, $-16.4\%$ on Portfolio) while \emph{reducing} turnover ($0.80\times$ Hopper, $0.999\times$ Portfolio), confirming turnover inflation is orthogonal to return attacks.
 (3)~\emph{Frequency, random noise, one-sided order count, and Assumption~\ref{ass:q}}: in converged regimes $\Delta\TO$ roughly doubles per halving of $\dt$ on Pendulum ($140\to 945$), Inventory ($32\to 156$), and Hopper ($26\to 161$), grows sublinearly on Portfolio ($2.28\to 4.36$ over $8\times$), and declines on undertrained $\dt_0/16$. Induced $\Delta\TO$ under \tia{}-PGD exceeds uniform $\ell_\infty$ sensor noise by $28.1\times$ (Portfolio), $15.1\times$ (Hopper), and $4.0\times$ (Pendulum) (Table~\ref{tab:ops}). On the separate one-sided Inventory test, RL collapses to zero orders at $\dt\le 0.0625$ (Ret.\ $-101.8$), so Proposition~\ref{prop:onesided} is verified in active coarse regimes ($\dt=0.25$: $8.26\to 4.07$ orders; $\dt=0.125$: $16.37\to 2.55$) and $(s,S)$ simulation. Finally, our $150$-critic Assumption~\ref{ass:q} audit (Table~\ref{tab:a4}) shows $\hat\ell_Q$ stays flat only on Market Making ($3.12$--$5.81$) and Pendulum ($2.35$--$5.44$), while growing $14\times$--$15\times$ on Portfolio/two-sided Inventory and $\approx 70\times$ from $\dt_0$ to $\dt_0/16$ on Hopper ($0.92, 0.005, 43.7, 86.5, 64.6$).
 
@@ -71,7 +71,7 @@ HyRL hysteresis~\cite{depriester2022hyrl} & 16.8 / 18.9 & 0.10 / 0.11 & 0.070 / 
 \cdz{}-IBP on Lip.\ ($L\!=\!1$) & 2.88 / 3.20 & 0.046 / 0.051 & 0.014 / 0.009 & 2.78 / 4.08 & 50.5 / 74.1 & -114 / -93.3 & 8.87 / 9.11 & 1.66 / 1.69 & -12.8 / -12.2 & 2.80 / 3.00 & 0.028 / 0.030 & 372 / 376 \\
 \cdz{}-IBP on Lip.\ ($L\!=\!4$) & 8.74 / 9.85 & 0.105 / 0.119 & 0.029 / 0.017 & 3.10 / 4.51 & 31.7 / 45.8 & -86.0 / -52.0 & 13.8 / 14.1 & 1.72 / 1.74 & 0.74 / 0.60 & 47.5 / 58.5 & 0.48 / 0.59 & 1.87k / 2.19k \\
 \bottomrule
-\multicolumn{13}{@{}l}{\tiny $^{\ddagger}$Continuous Hopper PPO/$L\!=\!4$ switch every step ($\bar N\!\approx\!\mathrm{SW}+1$: $869\to 981$ PPO, $854\to 897$ $L\!=\!4$; $1.79\times$/$1.43\times$ per-step fee; \cdz{}-IBP holds actions so $\bar N$ is unlogged). E2 \textsc{HyRL} zeros small impulse orders ($\|a\|\le\tau$, $86.2\%$ clean sw.) yet still hits $800$ attacked.}
+\multicolumn{13}{@{}l}{\tiny $^{\ddagger}$Continuous Hopper PPO/$L\!=\!4$ switch every step ($\bar N\!\approx\!\mathrm{SW}+1$: $869\to 981$ PPO, $854\to 897$ $L\!=\!4$; $+12.9\%$/$+5.1\%$ survival lifts return while per-step fee jumps $1.79\times$/$1.43\times$; \cdz{}-IBP holds actions so $\bar N$ is unlogged). E2 \textsc{HyRL} zeros small impulse orders ($\|a\|\le\tau$, $86.2\%$ clean sw.) yet still hits $800$ attacked.}
 \end{tabular}}
 \end{table*}
 
@@ -131,13 +131,13 @@ Single-thread CPU latency (AMD EPYC~7R13) is $13.3/14.5\,\mu\mathrm{s}$ (raw MLP
 
 We evaluate white-box \tia{}-Adaptive across $\eps_{\mathrm{att}}/\eps\in[0.5,2.0]$ ($\eps=0.05$) at $\dt_0/4$ against global \cdz{} ($L=1$), \cdz{}-IBP ($L=4$, analytical IBP-box solver), and HyRL (Figure~\ref{fig:adaptive}); \tia{}-Adaptive uses 2-step greedy lookahead without stealth penalty ($\lambda_k=0$) as a stress probe, whereas Theorem~\ref{thm:C}(i)--(ii) and Proposition~\ref{prop:ibp}(i) certify across arbitrary horizons against any $\eps$-bounded adversary.
 Global \cdz{} ($L=1$) switches only $1.2$--$5.0$ times/episode (nearly frozen).
-Active \cdz{}-IBP ($L=4$) resists white-box IBP-box \tia{}-Adaptive at $\eps_{\mathrm{att}}=\eps$ with $0$ violations across $530{,}153$ within-budget switches and bounded cost: Hopper Net Ret.\ $1{,}912\to 2{,}211$ (fees $0.580$, $\Delta\TO=9.19$, SW $172\to 213.5$), Portfolio Net Ret.\ $+0.035\to +0.021$ (fees $0.120$, $\Delta\TO=0.82$, SW $175\to 202.2$), and Market Making Net Ret.\ $+1.40\to +1.37$ (fees $1.737$, $\Delta\TO=-0.12$, SW $172\to 173.7$; Lipschitz Pendulum is unsolved at $-1{,}089$).
+Active \cdz{}-IBP ($L=4$) resists IBP-box \tia{}-Adaptive at $\eps_{\mathrm{att}}=\eps$ with $0$ violations across $530{,}153$ within-budget switches: Hopper Net $1{,}912\to 2{,}211$ (fees $0.580$, $\Delta\TO=9.19$, SW $172\to 213.5$), Portfolio $+0.035\to +0.021$ ($0.120$, $0.82$, $175\to 202.2$), MM $+1.40\to +1.37$ ($1.737$, $-0.12$, $172\to 173.7$; Pendulum $L=4$ unsolved at $-1{,}089$).
 Above $\eps_{\mathrm{att}}>\eps$, violations jump sharply (Portfolio $0\to 374\to 1{,}975\to 5{,}917$ at $1.25\eps$--$2.0\eps$), whereas HyRL breaches the bound $44.2\times$--$48.3\times$ on Pendulum and inflates Hopper $\Delta\TO$ to $184.6$.
 
 \begin{figure*}[t]
 \centering
 \figAdaptive
-\caption{\textbf{Worst-case adaptive attacker ($\lambda_k=0$, no stealth cap) vs.\ \cdz{} ($L=1$), \cdz{}-IBP ($L=4$), and HyRL ($\dt_0/4$, $\eps=0.05$, 5 seeds $\times$ 50 ep).} Left: Tier-1 SW / bound (left log axis) vs.\ Tier-2 \cdz{}-IBP Prop.~\ref{prop:ibp}(i) violation rate (\%; right axis, R). Right: $\Delta\TO$. Global \cdz{} freezes ($1.2$--$5$ sw.); \cdz{}-IBP ($172$--$214$ sw.) has $0\%$ violations at $\eps_{\mathrm{att}}\le\eps$ and jumps past $\eps$ ($10.3\%$ Port., $1.1\%$ Hop.\ at $2\eps$).}
+\caption{\textbf{Worst-case adaptive attacker ($\lambda_k=0$, no stealth cap) vs.\ \cdz{} ($L=1$), \cdz{}-IBP ($L=4$), and HyRL ($\dt_0/4$, $\eps=0.05$, 5 seeds $\times$ 50 ep).} Left: Tier-1 SW / bound (left log axis) vs.\ Tier-2 \cdz{}-IBP ($L=4$) Prop.~\ref{prop:ibp}(i) violation rate (\%; right axis, R). Right: $\Delta\TO$. Global \cdz{} freezes ($1.2$--$5$ sw.); \cdz{}-IBP ($172$--$214$ sw.) has $0\%$ violations at $\eps_{\mathrm{att}}\le\eps$ and jumps past $\eps$ ($10.3\%$ Port., $1.1\%$ Hop.\ at $2\eps$).}
 \label{fig:adaptive}
 \end{figure*}
 
@@ -151,30 +151,29 @@ Under \emph{throttled \tia{}-PGD} ($\dt_0/4$, 5 seeds $\times$ 50 ep): on Hopper
 
 \paragraph{Real historical Binance 1-second \texttt{BTCUSDT} market-data replay.}
 We replay $10{,}000$ real 1-second Binance \texttt{BTCUSDT} klines ($25$ non-overlapping $400$\,s sessions, using actual 1s price returns and volumes for fills) on a \emph{scripted linear Avellaneda--Stoikov bot} ($\pi(x)=-1.5x$, cancel/replace fee $0.00035$, prop.\ fee $0.005$, budget $0.25$, spoof $\eps=0.04\implies 2L\eps=0.12$; Table~\ref{tab:casestudy}), sweeping fixed dead bands below and above $2L\eps$ ($\tau\in\{0.04,\dots,0.25\}$) plus undefended and $0.15$ spend-cap baselines.
-Every band with $\tau<2L\eps$ suffers \textbf{$100\%$ budget exhaustion} (survival $62.1\%$--$74.6\%$, net PnL collapsing from $+0.144\dots+0.239$ to $-0.010\dots+0.039$), while \emph{Spend Cap} halts at $37.3\%$ survival (DoS, $-0.006$).
-Crossing $2L\eps=0.12$ triggers the predicted transition: exhaustion drops to $12\%$ ($\tau=0.12$), $4\%$ ($\tau=0.16$, PnL $+0.248$), and \textbf{$0\%$ exhaustion / $100\%$ survival} at $\tau\in\{0.20,0.25\}$ (fees cut $52\%$--$58\%$, PnL $+0.267$ and $+0.282$, retaining $89\%$--$90\%$ of clean PnL).
+Every band with $\tau<2L\eps$ suffers \textbf{$100\%$ exhaustion} (survival $62.1\%$--$74.6\%$, net PnL $-0.010\dots+0.039$), while \emph{Spend Cap} halts at $37.3\%$ survival (DoS). Crossing $2L\eps=0.12$ cuts exhaustion to $12\%$ ($\tau=0.12$), $4\%$ ($\tau=0.16$), and \textbf{$0\%$ exhaustion / $100\%$ survival} at $\tau\in\{0.20,0.25\}$ (fees cut $52\%$--$58\%$, retaining $89\%$--$90\%$ clean PnL).
 
 \begin{table}[t]
 \centering
 \caption{\textbf{Real historical Binance 1-second \texttt{BTCUSDT} replay} ($10{,}000$ real 1s bars, 25 sessions $\times$ 400\,s, scripted linear Avellaneda--Stoikov bot, $2L\eps=0.12$). Each cell shows \textbf{Clean / Attacked}.}
 \label{tab:casestudy}
 \scriptsize
-\setlength{\tabcolsep}{1.7pt}
+\setlength{\tabcolsep}{1.3pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}l rrrrr@{}}
+\begin{tabular}{@{}l rrrrrr@{}}
 \toprule
-Bot Config.\ (Clean / Att.) & Fees$\downarrow$ & Net PnL$\uparrow$ & SW$\downarrow$ & Surv.\ (\%) & Exh.\ (\%) \\
+Bot Config.\ (Clean / Att.) & Fees$\downarrow$ & Net PnL$\uparrow$ & SW$\downarrow$ & SW/100s$\downarrow$ & Surv.\ (\%) & Exh.\ (\%) \\
 \midrule
-Undefended ($\tau\!=\!0$) & 0.224 / 0.249 & 0.144 / -0.010 & 325 / 249$^{\dagger}$ & 95.6 / 62.1 & 36 / 100 \\
-Spend cap ($0.15$) & 0.150 / 0.150 & 0.099 / -0.006 & 220 / 149$^{\dagger}$ & 65.5 / 37.3 & 100 / 100 \\
-Dead band $\tau\!=\!0.04$ ($<\!2L\eps$) & 0.172 / 0.249 & 0.210 / 0.005 & 180 / 231 & 98.6 / 65.8 & 8 / 100 \\
-Dead band $\tau\!=\!0.08$ ($<\!2L\eps$) & 0.147 / 0.249 & 0.239 / 0.039 & 133 / 220 & 99.7 / 74.6 & 4 / 100 \\
-Dead band $\tau\!=\!0.12$ ($=\!2L\eps$) & 0.132 / 0.221 & 0.255 / 0.159 & 106 / 174 & 100 / 98.2 & 0 / 12 \\
-\textbf{Cert.\ DZ $\tau\!=\!0.16$ ($>\!2L\eps$)} & 0.096 / 0.138 & 0.291 / 0.248 & 61.6 / 86.7 & 100 / 99.8 & 0 / 4 \\
-\textbf{Cert.\ DZ $\tau\!=\!0.20$ ($>\!2L\eps$)} & 0.086 / \textbf{0.119} & 0.301 / \textbf{0.267} & 50.0 / \textbf{67.8} & 100 / \textbf{100} & 0 / \textbf{0} \\
-\textbf{Cert.\ DZ $\tau\!=\!0.25$ ($>\!2L\eps$)} & 0.075 / \textbf{0.105} & 0.312 / \textbf{0.282} & 38.8 / \textbf{53.9} & 100 / \textbf{100} & 0 / \textbf{0} \\
+Undefended ($\tau\!=\!0$) & 0.224 / 0.249 & 0.144 / -0.010 & 325 / 249$^{\dagger}$ & 85.1 / 100 & 95.6 / 62.1 & 36 / 100 \\
+Spend cap ($0.15$) & 0.150 / 0.150 & 0.099 / -0.006 & 220 / 149$^{\dagger}$ & 83.9 / 100 & 65.5 / 37.3 & 100 / 100 \\
+Dead band $\tau\!=\!0.04$ ($<\!2L\eps$) & 0.172 / 0.249 & 0.210 / 0.005 & 180 / 231 & 45.6 / 87.7 & 98.6 / 65.8 & 8 / 100 \\
+Dead band $\tau\!=\!0.08$ ($<\!2L\eps$) & 0.147 / 0.249 & 0.239 / 0.039 & 133 / 220 & 33.2 / 73.9 & 99.7 / 74.6 & 4 / 100 \\
+Dead band $\tau\!=\!0.12$ ($=\!2L\eps$) & 0.132 / 0.221 & 0.255 / 0.159 & 106 / 174 & 26.6 / 44.2 & 100 / 98.2 & 0 / 12 \\
+\textbf{Cert.\ DZ $\tau\!=\!0.16$ ($>\!2L\eps$)} & 0.096 / 0.138 & 0.291 / 0.248 & 61.6 / 86.7 & 15.4 / 21.7 & 100 / 99.8 & 0 / 4 \\
+\textbf{Cert.\ DZ $\tau\!=\!0.20$ ($>\!2L\eps$)} & 0.086 / \textbf{0.119} & 0.301 / \textbf{0.267} & 50.0 / \textbf{67.8} & 12.5 / \textbf{16.9} & 100 / \textbf{100} & 0 / \textbf{0} \\
+\textbf{Cert.\ DZ $\tau\!=\!0.25$ ($>\!2L\eps$)} & 0.075 / \textbf{0.105} & 0.312 / \textbf{0.282} & 38.8 / \textbf{53.9} & 9.7 / \textbf{13.5} & 100 / \textbf{100} & 0 / \textbf{0} \\
 \bottomrule
-\multicolumn{6}{@{}l}{\tiny $^{\dagger}$Attacked SW is truncated by early budget exhaustion ($62.1\%$ / $37.3\%$ survival).}\\
-\multicolumn{6}{@{}l}{\tiny $^{\ddagger}$Pre-fee Gross PnL/active s stays $0.964$--$0.968\times 10^{-3}$/s (Undef.\ $0.369/382\mathrm{s}$ vs.\ $0.240/249\mathrm{s}$).}
+\multicolumn{7}{@{}l}{\tiny $^{\dagger}$Attacked SW is truncated by early budget exhaustion ($62.1\%$ / $37.3\%$ survival); SW/100s$=\mathrm{SW}/(4\cdot\text{Surv.})$ hits $100\%$/s.}\\
+\multicolumn{7}{@{}l}{\tiny $^{\ddagger}$Pre-fee Gross PnL/active s stays $0.964$--$0.968\times 10^{-3}$/s (Undef.\ $0.369/382\mathrm{s}$ vs.\ $0.240/249\mathrm{s}$).}
 \end{tabular}}
 \end{table}

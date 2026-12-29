@@ -8,7 +8,7 @@ The attack requires write access to a controller's observation channel, which is
 
 \paragraph{Experiments.}
 All RL experiments use simulators that we wrote or that are publicly available.
-Our Binance 1-second \texttt{BTCUSDT} case study caches historical public kline data solely from Binance's public market-data endpoint under its public data terms and runs passive offline replay with zero live order submission, account interaction, or venue load.
+Our Binance 1-second \texttt{BTCUSDT} case study caches anonymized historical aggregate klines solely from Binance's public market-data endpoint (no user or account PII, fetched within public API limits under Binance's public data terms) and runs passive offline replay with zero live order submission or venue load.
 No production control system or human subjects are involved, so institutional ethics review is not required.
 
 \paragraph{Disclosure.}

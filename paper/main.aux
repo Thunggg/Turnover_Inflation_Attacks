@@ -89,11 +89,11 @@
 \newlabel{fig:pipeline}{{3}{5}{\textbf {Architecture: attack and two complementary defense branches.} Step~1 models white-box \tia {}-PGD; Steps~2--3 train a heuristic gated band (\iappo {}+adv.), whereas Step~4 wraps a stateless policy with a certified dead zone (\cdz {} or \cdz {}-IBP) governed by Theorem~\ref {thm:C} and Proposition~\ref {prop:ibp}}{figure.caption.17}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Step 2: impulse-aware PPO}{5}{subsection.5.2}\protected@file@percent }
 \newlabel{sec:iappo}{{5.2}{5}{Step 2: impulse-aware PPO}{subsection.5.2}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Certified dead-zone wrapper (\textsc  {CDZ}{})}}{5}{algorithm.1}\protected@file@percent }
+\newlabel{alg:cdz}{{1}{5}{Certified dead-zone wrapper (\cdz {})}{algorithm.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Step 3: adversarial training with a cost objective}{5}{subsection.5.3}\protected@file@percent }
 \newlabel{sec:advtrain}{{5.3}{5}{Step 3: adversarial training with a cost objective}{subsection.5.3}{}}
 \newlabel{eq:advtrain}{{4}{5}{Step 3: adversarial training with a cost objective}{equation.4}{}}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Certified dead-zone wrapper (\textsc  {CDZ}{})}}{5}{algorithm.1}\protected@file@percent }
-\newlabel{alg:cdz}{{1}{5}{Certified dead-zone wrapper (\cdz {})}{algorithm.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Step 4: the certified dead-zone wrapper}{5}{subsection.5.4}\protected@file@percent }
 \newlabel{sec:wrapper}{{5.4}{5}{Step 4: the certified dead-zone wrapper}{subsection.5.4}{}}
 \citation{depriester2022hyrl}
@@ -116,20 +116,18 @@
 \newlabel{thm:B}{{2}{7}{Phase transition for band policies}{theorem.2}{}}
 \@writefile{toc}{\contentsline {paragraph}{Interpretation.}{7}{section*.21}\protected@file@percent }
 \newlabel{prop:band}{{1}{7}{Price of a robust band}{proposition.1}{}}
-\newlabel{prop:onesided}{{2}{7}{One-sided bands bound order count}{proposition.2}{}}
 \citation{revuz1999continuous,karatzas1998brownian}
 \citation{towers2024gymnasium}
 \citation{raffin2021sb3}
-\citation{todorov2012mujoco}
-\citation{tallec2019discretization}
+\newlabel{prop:onesided}{{2}{8}{One-sided bands bound order count}{proposition.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.4}The certified dead zone}{8}{subsection.6.4}\protected@file@percent }
 \newlabel{thm:C}{{3}{8}{Certified dead-zone wrapper}{theorem.3}{}}
 \@writefile{toc}{\contentsline {paragraph}{Interpretation.}{8}{section*.22}\protected@file@percent }
 \newlabel{rem:threshold}{{2}{8}{The threshold cannot be much smaller}{remark.2}{}}
 \newlabel{prop:ibp}{{3}{8}{Box-separated local certified dead zone (\cdz {}-IBP)}{proposition.3}{}}
 \newlabel{prop:ibp_impulse}{{4}{8}{Zero-region exclusion under impulse semantics}{proposition.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Implementation}{8}{section.7}\protected@file@percent }
-\newlabel{sec:impl}{{7}{8}{Implementation}{section.7}{}}
+\citation{todorov2012mujoco}
+\citation{tallec2019discretization}
 \citation{scarf1960optimality}
 \citation{avellaneda2008high}
 \citation{towers2024gymnasium,todorov2012mujoco}
@@ -138,6 +136,8 @@
 \citation{mysore2021caps}
 \citation{barbara2024lipschitz}
 \citation{depriester2022hyrl}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Implementation}{9}{section.7}\protected@file@percent }
+\newlabel{sec:impl}{{7}{9}{Implementation}{section.7}{}}
 \@writefile{toc}{\contentsline {paragraph}{Frequency sweeps, Lipschitz bounds, and paired rollouts.}{9}{section*.23}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {8}Evaluation}{9}{section.8}\protected@file@percent }
 \newlabel{sec:eval}{{8}{9}{Evaluation}{section.8}{}}
@@ -158,17 +158,17 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {8.3}RQ2: defenses, quiet victims, and utility trade-offs}{10}{subsection.8.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Same-base effects, CAPS-PPO, quiet-when-clean victims, and utility costs.}{10}{section*.30}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Operational baselines and Pareto front (Table~\ref {tab:ops}, Figure~\ref {fig:pareto}).}{10}{section*.31}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}RQ3: certificate soundness, vacuousness, and overhead}{10}{subsection.8.4}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {Main RL benchmark at $\Delta _0/4$ (\textsc  {TIA}{}-PGD, $\varepsilon =0.05$, 5 seeds $\times $ 100 ep).} Cells show \textbf  {Clean / Attacked} turnover ($\mathrm  {TO}$), fees (Fee), and undiscounted net return ($\text  {Net}=G-\text  {Fee}$; 5-seed stds, clean switch rates, and achieved reward loss in Table~\ref {tab:main_std}). $^{\dagger }$~flags frozen cells ($\mathrm  {SW}_{\mathrm  {att}}\le 1.0$, excluded from bolding); bold marks best active attacked metric. Unconstrained \textsc  {TIA}{}-PGD exceeds $\eta =1\%$ on Pendulum and 2-sided Inv.\ (enforced-stealth runs in Section~8.2).}}{11}{table.caption.29}\protected@file@percent }
 \newlabel{tab:main}{{1}{11}{\textbf {Main RL benchmark at $\dt _0/4$ (\tia {}-PGD, $\eps =0.05$, 5 seeds $\times $ 100 ep).} Cells show \textbf {Clean / Attacked} turnover ($\TO $), fees (Fee), and undiscounted net return ($\text {Net}=G-\text {Fee}$; 5-seed stds, clean switch rates, and achieved reward loss in Table~\ref {tab:main_std}). $^{\dagger }$~flags frozen cells ($\mathrm {SW}_{\mathrm {att}}\le 1.0$, excluded from bolding); bold marks best active attacked metric. Unconstrained \tia {}-PGD exceeds $\eta =1\%$ on Pendulum and 2-sided Inv.\ (enforced-stealth runs in Section~8.2)}{table.caption.29}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces \textbf  {Cost--return Pareto front of \textsc  {CDZ}{}-IBP ($\mu _a\in [0.005,0.40]$, Lip.\ $L=4$, 5 seeds $\times $ 50 ep) vs.\ baselines at $\Delta _0/4$.} Left: Portfolio attacked net return vs.\ billed fees ($\mu _a=0.10$ peaks at $+0.069$ net return, $0.018$ fees). Right: Hopper attacked task return vs.\ billed fees (\textsc  {CDZ}{}-IBP dominates Low-Pass and Rate-Limit while cutting PPO fees $5.3\times $--$31\times $).}}{11}{figure.caption.33}\protected@file@percent }
 \newlabel{fig:pareto}{{5}{11}{\textbf {Cost--return Pareto front of \cdz {}-IBP ($\mu _a\in [0.005,0.40]$, Lip.\ $L=4$, 5 seeds $\times $ 50 ep) vs.\ baselines at $\dt _0/4$.} Left: Portfolio attacked net return vs.\ billed fees ($\mu _a=0.10$ peaks at $+0.069$ net return, $0.018$ fees). Right: Hopper attacked task return vs.\ billed fees (\cdz {}-IBP dominates Low-Pass and Rate-Limit while cutting PPO fees $5.3\times $--$31\times $)}{figure.caption.33}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {Operational baselines \& uniform noise on converged PPO ($\Delta _0/4$, $\varepsilon =0.05$, 5 seeds $\times $ 50 ep).} Under \textsc  {TIA}{}-PGD except top row (uniform noise). Separate 50-ep paired seed set from Table~\ref {tab:main}.}}{11}{table.caption.32}\protected@file@percent }
 \newlabel{tab:ops}{{2}{11}{\textbf {Operational baselines \& uniform noise on converged PPO ($\dt _0/4$, $\eps =0.05$, 5 seeds $\times $ 50 ep).} Under \tia {}-PGD except top row (uniform noise). Separate 50-ep paired seed set from Table~\ref {tab:main}}{table.caption.32}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.5}RQ4: adaptive attacker}{11}{subsection.8.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}RQ3: certificate soundness, vacuousness, and overhead}{11}{subsection.8.4}\protected@file@percent }
 \citation{goebel2009hybrid,tabuada2007event,astrom2002comparison}
 \citation{davis1990portfolio}
 \citation{xu2024scheduler,tatari2022event,kim2025didos}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.5}RQ4: adaptive attacker}{12}{subsection.8.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {8.6}RQ5: ablations, CUSUM detection, and real Binance 1s replay}{12}{subsection.8.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Ablations and CUSUM monitors under throttling.}{12}{section*.35}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Real historical Binance 1-second \texttt  {BTCUSDT} market-data replay.}{12}{section*.36}\protected@file@percent }
@@ -206,8 +206,8 @@
 \citation{pasikhani2026baiting}
 \citation{bai2019switching,shi2023switching}
 \citation{liu2009false,mo2009secure,teixeira2012attack,teixeira2015secure,urbina2016limiting,giraldo2018survey}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \textbf  {Worst-case adaptive attacker ($\lambda _k=0$, no stealth cap) vs.\ \textsc  {CDZ}{} ($L=1$), \textsc  {CDZ}{}-IBP ($L=4$), and HyRL ($\Delta _0/4$, $\varepsilon =0.05$, 5 seeds $\times $ 50 ep).} Left: Tier-1 SW / bound (left log axis) vs.\ Tier-2 \textsc  {CDZ}{}-IBP Prop.~\ref {prop:ibp}(i) violation rate (\%; right axis, R). Right: $\Delta \mathrm  {TO}$. Global \textsc  {CDZ}{} freezes ($1.2$--$5$ sw.); \textsc  {CDZ}{}-IBP ($172$--$214$ sw.) has $0\%$ violations at $\varepsilon _{\mathrm  {att}}\le \varepsilon $ and jumps past $\varepsilon $ ($10.3\%$ Port., $1.1\%$ Hop.\ at $2\varepsilon $).}}{13}{figure.caption.34}\protected@file@percent }
-\newlabel{fig:adaptive}{{6}{13}{\textbf {Worst-case adaptive attacker ($\lambda _k=0$, no stealth cap) vs.\ \cdz {} ($L=1$), \cdz {}-IBP ($L=4$), and HyRL ($\dt _0/4$, $\eps =0.05$, 5 seeds $\times $ 50 ep).} Left: Tier-1 SW / bound (left log axis) vs.\ Tier-2 \cdz {}-IBP Prop.~\ref {prop:ibp}(i) violation rate (\%; right axis, R). Right: $\Delta \TO $. Global \cdz {} freezes ($1.2$--$5$ sw.); \cdz {}-IBP ($172$--$214$ sw.) has $0\%$ violations at $\eps _{\mathrm {att}}\le \eps $ and jumps past $\eps $ ($10.3\%$ Port., $1.1\%$ Hop.\ at $2\eps $)}{figure.caption.34}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \textbf  {Worst-case adaptive attacker ($\lambda _k=0$, no stealth cap) vs.\ \textsc  {CDZ}{} ($L=1$), \textsc  {CDZ}{}-IBP ($L=4$), and HyRL ($\Delta _0/4$, $\varepsilon =0.05$, 5 seeds $\times $ 50 ep).} Left: Tier-1 SW / bound (left log axis) vs.\ Tier-2 \textsc  {CDZ}{}-IBP ($L=4$) Prop.~\ref {prop:ibp}(i) violation rate (\%; right axis, R). Right: $\Delta \mathrm  {TO}$. Global \textsc  {CDZ}{} freezes ($1.2$--$5$ sw.); \textsc  {CDZ}{}-IBP ($172$--$214$ sw.) has $0\%$ violations at $\varepsilon _{\mathrm  {att}}\le \varepsilon $ and jumps past $\varepsilon $ ($10.3\%$ Port., $1.1\%$ Hop.\ at $2\varepsilon $).}}{13}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:adaptive}{{6}{13}{\textbf {Worst-case adaptive attacker ($\lambda _k=0$, no stealth cap) vs.\ \cdz {} ($L=1$), \cdz {}-IBP ($L=4$), and HyRL ($\dt _0/4$, $\eps =0.05$, 5 seeds $\times $ 50 ep).} Left: Tier-1 SW / bound (left log axis) vs.\ Tier-2 \cdz {}-IBP ($L=4$) Prop.~\ref {prop:ibp}(i) violation rate (\%; right axis, R). Right: $\Delta \TO $. Global \cdz {} freezes ($1.2$--$5$ sw.); \cdz {}-IBP ($172$--$214$ sw.) has $0\%$ violations at $\eps _{\mathrm {att}}\le \eps $ and jumps past $\eps $ ($10.3\%$ Port., $1.1\%$ Hop.\ at $2\eps $)}{figure.caption.34}{}}
 \@writefile{toc}{\contentsline {paragraph}{Input vs.\ action-rate monitoring.}{13}{section*.41}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {10}Related Work}{13}{section.10}\protected@file@percent }
 \newlabel{sec:related}{{10}{13}{Related Work}{section.10}{}}
