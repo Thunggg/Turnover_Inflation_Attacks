@@ -1,18 +1,10 @@
 \section{Implementation}
 \label{sec:impl}
 
-The code is a small Python package, \texttt{tia}, built on Gymnasium~\cite{towers2024gymnasium} and Stable-Baselines3~\cite{raffin2021sb3}.
-It contains the four environments of Section~\ref{sec:eval} with a configurable decision interval, the four attackers, \iappo{} as a gated policy, the adversarial training loop, and the wrapper as a short environment-independent class.
-Every script writes CSV files; the tables and plots in this paper are generated from those files, so results are replaced by re-running and never by retyping.
+The \texttt{tia} Python package builds on Gymnasium~\cite{towers2024gymnasium} and Stable-Baselines3~\cite{raffin2021sb3}, implementing environments E1--E4 with configurable $\dt$, all attackers, \iappo{}, adversarial training, and the \cdz{}/\cdz{}-IBP wrappers.
+All tables and plots are generated directly from logged CSV files.
 
-\paragraph{Frequency sweeps.}
-Each environment exposes $\dt$ directly.
-For the simulated diffusions the integrator uses $\dt$ as its step; for MuJoCo tasks~\cite{todorov2012mujoco} we change the frame skip and scale per-step rewards by $\dt$, so that return per unit time is comparable across frequencies~\cite{tallec2019discretization}.
-Policies are trained once per frequency.
-
-\paragraph{Lipschitz bounds.}
-For Lipschitz-constrained networks $\hat L$ is the constructed bound.
-For unconstrained networks we compute the product of $\ell_\infty\!\to\!\ell_\infty$ operator norms of the layers (maximum absolute row sums), which upper-bounds the constant for 1-Lipschitz activations, and report next to it an empirical local slope obtained by gradient ascent, which is a lower bound and is used only for analysis.
-
-\paragraph{Separating natural from induced turnover.}
-All metrics are computed on the deterministic mean action, on paired rollouts: the clean and the attacked episode share the seed of the plant noise, and we report the difference per pair.
+\paragraph{Frequency sweeps, Lipschitz bounds, and paired rollouts.}
+Diffusions integrate directly with step $\dt$; MuJoCo tasks~\cite{todorov2012mujoco} vary frame skip and scale per-step rewards by $\dt$ for comparable return per unit time~\cite{tallec2019discretization}, with policies trained per frequency.
+For Lipschitz networks $\hat L$ is exact by construction; for unconstrained MLPs we use the product of layer-wise $\ell_\infty\!\to\!\ell_\infty$ operator norms (maximum absolute row sums) and report empirical gradient-ascent local slopes only for analysis.
+All metrics use deterministic mean actions on noise-paired clean/attacked rollouts.

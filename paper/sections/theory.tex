@@ -33,8 +33,12 @@ Let $Q^\pi_\dt(x,a)$ be the task return obtained by applying $a$ for one step of
 Then $\abs{Q^\pi_\dt(x,a)-Q^\pi_\dt(x,a')}\le\ell_Q\,\dt\,\norm{a-a'}$.
 \end{assumption}
 
-Assumption~\ref{ass:q} says that holding a slightly different action for a time $\dt$ changes the return by $O(\dt)$; it holds, for instance, when the reward rate and the drift are Lipschitz in the action and the value function is Lipschitz in the state.
-In Section~\ref{sec:eval} and Appendix~\ref{app:exp} we empirically audit $\hat\ell_Q=\norm{\nabla_a Q^\pi_\dt}_\infty/\dt$ on trained FQE critics across all six environments and five frequencies.
+Assumption~\ref{ass:q} says that holding a slightly different action for a time $\dt$ changes the return by $O(\dt)$; it holds when the reward rate and drift are Lipschitz in the action and the value function is Lipschitz in the state.
+
+\paragraph{Scope of Assumptions~\ref{ass:plant}--\ref{ass:q} across environments.}
+Our benchmarks intentionally span both exact and beyond-assumption dynamics:
+(a)~Assumption~\ref{ass:plant} (bounded-increment It\^o state) holds literally on the motivating diffusion and continuous-ODE Pendulum ($\bar\sigma=0$), holds approximately between quotes on Market Making, and is violated by jump or contact transitions in Portfolio weight resets, Inventory impulse orders, and MuJoCo Hopper ground contacts; crucially, our pathwise certificates (Theorem~\ref{thm:C}(i) and Propositions~\ref{prop:ibp}(i)--\ref{prop:ibp_impulse}) require \emph{no} It\^o assumption.
+(b)~Assumption~\ref{ass:q} (uniform $\ell_Q$ across $\dt$) is audited across $150$ FQE critics in Section~\ref{sec:eval} and Table~\ref{tab:a4}: $\hat\ell_Q$ stays flat on Market Making and Pendulum and bounded/decreasing at fine $\dt$ on Hopper, \emph{but grows $14\times$--$15\times$ over the $16\times$ frequency sweep on Portfolio and two-sided Inventory}. Accordingly, we do not treat Assumption~\ref{ass:q} as universally verified by learned critics; we directly verify stealth empirically via clean vs.\ attacked task return in Section~\ref{sec:eval}.
 
 \subsection{The smoothness paradox}
 
@@ -53,9 +57,7 @@ Since clean turnover is at most $\frac{T}{\dt}L\rho(\dt)$, the attack-induced tu
 \emph{Proof sketch.} For (ii), split $a_k-a_{k-1}$ into the response to the sign flip at the current state, which has norm at least $2\ell\eps$ on $D$, and the response to the state increment, which has norm at most $L\norm{x_k-x_{k-1}}_\infty$. Part (iii) is the performance-difference identity with a per-step action error of at most $L\eps$. \qed
 
 \paragraph{Interpretation.}
-The induced switching cost is $\Theta(\eps T/\dt)$ and diverges as the frequency grows, while the reward loss is $O(L\eps)$ uniformly in $\dt$.
-The ratio of cost inflicted to reward lost therefore grows like $1/\dt$: at high frequency the attack is cheap to hide.
-For a plant with bounded speed ($\bar\sigma=0$) the contrast is starker, because clean turnover is at most $L\bar bT$ for every $\dt$.
+In the high-frequency regime $2L\rho(\dt)\le\ell\eps p$ ($\sqrt{\dt}\lesssim \ell\eps p/(2L\bar\sigma)$, or $\dt\lesssim\ell\eps p/(2L\bar b)$ when $\bar\sigma=0$), induced switching cost diverges as $\Theta(\eps T/\dt)$ while reward loss stays $O(L\eps)$ under Assumption~\ref{ass:q}, so the cost-to-reward-loss ratio grows like $1/\dt$.
 
 \begin{corollary}[Lipschitz regularisation does not remove the rate]
 \label{cor:lip}
@@ -87,18 +89,14 @@ Here $w$ is the distance from the reset point to the trigger boundary, the analo
 Consider the reset band policy of width $w$ under an adapted attack with $\abs{\delta_k}\le\eps$.
 \begin{enumerate}
 \item[(i)] \emph{Below the threshold.} If $2\eps<w$, then $\E[\mathrm{SW}_N]\le1+\sigma^2T/(w-2\eps)^2$ for every attack and every $\dt$.
-\item[(ii)] \emph{Above the threshold.} Let $2\eps\ge w$ and $m:=2\eps-w$. Under the attack $\delta_k=\eps\,\mathrm{sign}(y_k)$, on the event $A_m=\{\max_{k\le N}\abs{\xi_k}\le m\}$ the controller intervenes at every step from its first intervention step $\kappa_0$ on, so $\mathrm{SW}_N\ge N-\kappa_0+1$ and the fixed cost alone is at least $K(T/\dt-\kappa_0+1)$. For Gaussian increments, $\P(A_m^c)\le2N\exp(-m^2/(2\sigma^2\dt))$.
+\item[(ii)] \emph{Above the threshold.} Let $2\eps>w$ with strictly positive margin $m:=2\eps-w>0$. Under the attack $\delta_k=\eps\,\mathrm{sign}(y_k)$, on the event $A_m=\{\max_{k\le N}\abs{\xi_k}\le m\}$ the controller intervenes at every step from its first intervention step $\kappa_0$ on, so $\mathrm{SW}_N\ge N-\kappa_0+1$ and the fixed cost alone is at least $K(T/\dt-\kappa_0+1)$. For Gaussian increments, $\P(A_m^c)\le2N\exp(-m^2/(2\sigma^2\dt))$, which vanishes as $\dt\to0$ whenever $m\gg\sigma\sqrt{\dt\log N}$ (at the exact boundary $2\eps=w$, $m=0$ gives $\P(A_0)=0$ for continuous noise).
 \end{enumerate}
 \end{theorem}
 
 \emph{Proof sketch.} (i) After an intervention the true deviation is $-\delta_k$, within $\eps$ of the reset point; the next trigger needs $\abs{y}\ge w-\eps$. The noise must therefore travel at least $w-2\eps$ between consecutive interventions, and a square-integrable martingale can do so at most $\sigma^2T/(w-2\eps)^2$ times in expectation. (ii) After an intervention the deviation sits at distance exactly $\eps$ from the reset point on the far side; if the next increment is at most $m$, pushing the observation outward by $\eps$ again reaches $w$. \qed
 
 \paragraph{Interpretation.}
-Without attack the bound in (i) reads $1+\sigma^2T/w^2$, and the classical continuous-monitoring rate for Brownian motion is $\sigma^2/w^2$ interventions per unit time.
-Below the threshold the attack therefore adds at most a relative $O(\eps/w)$ to the intervention rate.
-Above it the count jumps to order $T/\dt$, the same rate as for smooth policies.
-The first intervention time $\kappa_0\dt$ is the exit time of the uncontrolled deviation from an interval of half-width $(w-\eps)_+$ and does not grow as $\dt\to0$.
-Part (i) is an upper bound and part (ii) a lower bound for one explicit attack; we do not claim the constants are optimal.
+Below $2\eps=w$, the attack adds at most $O(\eps/w)$ relative to the clean continuous-monitoring rate $\sigma^2/w^2$; above it, interventions jump to $\Theta(T/\dt)$, matching smooth policies. Part (i) is an upper bound and (ii) a lower bound for one explicit attack.
 
 \begin{proposition}[Price of a robust band]
 \label{prop:band}
@@ -129,7 +127,8 @@ This is why the evaluation uses both a one-sided and a two-sided inventory model
 For a path $x:[0,T]\to\R^n$ and $d>0$, $M_d(x)$ is the largest $m$ for which there are times $0\le t_0<t_1<\dots<t_m\le T$ with $\norm{x_{t_i}-x_{t_{i-1}}}_\infty\ge d$ for all $i$.
 \end{definition}
 
-$M_d(x)$ is finite for every continuous path and is a property of the true state alone.
+$M_d(x)$ is finite for every continuous path and is a functional of the realized true-state trajectory $x$ alone.
+Note that in closed loop, the adversary can still alter the realized path $x$ indirectly via the executed actions; Theorem~\ref{thm:C}(ii) eliminates this closed-loop dependence in expectation by using the uniform drift and volatility bounds of Assumption~\ref{ass:plant}.
 
 \begin{theorem}[Certified dead-zone wrapper]
 \label{thm:C}
@@ -145,10 +144,7 @@ For attacks that may anticipate the noise, $\E[\mathrm{SW}_N]\le4\bar bT/d+16\ba
 \emph{Proof sketch.} A switch at step $k'$ after a switch at step $k$ requires $\norm{\pi(\tilde x_{k'})-\pi(\tilde x_k)}>\tau$, hence $\norm{\tilde x_{k'}-\tilde x_k}_\infty>\tau/L$ and $\norm{x_{k'}-x_k}_\infty>d$: the adversary contributes at most $2\eps$ of the required observation movement and the plant must supply the rest. Part (ii) bounds the number of such movements by a drift term and a quadratic-variation term. \qed
 
 \paragraph{Interpretation.}
-None of the bounds depends on $\dt$: sampling a path more finely cannot create oscillations it does not have.
-With $\tau=2L\eps+L\mu$ the reward bound (iii) is $\ell_QL(3\eps+\mu)(1/\beta+\dt)$, the same order as the loss that any $\eps$-attack can inflict on the raw policy (Theorem~\ref{thm:A}(iii)).
-The fixed-cost bill is at most $K$ times the bounds above.
-In one dimension $M_d$ is controlled by the number of crossings of intervals of length $d$, which for Brownian motion is linked to local time~\cite{revuz1999continuous,karatzas1998brownian}; our proof needs only quadratic variation.
+None of the bounds depends on $\dt$. With $\tau=2L\eps+L\mu$, the reward bound (iii) is $\ell_QL(3\eps+\mu)(1/\beta+\dt)$, the same order as raw-policy loss under attack (Theorem~\ref{thm:A}(iii)); fixed cost is at most $K$ times the switch bound. In 1D, $M_d$ relates to Brownian local time~\cite{revuz1999continuous,karatzas1998brownian}, though our proof uses only quadratic variation.
 
 \begin{remark}[The threshold cannot be much smaller]
 \label{rem:threshold}
@@ -167,7 +163,7 @@ Let $\pi:\R^n\to\R^m$ be stateless with action range $\ell_1$-diameter $D_A$ ($2
 For every $\eps$-bounded attack and every $\dt$:
 (i)~post-initial switch steps satisfy $\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1>\mu_a$;
 (ii)~for \emph{every} valid Lipschitz constant $L$ of $\pi$, $\mathrm{SW}_N\le M_{\mu_a/L}(x)$ pathwise and Theorem~\ref{thm:C}(ii) holds with $d=\mu_a/L$ independently of $\dt$;
-(iii)~$\TO_N\le D_A\,\mathrm{SW}_N$, $C_N\le(\kappa D_A+K)\mathrm{SW}_N$, and under Assumption~\ref{ass:q} task-return loss obeys Lemma~\ref{lem:pd} with $\Lambda=\mu_a+2W_{\max}$ ($W_{\max}:=\max_k\norm{\overline a_k-\underline a_k}_1\le 2L_{\mathrm{IBP}}\eps$).
+(iii)~$\TO_N\le D_A\,\mathrm{SW}_N$, $C_N\le(\kappa D_A+K)\mathrm{SW}_N$, and under Assumption~\ref{ass:q} task-return loss obeys Lemma~\ref{lem:pd} with $\Lambda=\mu_a+2W_{\max}$ ($W_{\max}:=\max_k\norm{\overline a_k-\underline a_k}_1\le 2L_{\mathrm{IBP}}\eps$; this bound tightens with smaller local IBP box width $W_{\max}$, motivating pairing \cdz{}-IBP with moderate Lipschitz training).
 \end{proposition}
 
 \begin{proposition}[Zero-region exclusion under impulse semantics]

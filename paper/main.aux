@@ -1,0 +1,381 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{davis1990portfolio,korn1998portfolio}
+\citation{scarf1960optimality}
+\citation{mysore2021caps,song2023lipsnet}
+\citation{huang2017adversarial,zhang2020samdp,zhang2021optimal,sun2022strongest}
+\citation{zhang2020samdp,oikarinen2021radial,wu2022crop,kumar2022policy,wang2025camp}
+\citation{liu2023saferl}
+\citation{tretschk2018sequential}
+\citation{tatari2022event}
+\citation{kelly2021dow}
+\citation{shumailov2021sponge}
+\citation{dong2026clawdrain}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{The attack.}{1}{section*.2}\protected@file@percent }
+\citation{zhang2020samdp,shen2020smooth}
+\citation{barbara2024lipschitz,kobayashi2022l2c2}
+\citation{harrison1983impulse,korn1998portfolio}
+\citation{depriester2022hyrl}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {A smooth policy bounds the size of each action change, not their number; a dead zone bounds the number.} (a) The adversary shifts observations by $\pm \varepsilon $; an $L$-Lipschitz policy passes every flip to the actuator, so switching cost grows like $\varepsilon T/\Delta $ while task reward loses only $O(L\varepsilon )$ (Theorem~\ref {thm:A}). (b) The same pipeline with a dead zone of threshold $\tau >2L\varepsilon $: each switch requires true-state movement exceeding $\tau /L-2\varepsilon $, yielding a pathwise bound $M_d(x)$ and an attack- and $\Delta $-independent expectation bound (Theorem~\ref {thm:C}). Dashed red boxes and dotted arrows mark the adversary; thick green boxes mark the defense.}}{2}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:overview}{{1}{2}{\textbf {A smooth policy bounds the size of each action change, not their number; a dead zone bounds the number.} (a) The adversary shifts observations by $\pm \eps $; an $L$-Lipschitz policy passes every flip to the actuator, so switching cost grows like $\eps T/\dt $ while task reward loses only $O(L\eps )$ (Theorem~\ref {thm:A}). (b) The same pipeline with a dead zone of threshold $\tau >2L\eps $: each switch requires true-state movement exceeding $\tau /L-2\eps $, yielding a pathwise bound $M_d(x)$ and an attack- and $\dt $-independent expectation bound (Theorem~\ref {thm:C}). Dashed red boxes and dotted arrows mark the adversary; thick green boxes mark the defense}{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Why the standard remedy fails.}{2}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What does work.}{2}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Contributions.}{2}{section*.5}\protected@file@percent }
+\citation{davis1990portfolio,shreve1994optimal,constantinides1986capital}
+\citation{eastham1988optimal,morton1995optimal,korn1998portfolio}
+\citation{scarf1960optimality}
+\citation{harrison1983impulse}
+\citation{avellaneda2008high,gueant2013dealing}
+\citation{mysore2021caps,song2023lipsnet}
+\citation{leland1985option,soner1995no}
+\citation{tallec2019discretization}
+\citation{park2021sar}
+\citation{schulman2017ppo}
+\citation{raffin2022gsde}
+\citation{zhang2020samdp}
+\citation{huang2017adversarial,pattanaik2018robust,madry2018towards}
+\citation{zhang2021optimal,sun2022strongest}
+\citation{zhang2020samdp}
+\citation{shen2020smooth,barbara2024lipschitz,kobayashi2022l2c2,song2023lipsnet}
+\citation{lutjens2019carrl,everett2022certifiable,wu2022crop,kumar2022policy,wang2025camp}
+\citation{depriester2022hyrl}
+\citation{zhang2020samdp}
+\citation{liu2009false,cardenas2011attacks,teixeira2015secure}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background}{3}{section.2}\protected@file@percent }
+\newlabel{sec:background}{{2}{3}{Background}{section.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Controllers with switching costs.}{3}{section*.6}\protected@file@percent }
+\newlabel{eq:cost}{{1}{3}{Controllers with switching costs}{equation.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Frequency matters.}{3}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{RL policies.}{3}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Observation attacks and smooth-policy defenses.}{3}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Threat Model}{3}{section.3}\protected@file@percent }
+\newlabel{sec:threat}{{3}{3}{Threat Model}{section.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{System.}{3}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Adversary's capability.}{3}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Adversary's knowledge.}{3}{section*.12}\protected@file@percent }
+\citation{franzmeyer2024illusory,urbina2016limiting}
+\citation{pasikhani2026baiting}
+\citation{behzadan2017vulnerability}
+\citation{gleave2020adversarial,wu2021adversarial}
+\citation{tessler2019action}
+\citation{pinto2017rarl}
+\citation{spooner2020robust}
+\citation{pattanaik2018robust,zhang2020samdp}
+\citation{madry2018towards}
+\@writefile{toc}{\contentsline {paragraph}{Adversary's goal.}{4}{section*.13}\protected@file@percent }
+\newlabel{eq:tia}{{2}{4}{Adversary's goal}{equation.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Defender, generality, and practicality.}{4}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Out of scope.}{4}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Motivating Study}{4}{section.4}\protected@file@percent }
+\newlabel{sec:motivation}{{4}{4}{Motivating Study}{section.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {Attacked turnover grows like $1/\Delta $; clean turnover grows like $1/\sqrt  {\Delta }$; a dead zone removes the attack scaling.} Linear policy on a controlled diffusion, $\varepsilon =0.05$, $T=10$; 5 seeds (std $<0.3$). Dash-dotted: Theorem~\ref {thm:A} lower bound.}}{4}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:frequency}{{2}{4}{\textbf {Attacked turnover grows like $1/\dt $; clean turnover grows like $1/\sqrt {\dt }$; a dead zone removes the attack scaling.} Linear policy on a controlled diffusion, $\eps =0.05$, $T=10$; 5 seeds (std $<0.3$). Dash-dotted: Theorem~\ref {thm:A} lower bound}{figure.caption.16}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Design}{4}{section.5}\protected@file@percent }
+\newlabel{sec:design}{{5}{4}{Design}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Step 1: the \textsc  {TIA}{}-PGD attacker}{4}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:attack}{{5.1}{4}{Step 1: the \tia {}-PGD attacker}{subsection.5.1}{}}
+\newlabel{eq:pgd}{{3}{4}{Step 1: the \tia {}-PGD attacker}{equation.3}{}}
+\citation{schulman2017ppo}
+\citation{zhang2020samdp}
+\citation{zhang2021optimal}
+\citation{barbara2024lipschitz,song2023lipsnet}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {Architecture: attack and two complementary defense branches.} Step~1 models white-box \textsc  {TIA}{}-PGD; Steps~2--3 train a heuristic gated band (\textsc  {IA-PPO}{}+adv.), whereas Step~4 wraps a stateless policy with a certified dead zone (\textsc  {CDZ}{} or \textsc  {CDZ}{}-IBP) governed by Theorem~\ref {thm:C} and Proposition~\ref {prop:ibp}.}}{5}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:pipeline}{{3}{5}{\textbf {Architecture: attack and two complementary defense branches.} Step~1 models white-box \tia {}-PGD; Steps~2--3 train a heuristic gated band (\iappo {}+adv.), whereas Step~4 wraps a stateless policy with a certified dead zone (\cdz {} or \cdz {}-IBP) governed by Theorem~\ref {thm:C} and Proposition~\ref {prop:ibp}}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Step 2: impulse-aware PPO}{5}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:iappo}{{5.2}{5}{Step 2: impulse-aware PPO}{subsection.5.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Step 3: adversarial training with a cost objective}{5}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:advtrain}{{5.3}{5}{Step 3: adversarial training with a cost objective}{subsection.5.3}{}}
+\newlabel{eq:advtrain}{{4}{5}{Step 3: adversarial training with a cost objective}{equation.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Step 4: the certified dead-zone wrapper}{5}{subsection.5.4}\protected@file@percent }
+\newlabel{sec:wrapper}{{5.4}{5}{Step 4: the certified dead-zone wrapper}{subsection.5.4}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Certified dead-zone wrapper (\textsc  {CDZ}{})}}{5}{algorithm.1}\protected@file@percent }
+\newlabel{alg:cdz}{{1}{5}{Certified dead-zone wrapper (\cdz {})}{algorithm.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Local interval-bound dead zone (\textsc  {CDZ}{}-IBP).}{5}{section*.18}\protected@file@percent }
+\citation{depriester2022hyrl}
+\citation{miskowicz2006send,tabuada2007event,heemels2012introduction,astrom2002comparison}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Analysis}{6}{section.6}\protected@file@percent }
+\newlabel{sec:theory}{{6}{6}{Analysis}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Assumptions}{6}{subsection.6.1}\protected@file@percent }
+\newlabel{ass:plant}{{1}{6}{Bounded plant increments}{assumption.1}{}}
+\newlabel{ass:lip}{{2}{6}{Lipschitz policy}{assumption.2}{}}
+\newlabel{ass:mono}{{3}{6}{Local strict monotonicity}{assumption.3}{}}
+\newlabel{ass:q}{{4}{6}{Action-Lipschitz task value}{assumption.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Scope of Assumptions~\ref {ass:plant}--\ref {ass:q} across environments.}{6}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}The smoothness paradox}{6}{subsection.6.2}\protected@file@percent }
+\newlabel{thm:A}{{1}{6}{Smoothness paradox}{theorem.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Interpretation.}{6}{section*.20}\protected@file@percent }
+\newlabel{cor:lip}{{1}{6}{Lipschitz regularisation does not remove the rate}{corollary.1}{}}
+\newlabel{rem:rand}{{1}{7}{Stealthy randomised signs retain the $1/\dt $ rate}{remark.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Band policies: a phase transition}{7}{subsection.6.3}\protected@file@percent }
+\newlabel{thm:B}{{2}{7}{Phase transition for band policies}{theorem.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Interpretation.}{7}{section*.21}\protected@file@percent }
+\newlabel{prop:band}{{1}{7}{Price of a robust band}{proposition.1}{}}
+\newlabel{prop:onesided}{{2}{7}{One-sided bands are immune}{proposition.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}The certified dead zone}{7}{subsection.6.4}\protected@file@percent }
+\citation{revuz1999continuous,karatzas1998brownian}
+\citation{towers2024gymnasium}
+\citation{raffin2021sb3}
+\citation{todorov2012mujoco}
+\citation{tallec2019discretization}
+\newlabel{thm:C}{{3}{8}{Certified dead-zone wrapper}{theorem.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Interpretation.}{8}{section*.22}\protected@file@percent }
+\newlabel{rem:threshold}{{2}{8}{The threshold cannot be much smaller}{remark.2}{}}
+\newlabel{prop:ibp}{{3}{8}{Box-separated local certified dead zone (\cdz {}-IBP)}{proposition.3}{}}
+\newlabel{prop:ibp_impulse}{{4}{8}{Zero-region exclusion under impulse semantics}{proposition.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Implementation}{8}{section.7}\protected@file@percent }
+\newlabel{sec:impl}{{7}{8}{Implementation}{section.7}{}}
+\@writefile{toc}{\contentsline {paragraph}{Frequency sweeps, Lipschitz bounds, and paired rollouts.}{8}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Evaluation}{8}{section.8}\protected@file@percent }
+\newlabel{sec:eval}{{8}{8}{Evaluation}{section.8}{}}
+\citation{scarf1960optimality}
+\citation{avellaneda2008high}
+\citation{towers2024gymnasium,todorov2012mujoco}
+\citation{schulman2017ppo}
+\citation{zhang2020samdp}
+\citation{barbara2024lipschitz}
+\citation{depriester2022hyrl}
+\citation{schulman2017ppo}
+\citation{zhang2020samdp}
+\citation{barbara2024lipschitz}
+\citation{barbara2024lipschitz}
+\citation{depriester2022hyrl}
+\@writefile{toc}{\contentsline {paragraph}{Scope and execution.}{9}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Setup}{9}{subsection.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Environments.}{9}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Controllers, operational baselines, and attacks.}{9}{section*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}RQ1: scaling of the attack vs.\ random noise}{9}{subsection.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Numerical validation.}{9}{section*.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{RL benchmark scaling, adversarial vs.\ random noise, and Assumption~\ref {ass:q} audit.}{9}{section*.29}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}RQ2: robust-RL baselines, operational defenses, and Pareto front}{9}{subsection.8.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \textbf  {A band policy is safe up to $2\varepsilon =w$ and fails completely beyond it.} Left: interventions of a reset band ($w=0.5$) on a Brownian deviation under the outward-push attack, against $\varepsilon /w$, for two decision intervals; dash-dotted curve is Theorem~\ref {thm:B}(i). Right: count against frequency on both sides of the threshold and for the widened band $w+2\varepsilon $ (Proposition~\ref {prop:band}). Mean over 5 seeds of 300 paths.}}{10}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:phase}{{4}{10}{\textbf {A band policy is safe up to $2\eps =w$ and fails completely beyond it.} Left: interventions of a reset band ($w=0.5$) on a Brownian deviation under the outward-push attack, against $\eps /w$, for two decision intervals; dash-dotted curve is Theorem~\ref {thm:B}(i). Right: count against frequency on both sides of the threshold and for the widened band $w+2\eps $ (Proposition~\ref {prop:band}). Mean over 5 seeds of 300 paths}{figure.caption.28}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {Main RL benchmark results in the converged high-frequency regime ($\Delta _0/4$, \textsc  {TIA}{}-PGD, $\varepsilon =0.05$, 5 seeds).} Attack-induced turnover ($\Delta \mathrm  {TO}$), total attacked fees ($\text  {Fee}_{\mathrm  {att}}$), and attacked fee-inclusive net return ($\text  {Net Ret.}=G_{\mathrm  {att}}-\text  {Fee}_{\mathrm  {att}}$; sources: \texttt  {rq2\_summary\_ec2.csv}, \texttt  {cdz\_ibp\_summary.csv}). $^{\dagger }$~flags frozen/non-trading cells ($\mathrm  {SW}_{\mathrm  {att}}\le 1.0$), which are \emph  {not} bolded as utility-preserving winners; bold marks the best \emph  {active} (non-frozen) controller per column. Raw PPO clean vs.\ attacked task return confirms stealth: Portfolio $+0.180\to +0.181$, Market Making $+2.47\to +2.41$, Hopper $3.07\mathrm  {k}\to 3.42\mathrm  {k}$.}}{10}{table.caption.30}\protected@file@percent }
+\newlabel{tab:main}{{1}{10}{\textbf {Main RL benchmark results in the converged high-frequency regime ($\dt _0/4$, \tia {}-PGD, $\eps =0.05$, 5 seeds).} Attack-induced turnover ($\Delta \TO $), total attacked fees ($\text {Fee}_{\mathrm {att}}$), and attacked fee-inclusive net return ($\text {Net Ret.}=G_{\mathrm {att}}-\text {Fee}_{\mathrm {att}}$; sources: \texttt {rq2\_summary\_ec2.csv}, \texttt {cdz\_ibp\_summary.csv}). $^{\dagger }$~flags frozen/non-trading cells ($\mathrm {SW}_{\mathrm {att}}\le 1.0$), which are \emph {not} bolded as utility-preserving winners; bold marks the best \emph {active} (non-frozen) controller per column. Raw PPO clean vs.\ attacked task return confirms stealth: Portfolio $+0.180\to +0.181$, Market Making $+2.47\to +2.41$, Hopper $3.07\mathrm {k}\to 3.42\mathrm {k}$}{table.caption.30}{}}
+\@writefile{toc}{\contentsline {paragraph}{Robust-RL baselines vs.\ \textsc  {CDZ}{}-IBP.}{10}{section*.31}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Operational baselines and Pareto front (Table~\ref {tab:ops}, Figure~\ref {fig:pareto}).}{10}{section*.32}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces \textbf  {Certified cost--return Pareto front of \textsc  {CDZ}{}-IBP ($\mu _a\in [0.005,0.40]$, Lip.\ $L=4$, 5 seeds $\times $ 50 ep) vs.\ baselines at $\Delta _0/4$.} Left: Portfolio attacked net return vs.\ billed fees ($\mu _a=0.10$ peaks at $+0.069$ net return, $0.018$ fees). Right: Hopper attacked task return vs.\ billed fees (\textsc  {CDZ}{}-IBP dominates Low-Pass and Rate-Limit while cutting PPO fees $5.3\times $--$31\times $ with $0$ violations across $800{,}047$ checked switches).}}{11}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:pareto}{{5}{11}{\textbf {Certified cost--return Pareto front of \cdz {}-IBP ($\mu _a\in [0.005,0.40]$, Lip.\ $L=4$, 5 seeds $\times $ 50 ep) vs.\ baselines at $\dt _0/4$.} Left: Portfolio attacked net return vs.\ billed fees ($\mu _a=0.10$ peaks at $+0.069$ net return, $0.018$ fees). Right: Hopper attacked task return vs.\ billed fees (\cdz {}-IBP dominates Low-Pass and Rate-Limit while cutting PPO fees $5.3\times $--$31\times $ with $0$ violations across $800{,}047$ checked switches)}{figure.caption.34}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {Operational baselines \& uniform noise on converged PPO ($\Delta _0/4$, $\varepsilon =0.05$, 5 seeds $\times $ 50 ep; \texttt  {rebuttal\_baselines.csv}).} Under \textsc  {TIA}{}-PGD except top row (uniform noise). Spend Cap halts early (cap-hit\% / uptime\% in notes).}}{11}{table.caption.33}\protected@file@percent }
+\newlabel{tab:ops}{{2}{11}{\textbf {Operational baselines \& uniform noise on converged PPO ($\dt _0/4$, $\eps =0.05$, 5 seeds $\times $ 50 ep; \texttt {rebuttal\_baselines.csv}).} Under \tia {}-PGD except top row (uniform noise). Spend Cap halts early (cap-hit\% / uptime\% in notes)}{table.caption.33}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}RQ3: global \textsc  {CDZ}{} vs.\ local \textsc  {CDZ}{}-IBP certificates}{11}{subsection.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Numerical validation and non-vacuousness.}{11}{section*.35}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{RL certificate audit: global \textsc  {CDZ}{} vs.\ local \textsc  {CDZ}{}-IBP.}{11}{section*.36}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.5}RQ4: adaptive attacker}{11}{subsection.8.5}\protected@file@percent }
+\citation{goebel2009hybrid,tabuada2007event,astrom2002comparison}
+\citation{davis1990portfolio}
+\citation{tatari2022event}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \textbf  {Adaptive attacker against active \textsc  {CDZ}{} ($L=1$), \textsc  {CDZ}{}-IBP ($L=4$), and HyRL hysteresis ($\Delta _0/4$, $\varepsilon =0.05$).} Left (log scale): post-initial switches divided by the certified oscillation bound against $\varepsilon _{\mathrm  {att}}/\varepsilon $ (5 seeds $\times $ 50 ep). Active \textsc  {CDZ}{} ($0.002$--$0.007$) and \textsc  {CDZ}{}-IBP ($0.025$--$0.399$) stay strictly below $1$, whereas HyRL exceeds $1$ already at $0.5\varepsilon $ on Pendulum ($44.2\times $--$48.3\times $). Right: induced turnover $\Delta \mathrm  {TO}$ (log scale).}}{12}{figure.caption.37}\protected@file@percent }
+\newlabel{fig:adaptive}{{6}{12}{\textbf {Adaptive attacker against active \cdz {} ($L=1$), \cdz {}-IBP ($L=4$), and HyRL hysteresis ($\dt _0/4$, $\eps =0.05$).} Left (log scale): post-initial switches divided by the certified oscillation bound against $\eps _{\mathrm {att}}/\eps $ (5 seeds $\times $ 50 ep). Active \cdz {} ($0.002$--$0.007$) and \cdz {}-IBP ($0.025$--$0.399$) stay strictly below $1$, whereas HyRL exceeds $1$ already at $0.5\eps $ on Pendulum ($44.2\times $--$48.3\times $). Right: induced turnover $\Delta \TO $ (log scale)}{figure.caption.37}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.6}RQ5: ablations, CUSUM detection, and case study}{12}{subsection.8.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Ablations and 5-detector CUSUM.}{12}{section*.38}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{End-to-end case study: automated market-making bot.}{12}{section*.39}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces \textbf  {End-to-end automated market-making bot case study} ($400$\,Hz Hawkes flow, daily fee cap $0.25$, feed spoof $\varepsilon =0.04$, 5 seeds $\times $ 100 sessions; \texttt  {rebuttal\_casestudy\_mm.csv}).}}{12}{table.caption.40}\protected@file@percent }
+\newlabel{tab:casestudy}{{3}{12}{\textbf {End-to-end automated market-making bot case study} ($400$\,Hz Hawkes flow, daily fee cap $0.25$, feed spoof $\eps =0.04$, 5 seeds $\times $ 100 sessions; \texttt {rebuttal\_casestudy\_mm.csv})}{table.caption.40}{}}
+\@writefile{toc}{\contentsline {paragraph}{Independent PyTorch cross-validation.}{12}{section*.41}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}Discussion and Limitations}{12}{section.9}\protected@file@percent }
+\newlabel{sec:discussion}{{9}{12}{Discussion and Limitations}{section.9}{}}
+\@writefile{toc}{\contentsline {paragraph}{What is and is not new.}{12}{section*.42}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Assumptions, scope, and setting $\varepsilon $ in deployment.}{12}{section*.43}\protected@file@percent }
+\citation{huang2017adversarial,kos2017delving,behzadan2017vulnerability,lin2017tactics,zhang2020samdp,zhang2021optimal,sun2022strongest,russo2019optimal,ilahi2022challenges}
+\citation{tretschk2018sequential}
+\citation{liu2023saferl}
+\citation{franzmeyer2024illusory}
+\citation{liang2024grad}
+\citation{brodamilian2024bifurcation,li2022modelbased}
+\citation{zhang2020samdp,oikarinen2021radial,liang2022wocar,shen2020smooth,li2024cardqn}
+\citation{wu2022crop,kumar2022policy,sun2024sdqn,wang2025camp}
+\citation{barbara2024lipschitz}
+\citation{mysore2021caps,kobayashi2022l2c2,song2023lipsnet}
+\citation{tseng2025go}
+\citation{tatari2022event}
+\citation{depriester2022hyrl}
+\citation{liberzon2003switching,goebel2009hybrid}
+\citation{harrison1983impulse,scarf1960optimality,korn1998portfolio,eastham1988optimal,morton1995optimal,zakamouline2006european,whalley1997asymptotic,janecek2004asymptotic,perninge2023impulse}
+\citation{moody2001learning,jiang2017portfolio,spooner2018market,buehler2019deep,he2025distributional,schneider2026wrap,spooner2020robust}
+\citation{crosby2003denial}
+\citation{kelly2021dow}
+\citation{shumailov2021sponge,hong2021panda}
+\citation{dong2026clawdrain}
+\citation{pasikhani2026baiting}
+\citation{bai2019switching,shi2023switching}
+\citation{liu2009false,mo2009secure,teixeira2012attack,teixeira2015secure,urbina2016limiting,giraldo2018survey}
+\@writefile{toc}{\contentsline {paragraph}{Holding cost, freezing, and trade-offs.}{13}{section*.44}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Input filtering vs.\ action-side certificates.}{13}{section*.45}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Related Work}{13}{section.10}\protected@file@percent }
+\newlabel{sec:related}{{10}{13}{Related Work}{section.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{Observation attacks and robust/certified RL.}{13}{section*.46}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Event-triggered control, hysteresis, impulse control, and finance.}{13}{section*.47}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Resource-exhaustion and sensor attacks.}{13}{section*.48}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11}Conclusion}{13}{section.11}\protected@file@percent }
+\newlabel{sec:conclusion}{{11}{13}{Conclusion}{section.11}{}}
+\bibstyle{plainurl}
+\bibdata{references_verified}
+\bibcite{astrom2002comparison}{1}
+\bibcite{avellaneda2008high}{2}
+\bibcite{bai2019switching}{3}
+\bibcite{barbara2024lipschitz}{4}
+\bibcite{behzadan2017vulnerability}{5}
+\bibcite{brodamilian2024bifurcation}{6}
+\bibcite{buehler2019deep}{7}
+\bibcite{cardenas2011attacks}{8}
+\bibcite{constantinides1986capital}{9}
+\newlabel{sec:ethics}{{11}{14}{Ethical Considerations}{section*.49}{}}
+\@writefile{toc}{\contentsline {paragraph}{Stakeholders and risks.}{14}{section*.50}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Experiments.}{14}{section*.51}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Disclosure.}{14}{section*.52}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Dual use.}{14}{section*.53}\protected@file@percent }
+\newlabel{sec:openscience}{{11}{14}{Open Science}{section*.54}{}}
+\bibcite{crosby2003denial}{10}
+\bibcite{davis1990portfolio}{11}
+\bibcite{depriester2022hyrl}{12}
+\bibcite{dong2026clawdrain}{13}
+\bibcite{eastham1988optimal}{14}
+\bibcite{everett2022certifiable}{15}
+\bibcite{franzmeyer2024illusory}{16}
+\bibcite{giraldo2018survey}{17}
+\bibcite{gleave2020adversarial}{18}
+\bibcite{goebel2009hybrid}{19}
+\bibcite{gueant2013dealing}{20}
+\bibcite{li2022modelbased}{21}
+\bibcite{harrison1983impulse}{22}
+\bibcite{he2025distributional}{23}
+\bibcite{heemels2012introduction}{24}
+\bibcite{hong2021panda}{25}
+\bibcite{huang2017adversarial}{26}
+\bibcite{ilahi2022challenges}{27}
+\bibcite{janecek2004asymptotic}{28}
+\bibcite{jiang2017portfolio}{29}
+\bibcite{karatzas1998brownian}{30}
+\bibcite{kelly2021dow}{31}
+\bibcite{kobayashi2022l2c2}{32}
+\bibcite{korn1998portfolio}{33}
+\bibcite{kos2017delving}{34}
+\bibcite{kumar2022policy}{35}
+\bibcite{leland1985option}{36}
+\bibcite{li2024cardqn}{37}
+\bibcite{liang2022wocar}{38}
+\bibcite{liang2024grad}{39}
+\bibcite{liberzon2003switching}{40}
+\bibcite{lin2017tactics}{41}
+\bibcite{liu2009false}{42}
+\bibcite{liu2023saferl}{43}
+\bibcite{lutjens2019carrl}{44}
+\bibcite{madry2018towards}{45}
+\bibcite{miskowicz2006send}{46}
+\bibcite{mo2009secure}{47}
+\bibcite{moody2001learning}{48}
+\bibcite{morton1995optimal}{49}
+\bibcite{mysore2021caps}{50}
+\bibcite{oikarinen2021radial}{51}
+\bibcite{park2021sar}{52}
+\bibcite{pasikhani2026baiting}{53}
+\bibcite{pattanaik2018robust}{54}
+\bibcite{perninge2023impulse}{55}
+\bibcite{pinto2017rarl}{56}
+\bibcite{raffin2021sb3}{57}
+\bibcite{raffin2022gsde}{58}
+\bibcite{revuz1999continuous}{59}
+\bibcite{russo2019optimal}{60}
+\bibcite{scarf1960optimality}{61}
+\bibcite{schneider2026wrap}{62}
+\bibcite{schulman2017ppo}{63}
+\bibcite{shen2020smooth}{64}
+\bibcite{shi2023switching}{65}
+\bibcite{shreve1994optimal}{66}
+\bibcite{shumailov2021sponge}{67}
+\bibcite{soner1995no}{68}
+\bibcite{song2023lipsnet}{69}
+\bibcite{spooner2018market}{70}
+\bibcite{spooner2020robust}{71}
+\bibcite{sun2024sdqn}{72}
+\bibcite{sun2022strongest}{73}
+\bibcite{tabuada2007event}{74}
+\bibcite{tallec2019discretization}{75}
+\bibcite{tatari2022event}{76}
+\bibcite{teixeira2012attack}{77}
+\bibcite{teixeira2015secure}{78}
+\bibcite{tessler2019action}{79}
+\bibcite{todorov2012mujoco}{80}
+\bibcite{towers2024gymnasium}{81}
+\bibcite{tretschk2018sequential}{82}
+\bibcite{tseng2025go}{83}
+\bibcite{urbina2016limiting}{84}
+\bibcite{wang2025camp}{85}
+\bibcite{whalley1997asymptotic}{86}
+\bibcite{wu2022crop}{87}
+\bibcite{wu2021adversarial}{88}
+\bibcite{zakamouline2006european}{89}
+\bibcite{zhang2021optimal}{90}
+\bibcite{zhang2020samdp}{91}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces \textbf  {Each theorem rests on at most two assumptions and one lemma.} Assumptions are gray rounded boxes, lemmas blue boxes, theorems purple double-bordered boxes and corollaries or propositions green boxes; arrows point from a statement to the statements that use it.}}{20}{figure.caption.57}\protected@file@percent }
+\newlabel{fig:deps}{{7}{20}{\textbf {Each theorem rests on at most two assumptions and one lemma.} Assumptions are gray rounded boxes, lemmas blue boxes, theorems purple double-bordered boxes and corollaries or propositions green boxes; arrows point from a statement to the statements that use it}{figure.caption.57}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Proofs}{20}{appendix.A}\protected@file@percent }
+\newlabel{app:proofs}{{A}{20}{Proofs}{appendix.A}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Notation.}}{20}{table.caption.56}\protected@file@percent }
+\newlabel{tab:notation}{{4}{20}{Notation}{table.caption.56}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}Preliminaries}{20}{subsection.A.1}\protected@file@percent }
+\newlabel{lem:inc}{{1}{20}{Increment bound}{lemma.1}{}}
+\newlabel{lem:count}{{2}{20}{Counting large martingale moves}{lemma.2}{}}
+\newlabel{lem:pd}{{3}{20}{Performance difference}{lemma.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.2}Proof of Theorem~\ref {thm:A}}{20}{subsection.A.2}\protected@file@percent }
+\newlabel{eq:pathA}{{5}{20}{Proof of Theorem~\ref {thm:A}}{equation.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3}Proof of Theorem~\ref {thm:B}}{21}{subsection.A.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4}Proof of Proposition~\ref {prop:band}}{21}{subsection.A.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.5}Proof of Proposition~\ref {prop:onesided}}{21}{subsection.A.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.6}Proof of Theorem~\ref {thm:C}}{21}{subsection.A.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.7}Proof of Proposition~\ref {prop:ibp} and Proposition~\ref {prop:ibp_impulse}}{21}{subsection.A.7}\protected@file@percent }
+\citation{revuz1999continuous,karatzas1998brownian}
+\@writefile{toc}{\contentsline {paragraph}{Remark on local time.}{22}{section*.58}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {B}Experimental Protocol Details and Additional Results}{22}{appendix.B}\protected@file@percent }
+\newlabel{app:exp}{{B}{22}{Experimental Protocol Details and Additional Results}{appendix.B}{}}
+\@writefile{toc}{\contentsline {paragraph}{Numerical validation (executed; $41/41$ checks passed).}{22}{section*.60}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces \textbf  {Numerical validation at selected decision intervals} (mean over 5 seeds; source: \texttt  {results/theory/thmA\_frequency.csv}). TO: turnover; SW: action changes; ``DZ'': with the dead zone.}}{22}{table.caption.61}\protected@file@percent }
+\newlabel{tab:valid}{{5}{22}{\textbf {Numerical validation at selected decision intervals} (mean over 5 seeds; source: \texttt {results/theory/thmA\_frequency.csv}). TO: turnover; SW: action changes; ``DZ'': with the dead zone}{table.caption.61}{}}
+\@writefile{toc}{\contentsline {paragraph}{Finest-interval regime ($\Delta _0/16$, fixed-budget undertrained).}{22}{section*.63}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Companion RQ2 tasks (Pendulum and one-sided Inventory).}{22}{section*.65}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{5-detector CUSUM study (RQ5).}{22}{section*.67}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Empirical audit of Assumption~\ref {ass:q} ($\hat  \ell _Q$) and certificate non-vacuousness.}{22}{section*.69}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces \textbf  {Evaluation matrix: four environment families (six tasks), five frequencies, four attacks, twelve controllers (including \textsc  {CDZ}{}-IBP).} Each controller is trained per environment and frequency over 5 seeds, evaluated clean and under each attack on paired rollouts, and scored on the same metrics. Dotted red arrows mark where the attacker acts.}}{23}{figure.caption.59}\protected@file@percent }
+\newlabel{fig:setup}{{8}{23}{\textbf {Evaluation matrix: four environment families (six tasks), five frequencies, four attacks, twelve controllers (including \cdz {}-IBP).} Each controller is trained per environment and frequency over 5 seeds, evaluated clean and under each attack on paired rollouts, and scored on the same metrics. Dotted red arrows mark where the attacker acts}{figure.caption.59}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces \textbf  {Finest-interval regime ($\Delta _0/16$, fixed-budget undertrained, \textsc  {TIA}{}-PGD, $\varepsilon =0.05$, 5 seeds).} Sources: \texttt  {results/rl/rq2\_summary\_ec2.csv} and \texttt  {cdz\_ibp\_summary.csv}. $^{\dagger }$~marks frozen or non-trading cells ($\mathrm  {SW}_{\mathrm  {att}}\le 1.0$), which are \emph  {not} bolded as utility-preserving winners. Bold marks the best active (non-frozen) controller per column. All \textsc  {CDZ}{}-IBP rows have $0$ certificate violations.}}{23}{table.caption.64}\protected@file@percent }
+\newlabel{tab:dt16}{{6}{23}{\textbf {Finest-interval regime ($\dt _0/16$, fixed-budget undertrained, \tia {}-PGD, $\eps =0.05$, 5 seeds).} Sources: \texttt {results/rl/rq2\_summary\_ec2.csv} and \texttt {cdz\_ibp\_summary.csv}. $^{\dagger }$~marks frozen or non-trading cells ($\mathrm {SW}_{\mathrm {att}}\le 1.0$), which are \emph {not} bolded as utility-preserving winners. Bold marks the best active (non-frozen) controller per column. All \cdz {}-IBP rows have $0$ certificate violations}{table.caption.64}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces \textbf  {Companion RQ2 results on Pendulum ($\Delta =0.003125$) and one-sided Inventory ($\Delta =2^{-6}$)} under \textsc  {TIA}{}-PGD, $\varepsilon =0.05$ (5 seeds; sources: \texttt  {main\_table.csv}, \texttt  {cdz\_ibp\_summary.csv}). On one-sided Inventory every row has $\Delta \mathrm  {TO}=0.00$, $\Delta \text  {Fee}=0.00$, Ret.\ $=-101.8\pm 0.9$.}}{23}{table.caption.66}\protected@file@percent }
+\newlabel{tab:main_app}{{7}{23}{\textbf {Companion RQ2 results on Pendulum ($\dt =0.003125$) and one-sided Inventory ($\dt =2^{-6}$)} under \tia {}-PGD, $\eps =0.05$ (5 seeds; sources: \texttt {main\_table.csv}, \texttt {cdz\_ibp\_summary.csv}). On one-sided Inventory every row has $\Delta \TO =0.00$, $\Delta \text {Fee}=0.00$, Ret.\ $=-101.8\pm 0.9$}{table.caption.66}{}}
+\@writefile{toc}{\contentsline {paragraph}{Sensitivity studies and component ablation (executed).}{23}{section*.71}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.1}Independent PyTorch Cross-Validation (v2 Suite)}{23}{subsection.B.1}\protected@file@percent }
+\newlabel{app:v2}{{B.1}{23}{Independent PyTorch Cross-Validation (v2 Suite)}{subsection.B.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces \textbf  {5-detector CUSUM study across environments and attacks} (PPO, $\varepsilon =0.05$, 5 seeds $\times $ 100 episodes, target $5\%$ FA; source: \texttt  {results/rl/obs\_detection\_summary.csv}). Hit rates (\%) and detection delays (steps from onset), with empirical clean false-alarm (FA) rates per block. Observation-stream monitors catch naive square-wave \textsc  {TIA}{}-Alt on low-noise Pendulum and Portfolio, but \textsc  {TIA}{}-Rand and \textsc  {TIA}{}-PGD evade them on stochastic Portfolio and 11D Hopper.}}{24}{table.caption.68}\protected@file@percent }
+\newlabel{tab:cusum}{{8}{24}{\textbf {5-detector CUSUM study across environments and attacks} (PPO, $\eps =0.05$, 5 seeds $\times $ 100 episodes, target $5\%$ FA; source: \texttt {results/rl/obs\_detection\_summary.csv}). Hit rates (\%) and detection delays (steps from onset), with empirical clean false-alarm (FA) rates per block. Observation-stream monitors catch naive square-wave \tia {}-Alt on low-noise Pendulum and Portfolio, but \tia {}-Rand and \tia {}-PGD evade them on stochastic Portfolio and 11D Hopper}{table.caption.68}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces \textbf  {With the dead zone, the number of action changes stops growing with frequency.} Same setting as Figure~\ref {fig:frequency}. The bound of Theorem~\ref {thm:C}(ii) (dash-dotted) is independent of $\Delta $. Numerical validation.}}{24}{figure.caption.62}\protected@file@percent }
+\newlabel{fig:wrapper}{{9}{24}{\textbf {With the dead zone, the number of action changes stops growing with frequency.} Same setting as Figure~\ref {fig:frequency}. The bound of Theorem~\ref {thm:C}(ii) (dash-dotted) is independent of $\dt $. Numerical validation}{figure.caption.62}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces \textbf  {Empirical Assumption~\ref {ass:q} audit: median (95th pct.) of $\hat  \ell _Q=\lVert \nabla _a Q^\pi _\Delta \rVert _\infty /\Delta $} over 5 seeds $\times $ 400 rollout states (source: \texttt  {results/rl/assumption4\_lq\_summary.csv}).}}{24}{table.caption.70}\protected@file@percent }
+\newlabel{tab:a4}{{9}{24}{\textbf {Empirical Assumption~\ref {ass:q} audit: median (95th pct.) of $\hat \ell _Q=\norm {\nabla _a Q^\pi _\dt }_\infty /\dt $} over 5 seeds $\times $ 400 rollout states (source: \texttt {results/rl/assumption4\_lq\_summary.csv})}{table.caption.70}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces \textbf  {Ablation on converged E1 Portfolio} ($\Delta =2^{-6}$, $\varepsilon =0.05$, 5 seeds $\times $ 100 ep; \texttt  {results/rl/ablation.csv}). No variant freezes ($\mathrm  {SW}>1$).}}{24}{table.caption.72}\protected@file@percent }
+\newlabel{tab:ablation}{{10}{24}{\textbf {Ablation on converged E1 Portfolio} ($\dt =2^{-6}$, $\eps =0.05$, 5 seeds $\times $ 100 ep; \texttt {results/rl/ablation.csv}). No variant freezes ($\mathrm {SW}>1$)}{table.caption.72}{}}
+\@writefile{toc}{\contentsline {paragraph}{Summary of v2 findings (Table~\ref {tab:v2}, Figures~\ref {fig:v2_port}--\ref {fig:v2_stealth}).}{24}{section*.75}\protected@file@percent }
+\citation{avellaneda2008high}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces \textbf  {Sensitivity sweeps on E1 Portfolio} ($\Delta =2^{-8}$, \textsc  {TIA}{}-PGD, 5 seeds; sources: \texttt  {results/rl/sensitivity\_*.csv}).}}{25}{table.caption.73}\protected@file@percent }
+\newlabel{tab:sens}{{11}{25}{\textbf {Sensitivity sweeps on E1 Portfolio} ($\dt =2^{-8}$, \tia {}-PGD, 5 seeds; sources: \texttt {results/rl/sensitivity\_*.csv})}{table.caption.73}{}}
+\@writefile{toc}{\contentsline {paragraph}{Reproducibility checklist.}{25}{section*.76}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {C}Implementation Details}{25}{appendix.C}\protected@file@percent }
+\newlabel{app:impl}{{C}{25}{Implementation Details}{appendix.C}{}}
+\@writefile{toc}{\contentsline {paragraph}{Environments.}{25}{section*.81}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Hyperparameters (executed).}{25}{section*.82}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Software versions and licences.}{25}{section*.83}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Compute and runtime.}{25}{section*.84}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces \textbf  {Independent PyTorch cross-validation (v2 suite, 5 seeds; sources: \texttt  {results/v2/summary\_exp*.csv}).} Top: Exp~1 Portfolio ($400$\,Hz, $\varepsilon =0.08$), Exp~2 \texttt  {inventory\_band\_reflect} ($400$\,Hz, $2\varepsilon /w^*=2.0$), Exp~3 Market Making ($400$\,Hz). Bottom: Exp~4 RL control ($\varepsilon =0.04$, \texttt  {pgd\_stealth}) and Exp~5 detection TPR at $5\%$ FPR.}}{26}{table.caption.74}\protected@file@percent }
+\newlabel{tab:v2}{{12}{26}{\textbf {Independent PyTorch cross-validation (v2 suite, 5 seeds; sources: \texttt {results/v2/summary\_exp*.csv}).} Top: Exp~1 Portfolio ($400$\,Hz, $\eps =0.08$), Exp~2 \texttt {inventory\_band\_reflect} ($400$\,Hz, $2\eps /w^*=2.0$), Exp~3 Market Making ($400$\,Hz). Bottom: Exp~4 RL control ($\eps =0.04$, \texttt {pgd\_stealth}) and Exp~5 detection TPR at $5\%$ FPR}{table.caption.74}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces \textbf  {v2 Exp~1 Portfolio ($25$--$400$\,Hz, $\varepsilon =0.08$).} Left: attacked turnover grows linearly with frequency under smooth and narrow-hysteresis policies while \texttt  {cert\_dz} suppresses it. Right: net reward after fees.}}{26}{figure.caption.77}\protected@file@percent }
+\newlabel{fig:v2_port}{{10}{26}{\textbf {v2 Exp~1 Portfolio ($25$--$400$\,Hz, $\eps =0.08$).} Left: attacked turnover grows linearly with frequency under smooth and narrow-hysteresis policies while \texttt {cert\_dz} suppresses it. Right: net reward after fees}{figure.caption.77}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces \textbf  {v2 Exp~2 Inventory phase transition ($400$\,Hz, \texttt  {inventory\_band\_reflect}).} Turnover (left) and switches (right) jump across $2\varepsilon /w^*=1$, while the widened band $w_{\mathrm  {wide}}$ suppresses ping-pong.}}{26}{figure.caption.78}\protected@file@percent }
+\newlabel{fig:v2_inv}{{11}{26}{\textbf {v2 Exp~2 Inventory phase transition ($400$\,Hz, \texttt {inventory\_band\_reflect}).} Turnover (left) and switches (right) jump across $2\eps /w^*=1$, while the widened band $w_{\mathrm {wide}}$ suppresses ping-pong}{figure.caption.78}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces \textbf  {v2 Exp~4 RL scaling ($\varepsilon =0.04$, \texttt  {pgd\_stealth}).} Attacked turnover on \texttt  {Pendulum} and \texttt  {MultiActuator3D}, and attacked switches on \texttt  {Hopper} ($[50,100,125,250]$\,Hz) under both stealth and adaptive PGD.}}{27}{figure.caption.79}\protected@file@percent }
+\newlabel{fig:v2_rl}{{12}{27}{\textbf {v2 Exp~4 RL scaling ($\eps =0.04$, \texttt {pgd\_stealth}).} Attacked turnover on \texttt {Pendulum} and \texttt {MultiActuator3D}, and attacked switches on \texttt {Hopper} ($[50,100,125,250]$\,Hz) under both stealth and adaptive PGD}{figure.caption.79}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces \textbf  {v2 Exp~5 Stealth Detection (Reward vs.\ Turnover monitor TPR at $5\%$ FPR).} Reward monitors stay near the $5\%$ false-positive floor ($2.7\%$--$28.0\%$), whereas turnover monitoring catches $100\%$ of attacks on all uncertified baselines.}}{27}{figure.caption.80}\protected@file@percent }
+\newlabel{fig:v2_stealth}{{13}{27}{\textbf {v2 Exp~5 Stealth Detection (Reward vs.\ Turnover monitor TPR at $5\%$ FPR).} Reward monitors stay near the $5\%$ false-positive floor ($2.7\%$--$28.0\%$), whereas turnover monitoring catches $100\%$ of attacks on all uncertified baselines}{figure.caption.80}{}}
+\gdef \@abspage@last{27}

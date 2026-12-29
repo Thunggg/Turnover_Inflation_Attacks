@@ -7,20 +7,12 @@ The defender monitors the \emph{task return}
 $G=\sum_{k\ge0}e^{-\beta k\dt}\,r(x_k,a_k)\,\dt$,
 which excludes $C_N$ (fees are typically settled and reported on a different time scale than reward, and in Section~\ref{sec:eval} we also report the fee-inclusive return).
 
-\begin{figure}[t]
-\centering
-\input{figures/fig_threat_model}
-\caption{\textbf{The adversary writes to the observation channel and nothing else.} It observes the true state and knows the controller (dashed arrow), and shifts each observation by at most $\eps$ (dotted red arrow). The plant, the actions and the billing of switching cost $C_N$ are outside its control; the defender monitors task return $G$.}
-\label{fig:threat}
-\end{figure}
-
 \paragraph{Adversary's capability.}
-The adversary sits on the observation channel (Figure~\ref{fig:threat}), as in the state-adversarial model~\cite{zhang2020samdp} and in sensor-integrity attacks on control systems~\cite{liu2009false,cardenas2011attacks,teixeira2015secure}.
-In deployment, this models observation injection without host OS compromise: spoofed or delayed market-data and order-book ticks, manipulated off-chain price oracles before policy ingestion, or RF/GNSS/IMU/CAN sensor-frame spoofing on cyber-physical actuators.
-At each step it replaces $x_k$ by $\tilde x_k=x_k+\delta_k$ with $\norm{\delta_k}_\infty\le\eps$ (coordinates are scaled so that one budget fits all).
-It cannot modify the plant, the policy parameters, the actions or the training process.
-By default the adversary is \emph{adapted}: $\delta_k$ may depend on everything observable up to step $k$, including $x_0,\dots,x_k$ and the controller's internal state, but not on future plant noise.
-The pathwise part of our certificate (Theorem~\ref{thm:C}(i)) also covers a clairvoyant adversary.
+The adversary sits on the observation channel (Figure~\ref{fig:overview}a), as in the state-adversarial model~\cite{zhang2020samdp} and sensor-integrity attacks on control systems~\cite{liu2009false,cardenas2011attacks,teixeira2015secure}.
+In deployment, this models observation injection without host OS compromise: spoofed or delayed market-data/order-book ticks, manipulated off-chain price oracles before policy ingestion, or RF/GNSS/IMU/CAN sensor-frame spoofing on cyber-physical actuators.
+At each step it replaces $x_k$ by $\tilde x_k=x_k+\delta_k$ with $\norm{\delta_k}_\infty\le\eps$ (coordinates scaled to unit std).
+It cannot modify the plant, policy parameters, actions, or training.
+By default the adversary is \emph{adapted} ($\delta_k$ depends on history up to step $k$, not future noise); pathwise Theorem~\ref{thm:C}(i) also covers a clairvoyant adversary.
 
 \paragraph{Adversary's knowledge.}
 We consider a white-box adversary that knows $\pi$ and any wrapper around it (Kerckhoffs's principle), and a black-box adversary that only knows one observation coordinate to which the action is sensitive.
@@ -39,9 +31,10 @@ The reward-loss budget $\eta$ models return-based anomaly detection: an attack t
 Unlike availability attacks that crash the controller outright and trigger immediate failover, high-frequency chattering keeps task return and liveness telemetry nominal while silently exhausting fee caps, liquidity buffers, or mechanical actuator lifetime (as recently demonstrated for actuator wear-out~\cite{pasikhani2026baiting}).
 The beneficiary may be a counterparty or venue that collects the fees, a competitor that wants the victim to hit its fee or re-quote limit and stop trading, or an attacker targeting hardware fatigue.
 
-\paragraph{Defender.}
-The defender knows an upper bound on $\eps$, cannot authenticate observations, and may retrain the policy or wrap it.
-A successful defense keeps the switch count and turnover under attack within a bound that does not grow with $1/\dt$, at a small loss of clean task return.
+\paragraph{Defender, generality, and practicality.}
+The defender knows an upper bound on $\eps$, cannot authenticate observations, and may retrain or wrap $\pi$.
+A successful defense keeps switches and turnover under attack bounded independently of $1/\dt$ at small clean-return loss.
+The threat model is general across any closed-loop controller billed per action change (trading, inventory, or cyber-physical actuation) and practical on both sides: black-box \tia{}-Alt/\tia{}-Rand require no policy gradients, while our \cdz{}-IBP wrapper deploys without retraining in $<60\,\mu\mathrm{s}$/step CPU.
 
 \paragraph{Out of scope.}
 We do not consider training-time poisoning~\cite{behzadan2017vulnerability}, adversarial agents acting in the environment~\cite{gleave2020adversarial,wu2021adversarial}, action-space perturbations~\cite{tessler2019action} or attacks that change the plant dynamics~\cite{pinto2017rarl}.

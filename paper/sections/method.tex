@@ -35,28 +35,19 @@ We use four variants.
 \subsection{Step 2: impulse-aware PPO}
 \label{sec:iappo}
 
-A Gaussian policy over a continuous action cannot represent ``do nothing'' with positive probability, so under a fixed cost $K$ it pays at every step.
-\iappo{} augments the action with a binary gate $g_k\in\{\textsc{hold},\textsc{shift}\}$ and a target $u_k$:
-the executed action is $\bar a_k=\bar a_{k-1}$ under \textsc{hold} and $\bar a_k=u_k$ under \textsc{shift}, the previous action $\bar a_{k-1}$ is part of the observation, and the reward includes $-K$ per \textsc{shift} and $-\kappa\norm{u_k-\bar a_{k-1}}$.
-We implement the gate as one extra action coordinate that is thresholded at zero, so the policy is trained with the unmodified PPO objective~\cite{schulman2017ppo}.
-At evaluation time the gate and the target are computed from the mean action.
-The learned gate is an implicit band policy, and Theorem~\ref{thm:B} predicts when it is safe: only while the attack budget stays below half of the learned band.
+Gaussian policies cannot output ``do nothing'' with positive probability and pay $K$ at every step.
+\iappo{} augments the action with a binary gate $g_k\in\{\textsc{hold},\textsc{shift}\}$ (thresholded at zero) and target $u_k$, includes $\bar a_{k-1}$ in the observation, penalises switching fees in reward, and trains with unmodified PPO~\cite{schulman2017ppo}.
+Theorem~\ref{thm:B} predicts that this learned implicit band is safe only while $\eps$ stays below half the band width.
 
 \subsection{Step 3: adversarial training with a cost objective}
 \label{sec:advtrain}
 
-Robust regularisers for RL penalise the deviation of the action distribution inside the $\eps$-ball~\cite{zhang2020samdp}.
-We keep that term and add the quantity the attacker targets:
+We augment standard action-smoothing regularisation~\cite{zhang2020samdp} with the attacker's switching-cost objective:
 \begin{equation}
-\begin{aligned}
-\mathcal{L}(\theta)={}&\mathcal{L}_{\mathrm{PPO}}(\theta)+\alpha_2\,\widehat{C}_\theta^{\,\tia{}}\\
-&+\alpha_1\max_{\norm{\delta}_\infty\le\eps}\norm{\pi_\theta(o+\delta)-\pi_\theta(o)}^2,
-\end{aligned}
+\mathcal{L}(\theta)=\mathcal{L}_{\mathrm{PPO}}(\theta)+\alpha_2\,\widehat{C}_\theta^{\,\tia{}}+\alpha_1\max_{\norm{\delta}_\infty\le\eps}\norm{\pi_\theta(o+\delta)-\pi_\theta(o)}^2,
 \label{eq:advtrain}
 \end{equation}
-where $\widehat{C}_\theta^{\,\tia{}}$ is the switching cost measured on rollouts attacked by \tia{}-PGD against the current policy.
-The policy and the attacker are updated alternately, as in training with a learned adversary~\cite{zhang2021optimal}.
-Adversarial training comes with no certificate; its role is to widen the learned bands so that the wrapper of Step 4 needs a smaller threshold.
+where $\widehat{C}_\theta^{\,\tia{}}$ is the switching cost on \tia{}-PGD rollouts, alternating policy and attacker updates~\cite{zhang2021optimal} to widen learned bands empirically (uncertified).
 
 \subsection{Step 4: the certified dead-zone wrapper}
 \label{sec:wrapper}
@@ -93,5 +84,5 @@ To eliminate this conservatism without sacrificing soundness, \cdz{}-IBP compute
 It switches only when the box gap $\mathrm{gap}(I_k,I_{\mathrm{held}}):=\inf_{u\in I_k,v\in I_{\mathrm{held}}}\norm{u-v}_1=\sum_r\max(0,\underline a_{k,r}-\overline a_{\mathrm{held},r},\underline a_{\mathrm{held},r}-\overline a_{k,r})$ exceeds a chosen action margin $\mu_a>0$.
 Because $\pi(x_k)\in I_k$ and $\pi(x_{k_j})\in I_{\mathrm{held}}$ for every admissible attack, no switch can occur unless the \emph{true} unperturbed policy output has moved by strictly more than $\mu_a$ (Proposition~\ref{prop:ibp}).
 
-The wrapper differs from a low-pass filter or a rate limiter, which reduce the size of each change but still let a change through at every step, and from HyRL-style hysteresis~\cite{depriester2022hyrl}, whose band is sized for expected measurement noise near a switching surface and comes with no bound on the number of switches.
-It is closest to send-on-delta and event-triggered schemes in networked control~\cite{miskowicz2006send,tabuada2007event,heemels2012introduction,astrom2002comparison}; what is new is the choice of threshold against an adversary and the resulting certificate.
+The wrapper differs from operational heuristics that we benchmark in Section~\ref{sec:eval}: a low-pass filter or slew-rate limiter damps each step's magnitude yet still emits a fee-bearing change at every step; a validation-tuned fixed dead band lacks an adversarial $2L\eps$ floor and collapses under adaptive perturbations; a hard fee spend cap bounds billing only by halting control early (turning denial-of-wallet into denial-of-service); and HyRL-style hysteresis~\cite{depriester2022hyrl} sizes its band for clean measurement noise without an adversarial switch bound.
+It is closest to send-on-delta and event-triggered schemes in networked control~\cite{miskowicz2006send,tabuada2007event,heemels2012introduction,astrom2002comparison}; what is new is sizing the action-side dead zone (globally or via local IBP boxes) against an $\eps$-bounded sensor adversary to obtain a frequency-independent switch certificate.

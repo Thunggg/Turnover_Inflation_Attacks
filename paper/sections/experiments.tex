@@ -1,10 +1,10 @@
 \section{Evaluation}
 \label{sec:eval}
 
-We ask five questions: \textbf{RQ1} (attack turnover/fee scaling with $1/\dt$ and $\eps$), \textbf{RQ2} (efficacy of existing robust-RL defenses), \textbf{RQ3} (certificate tightness and clean-return cost of \cdz{} and \cdz{}-IBP), \textbf{RQ4} (resilience against a wrapper-aware adaptive attacker), and \textbf{RQ5} (component ablations and reward, action, and observation-stream detectability).
+We ask five questions: \textbf{RQ1} (attack turnover/fee scaling with $1/\dt$ and $\eps$ vs.\ uniform noise), \textbf{RQ2} (efficacy of robust-RL and operational baselines and the cost--return Pareto front), \textbf{RQ3} (certificate tightness, non-vacuousness, and clean-return cost of \cdz{} vs.\ \cdz{}-IBP), \textbf{RQ4} (resilience against a wrapper-aware adaptive attacker), and \textbf{RQ5} (component ablations, 5-detector CUSUM detectability, and an end-to-end market-making bot case study).
 
 \paragraph{Scope and execution.}
-Both the numerical validation (Figures~\ref{fig:frequency}, \ref{fig:phase}, \ref{fig:wrapper}; $41/41$ checks) and the full 5-seed RL benchmark (Tables~\ref{tab:main}--\ref{tab:ablation}, Figure~\ref{fig:adaptive}, Appendix~\ref{app:exp}; $1{,}040$ trained policies/critics across $4{,}755$ core evaluation cells plus $795$ audit/IBP/ablation/CUSUM cells, totalling $5{,}550$ seed-level cells with $0$ missing or non-finite entries, alongside single-thread CPU latency probes) were executed in full.
+Both the numerical validation (Figures~\ref{fig:frequency}, \ref{fig:phase}, \ref{fig:wrapper}; $41/41$ checks) and the full 5-seed RL benchmark (Tables~\ref{tab:main}--\ref{tab:casestudy}, Figures~\ref{fig:pareto}--\ref{fig:adaptive}, Appendix~\ref{app:exp}; $1{,}040$ trained policies/critics across $5{,}550$ core/audit/IBP/CUSUM cells plus $92$ operational-baseline, Pareto, and case-study cells, $0$ missing or non-finite entries) were executed in full.
 
 \subsection{Setup}
 
@@ -16,12 +16,12 @@ All data are simulated; no external dataset is used.
 (E4)~\emph{Locomotion}: Pendulum and Hopper~\cite{towers2024gymnasium,todorov2012mujoco} with actuator switching cost $\kappa\norm{a_k-a_{k-1}}_1+K\1\{a_k\ne a_{k-1}\}$.
 Each environment is run at five decision intervals $\dt_0\cdot\{1,\tfrac12,\tfrac14,\tfrac18,\tfrac1{16}\}$ and budgets $\eps\in\{0.01,0.02,0.05,0.1\}$ in units of the observation standard deviation.
 
-\paragraph{Controllers and attacks.}
-We compare PPO~\cite{schulman2017ppo}, SA-PPO~\cite{zhang2020samdp}, Lipschitz-constrained PPO~\cite{barbara2024lipschitz} ($L\in\{1,4\}$), HyRL-style hysteresis~\cite{depriester2022hyrl} sized from clean observation noise, \iappo{}, \iappo{} + adversarial training, global \cdz{} (Algorithm~\ref{alg:cdz}) on PPO, Lipschitz ($L=1$), and \iappo{}+adv., and local \cdz{}-IBP (Proposition~\ref{prop:ibp}, $\mu_a=0.02$) on PPO and Lipschitz ($L\in\{1,4\}$).
-Attacks are \tia{}-Alt, stealthy randomised-sign \tia{}-Rand, \tia{}-PGD ($\eta=1\%$ of clean return), and wrapper-aware \tia{}-Adaptive.
+\paragraph{Controllers, operational baselines, and attacks.}
+We compare PPO~\cite{schulman2017ppo}, SA-PPO~\cite{zhang2020samdp}, Lipschitz-constrained PPO~\cite{barbara2024lipschitz} ($L\in\{1,4\}$), HyRL-style hysteresis~\cite{depriester2022hyrl} sized from clean observation noise, four \emph{operational baselines} calibrated on clean validation episodes (first-order action \emph{Low-Pass} filter $\alpha=0.3$, per-step \emph{Rate Limiter} at the 75th-pct.\ clean step, validation-\emph{Tuned Dead Band} at the 90th-pct.\ clean step without $\eps$, and a $1.5\times$-clean-fee \emph{Spend Cap} that halts updates upon exhaustion), \iappo{}, \iappo{}+adv., global \cdz{} (Algorithm~\ref{alg:cdz}), and local \cdz{}-IBP (Proposition~\ref{prop:ibp}, default $\mu_a=0.02$ plus Pareto sweep $\mu_a\in[0.005,0.40]$).
+Attacks are uniform \emph{Random Noise}, \tia{}-Alt, randomised-sign \tia{}-Rand, \tia{}-PGD ($\eta=1\%$ of clean return), and wrapper-aware \tia{}-Adaptive.
 We report mean $\pm$ std over 5 training seeds ($0\dots 4$) and 50--100 paired episodes per seed (hyperparameters in Appendix~\ref{app:impl}).
 
-\subsection{RQ1: scaling of the attack}
+\subsection{RQ1: scaling of the attack vs.\ random noise}
 
 \paragraph{Numerical validation.}
 On the controlled diffusion of Section~\ref{sec:motivation}, measured attacked turnover lies between the bounds of Theorem~\ref{thm:A} at every frequency and follows $2L\eps T/\dt$ once $\sqrt{\dt}\lesssim\eps$ (Figure~\ref{fig:frequency}).
@@ -35,23 +35,24 @@ For band policies, Figure~\ref{fig:phase} shows the sharp transition of Theorem~
 \label{fig:phase}
 \end{figure*}
 
-\paragraph{RL benchmark scaling and Assumption~\ref{ass:q} audit.}
-Trained PPO policies reproduce the theoretical scaling across all six environments (\texttt{results/rl/rq1\_scaling.csv}):
-(1)~\emph{Frequency scaling ($1/\dt$)}: under \tia{}-PGD ($\eps=0.05$) in the well-trained regime, $\Delta\TO$ nearly doubles per halving of $\dt$ on Pendulum ($140.0\to269.5\to602.2\to945.1$ for $\dt=0.05\to0.00625$), two-sided Inventory ($32.3\to78.6\to155.6$ for $\dt=0.25\to0.0625$), Hopper ($26.2\to103.8\to161.4$ for $\dt=0.032\to0.008$), and Portfolio ($2.28\to4.36$ for $\dt=0.0625\to0.0078$). At $\dt_0/16$ (horizons $1{,}280$--$3{,}200$ under a fixed $10^6$-step PPO budget), policy quality degrades and lowers the local slope (Pendulum $350.1$, Hopper $66.4$), while Market Making saturates at its $200$-requote cap ($\Delta\TO: 1.16\to2.74\to2.27$).
-(2)~\emph{Budget scaling ($\eps$) at flat reward}: sweeping $\eps\in\{0.01,0.02,0.05,0.10\}$ at $\dt_0/16$ yields near-linear growth (Pendulum $47.3\to717.8$, Hopper $6.06\to195.2$, Portfolio $0.70\to5.68$) while task return barely moves (Pendulum $-978.1$ vs.\ $-979.4$; Portfolio $-0.322$ vs.\ $-0.313$; Hopper $2{,}907$ vs.\ $2{,}905$ at $\dt=0.016$).
-(3)~\emph{One-sided immunity}: confirming Proposition~\ref{prop:onesided}, one-sided Inventory has $\Delta\text{Fee}<0$ at coarse $\dt$ and $\Delta\TO=0.00$ across all controllers for $\dt\le0.0625$.
-(4)~\emph{Empirical audit of Assumption~\ref{ass:q}}: across all $150$ trained FQE critics ($6$ environments $\times$ $5$ frequencies $\times$ $5$ seeds; Table~\ref{tab:a4}, Appendix~\ref{app:exp}), $\hat\ell_Q=\norm{\nabla_a Q^\pi_\dt}_\infty/\dt$ stays bounded across the $16\times$ frequency sweep (median $0.15$--$2.07$ on Portfolio, $3.12$--$5.81$ on Market Making, $2.35$--$5.44$ on Pendulum, and decreasing from $86.5$ to $64.6$ on Hopper at $\dt=0.002$).
+\paragraph{RL benchmark scaling, adversarial vs.\ random noise, and Assumption~\ref{ass:q} audit.}
+Trained PPO policies reproduce the theoretical scaling (\texttt{rq1\_scaling.csv}, \texttt{rebuttal\_baselines.csv}):
+(1)~\emph{Frequency scaling ($1/\dt$)}: under \tia{}-PGD ($\eps=0.05$) in the converged regime, $\Delta\TO$ nearly doubles per halving of $\dt$ on Pendulum ($140.0\to269.5\to602.2\to945.1$ for $\dt=0.05\to0.00625$), two-sided Inventory ($32.3\to78.6\to155.6$ for $\dt=0.25\to0.0625$), Hopper ($26.2\to103.8\to161.4$ for $\dt=0.032\to0.008$), and Portfolio ($2.28\to4.36$ for $\dt=0.0625\to0.0078$). At $\dt_0/16$ (fixed $10^6$-step PPO budget), policy convergence degrades and lowers local slopes (Pendulum $350.1$, Hopper $66.4$), while Market Making saturates at its $200$-requote cap.
+(2)~\emph{Adversarial vs.\ uniform random noise ($\dt_0/4$, $\eps=0.05$, Table~\ref{tab:ops})}: \tia{}-PGD inflicts $28.1\times$ higher $\Delta\TO$ than uniform $\ell_\infty$ sensor noise on Portfolio ($4.10$ vs.\ $0.15$; \tia{}-Alt $0.58$), $15.1\times$ on Hopper ($159.4$ vs.\ $10.6$; \tia{}-Alt $26.5$), $4.0\times$ on Pendulum ($593.0$ vs.\ $147.6$; \tia{}-Alt $251.5$), and $2.46$ vs.\ $-0.02$ on Market Making, confirming that turnover blow-up is specifically adversarial.
+(3)~\emph{Budget scaling ($\eps$) at flat return}: sweeping $\eps\in\{0.01,0.02,0.05,0.10\}$ yields near-linear $\Delta\TO$ growth (at $\dt_0/16$: Pendulum $47.3\to717.8$, Hopper $6.06\to195.2$, Portfolio $0.70\to5.68$) while task return barely shifts (at converged $\dt_0/4$, Table~\ref{tab:main}: Portfolio PPO $+0.180\to+0.181$, Market Making $+2.47\to+2.41$, Hopper $3{,}073\to3{,}422$; at $\dt=0.016$, Hopper $2{,}907\to2{,}905$; at $\dt_0/16$, Hopper $955\to911$).
+(4)~\emph{One-sided immunity}: on one-sided Inventory, policies trained at $\dt\le0.0625$ collapse to a degenerate constant zero-order policy (Ret.\ $-101.8$); empirical support for Proposition~\ref{prop:onesided} comes from the active coarse regimes ($\dt=0.25$: $8.26\to4.07$ orders, $\Delta\text{Fee}=-4.19$; $\dt=0.125$: $16.37\to2.55$, $\Delta\text{Fee}=-13.82$) plus the $(s,S)$ validation.
+(5)~\emph{Empirical audit of Assumption~\ref{ass:q}}: across $150$ FQE critics (Table~\ref{tab:a4}), $\hat\ell_Q=\norm{\nabla_a Q^\pi_\dt}_\infty/\dt$ stays flat on Market Making ($3.12$--$5.81$) and Pendulum ($2.35$--$5.44$) and bounded/decreasing at fine $\dt$ on Hopper ($86.5\to64.6$), \emph{but grows $14\times$--$15\times$ on Portfolio ($0.15\to2.07$) and two-sided Inventory ($0.68\to10.5$)}. Assumption~\ref{ass:q} is thus not universally verified by learned critics; stealth is instead confirmed directly via clean vs.\ attacked task return.
 
-\noindent\textbf{Answer to RQ1:} PPO exhibits $\eps/\dt$-growing $\Delta\TO$ at flat return, one-sided inventory is immune, and FQE $\hat\ell_Q$ stays bounded.
+\noindent\textbf{Answer to RQ1:} \tia{} inflates $\Delta\TO$ $4\times$--$28\times$ above uniform noise with $\eps/\dt$ scaling at flat return; one-sided inventory is immune in active regimes; FQE $\hat\ell_Q$ is flat on 3 tasks but grows on Portfolio/Inventory.
 
-\subsection{RQ2: existing defenses}
+\subsection{RQ2: robust-RL baselines, operational defenses, and Pareto front}
 
-Table~\ref{tab:main} compares baselines, global \cdz{}, and local \cdz{}-IBP at the converged high-frequency regime $\dt_0/4$ under \tia{}-PGD ($\eps=0.05$), where raw PPO converges cleanly across all environments; Appendix~\ref{app:exp} reports the finest interval $\dt_0/16$ (Table~\ref{tab:dt16}) and Pendulum/one-sided Inventory (Table~\ref{tab:main_app}).
-Rather than reporting only $\Delta\text{Fee}$, which drops to $0.00$ when an uncertified baseline already pays its fee cap on clean steps (e.g., two-sided Inventory), we report total attacked fees $\text{Fee}_{\mathrm{att}}$ and fee-inclusive attacked net return ($\text{Net Ret.}=G_{\mathrm{att}}-\text{Fee}_{\mathrm{att}}$).
+Table~\ref{tab:main} compares robust-RL baselines, global \cdz{}, and local \cdz{}-IBP in the converged high-frequency regime $\dt_0/4$ under \tia{}-PGD ($\eps=0.05$); Appendix~\ref{app:exp} reports undertrained $\dt_0/16$ (Table~\ref{tab:dt16}) and Pendulum (Table~\ref{tab:main_app}).
+To avoid counting degenerate do-nothing wrappers as wins, every frozen or non-trading cell ($\mathrm{SW}_{\mathrm{att}}\le 1.0$) is flagged with $^{\dagger}$ and excluded from bolding.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Main RL benchmark results in the converged high-frequency regime ($\dt_0/4$, \tia{}-PGD, $\eps=0.05$).} Attack-induced turnover ($\Delta\TO$), total attacked fees ($\text{Fee}_{\mathrm{att}}$), and attacked fee-inclusive net return (Net Ret.), over 5 seeds (mean $\pm$ std; sources: \texttt{results/rl/rq2\_summary\_ec2.csv} and \texttt{cdz\_ibp\_summary.csv}). Bold marks the best value per column (for $\Delta\TO$ and $\text{Fee}_{\mathrm{att}}$, the smallest non-negative mean $\ge 0$). Table~\ref{tab:dt16} (Appendix~\ref{app:exp}) reports the $\dt_0/16$ grid.}
+\caption{\textbf{Main RL benchmark results in the converged high-frequency regime ($\dt_0/4$, \tia{}-PGD, $\eps=0.05$, 5 seeds).} Attack-induced turnover ($\Delta\TO$), total attacked fees ($\text{Fee}_{\mathrm{att}}$), and attacked fee-inclusive net return ($\text{Net Ret.}=G_{\mathrm{att}}-\text{Fee}_{\mathrm{att}}$; sources: \texttt{rq2\_summary\_ec2.csv}, \texttt{cdz\_ibp\_summary.csv}). $^{\dagger}$~flags frozen/non-trading cells ($\mathrm{SW}_{\mathrm{att}}\le 1.0$), which are \emph{not} bolded as utility-preserving winners; bold marks the best \emph{active} (non-frozen) controller per column. Raw PPO clean vs.\ attacked task return confirms stealth: Portfolio $+0.180\to+0.181$, Market Making $+2.47\to+2.41$, Hopper $3.07\mathrm{k}\to3.42\mathrm{k}$.}
 \label{tab:main}
 \scriptsize
 \setlength{\tabcolsep}{2.3pt}
@@ -67,54 +68,85 @@ SA-PPO~\cite{zhang2020samdp} & 4.98$\pm$2.05 & 0.36$\pm$0.03 & -0.22$\pm$0.05 & 
 Lipschitz ($L\!=\!1$)~\cite{barbara2024lipschitz} & 1.01$\pm$0.33 & 0.33$\pm$0.00 & -0.27$\pm$0.01 & 24.4$\pm$7.3 & 800$\pm$0 & -804$\pm$1 & 0.32$\pm$0.17 & 2.00$\pm$0.00 & -8.35$\pm$5.47 & 3.52$\pm$0.68 & 0.065$\pm$0.007 & 390$\pm$4 \\
 Lipschitz ($L\!=\!4$)~\cite{barbara2024lipschitz} & 1.89$\pm$0.55 & 0.35$\pm$0.01 & -0.21$\pm$0.03 & 60.5$\pm$17.7 & 800$\pm$0 & -808$\pm$2 & 0.57$\pm$0.20 & 2.00$\pm$0.00 & -2.40$\pm$3.37 & 37.0$\pm$16.1 & 1.11$\pm$0.26 & 2.97k$\pm$0.34k \\
 HyRL hysteresis~\cite{depriester2022hyrl} & 2.10$\pm$0.64 & 0.11$\pm$0.03 & 0.061$\pm$0.028 & 156$\pm$33 & 800$\pm$0 & -820$\pm$4 & 1.36$\pm$1.57 & 0.91$\pm$0.88 & \textbf{10.8$\pm$1.5} & 98.9$\pm$73.5 & 2.06$\pm$1.07 & 2.66k$\pm$0.94k \\
-\iappo{} (ours) & 0.20$\pm$0.19 & 0.012$\pm$0.010 & -0.090$\pm$0.178 & 1.23$\pm$0.05 & 4.58$\pm$0.44 & \textbf{-12.1$\pm$0.6} & -0.006$\pm$0.016 & 0.062$\pm$0.085 & -13.5$\pm$17.7 & 135$\pm$35 & 2.57$\pm$0.74 & 3.08k$\pm$0.47k \\
-\iappo{} + adv.\ (ours) & 0.24$\pm$0.04 & 0.011$\pm$0.003 & 0.037$\pm$0.090 & 0.55$\pm$0.68 & 0.43$\pm$0.53 & -96.3$\pm$7.3 & -0.020$\pm$0.118 & 0.074$\pm$0.097 & -4.56$\pm$13.39 & 0.89$\pm$0.51 & 0.068$\pm$0.008 & 470$\pm$76 \\
+\iappo{} (ours) & 0.20$\pm$0.19 & 0.012$\pm$0.010 & -0.090$\pm$0.178 & 1.23$\pm$0.05 & 4.58$\pm$0.44 & \textbf{-12.1$\pm$0.6} & -0.006$\pm$0.016 & \textbf{0.062$\pm$0.085} & -13.5$\pm$17.7 & 135$\pm$35 & 2.57$\pm$0.74 & 3.08k$\pm$0.47k \\
+\iappo{} + adv.\ (ours) & 0.24$\pm$0.04 & 0.011$\pm$0.003 & 0.037$\pm$0.090 & 0.55$^{\dagger}$ & 0.43$^{\dagger}$ & -96.3$^{\dagger}$ & -0.020$\pm$0.118 & 0.074$\pm$0.097 & -4.56$\pm$13.39 & 0.89$\pm$0.51 & 0.068$\pm$0.008 & 470$\pm$76 \\
 \midrule
-\cdz{} on PPO (ours) & \textbf{0.007$\pm$0.002} & \textbf{8.4e-4$\pm$9.7e-5} & -0.030$\pm$0.020 & \textbf{0.00$\pm$0.00} & \textbf{0.00$\pm$0.00} & -102$\pm$1 & 0.010$\pm$0.009 & \textbf{0.010$\pm$0.000} & 2.45$\pm$20.81 & 0.061$\pm$0.031 & 0.021$\pm$0.005 & 38.3$\pm$0.3 \\
-\cdz{} on Lip.\ ($L\!=\!1$) & 0.013$\pm$0.014 & 0.001$\pm$0.001 & 0.008$\pm$0.012 & 0.52$\pm$0.18 & 3.76$\pm$1.62 & -103$\pm$2 & \textbf{9.4e-4$\pm$8.2e-4} & 0.010$\pm$0.000 & -3.16$\pm$11.85 & -0.023$\pm$0.069 & \textbf{0.005$\pm$0.002} & 95.7$\pm$47.6 \\
-\cdz{} on \iappo{}+adv. & 0.014$\pm$0.003 & 0.001$\pm$0.000 & -0.23$\pm$0.12 & \textbf{0.00$\pm$0.00} & \textbf{0.00$\pm$0.00} & -102$\pm$1 & 0.013$\pm$0.006 & 0.010$\pm$0.000 & -0.62$\pm$17.56 & \textbf{0.002$\pm$0.001} & 0.010$\pm$0.002 & 47.5$\pm$5.1 \\
+\cdz{} on PPO (ours) & 0.007$^{\dagger}$ & 8.4e-4$^{\dagger}$ & -0.030$^{\dagger}$ & 0.00$^{\dagger}$ & 0.00$^{\dagger}$ & -102$^{\dagger}$ & 0.010$^{\dagger}$ & 0.010$^{\dagger}$ & 2.45$^{\dagger}$ & 0.061$^{\dagger}$ & 0.021$^{\dagger}$ & 38.3$^{\dagger}$ \\
+\cdz{} on Lip.\ ($L\!=\!1$) & \textbf{0.013$\pm$0.014} & \textbf{0.001$\pm$0.001} & 0.008$\pm$0.012 & \textbf{0.52$\pm$0.18} & \textbf{3.76$\pm$1.62} & -103$\pm$2 & 9.4e-4$^{\dagger}$ & 0.010$^{\dagger}$ & -3.16$^{\dagger}$ & -0.023$\pm$0.069 & \textbf{0.005$\pm$0.002} & 95.7$\pm$47.6 \\
+\cdz{} on \iappo{}+adv. & 0.014$^{\dagger}$ & 0.001$^{\dagger}$ & -0.23$^{\dagger}$ & 0.00$^{\dagger}$ & 0.00$^{\dagger}$ & -102$^{\dagger}$ & 0.013$^{\dagger}$ & 0.010$^{\dagger}$ & -0.62$^{\dagger}$ & 0.002$^{\dagger}$ & 0.010$^{\dagger}$ & 47.5$^{\dagger}$ \\
 \midrule
-\cdz{}-IBP on PPO (ours) & 2.00$\pm$0.83 & 0.11$\pm$0.03 & \textbf{0.093$\pm$0.044} & 1.30$\pm$0.02 & 14.3$\pm$2.7 & -34.4$\pm$8.1 & 0.96$\pm$0.39 & 2.00$\pm$0.00 & 1.42$\pm$4.25 & 45.4$\pm$38.2 & 1.15$\pm$0.81 & 1.44k$\pm$0.58k \\
-\cdz{}-IBP on Lip.\ ($L\!=\!1$) & 0.33$\pm$0.23 & 0.051$\pm$0.027 & 0.009$\pm$0.015 & 1.30$\pm$0.00 & 74.1$\pm$11.0 & -93.3$\pm$17.0 & 0.24$\pm$0.14 & 1.69$\pm$0.47 & -12.2$\pm$23.2 & 0.20$\pm$0.10 & 0.030$\pm$0.002 & 376$\pm$7 \\
+\cdz{}-IBP on PPO ($\mu_a\!=\!0.02$) & 2.00$\pm$0.83 & 0.11$\pm$0.03 & \textbf{0.093$\pm$0.044} & 1.30$\pm$0.02 & 14.3$\pm$2.7 & -34.4$\pm$8.1 & 0.96$\pm$0.39 & 2.00$\pm$0.00 & 1.42$\pm$4.25 & 45.4$\pm$38.2 & 1.15$\pm$0.81 & 1.44k$\pm$0.58k \\
+\cdz{}-IBP on Lip.\ ($L\!=\!1$) & 0.33$\pm$0.23 & 0.051$\pm$0.027 & 0.009$\pm$0.015 & 1.30$\pm$0.00 & 74.1$\pm$11.0 & -93.3$\pm$17.0 & \textbf{0.24$\pm$0.14} & 1.69$\pm$0.47 & -12.2$\pm$23.2 & \textbf{0.20$\pm$0.10} & 0.030$\pm$0.002 & 376$\pm$7 \\
 \cdz{}-IBP on Lip.\ ($L\!=\!4$) & 1.12$\pm$0.58 & 0.12$\pm$0.04 & 0.017$\pm$0.024 & 1.41$\pm$0.17 & 45.8$\pm$7.3 & -52.0$\pm$10.3 & 0.35$\pm$0.04 & 1.74$\pm$0.58 & 0.60$\pm$12.16 & 11.0$\pm$12.0 & 0.59$\pm$0.28 & 2.19k$\pm$1.00k \\
 \bottomrule
 \end{tabular}}
 \end{table*}
 
-The results confirm the smoothness paradox and Theorem~\ref{thm:B}:
-smooth baselines (SA-PPO, Lipschitz) and noise-sized HyRL hysteresis suffer severe turnover and fees (e.g., $\Delta\TO=156$ and $\text{Fee}_{\mathrm{att}}=800$ on Inventory; $\Delta\TO=4.98$ on Portfolio; $\text{Fee}_{\mathrm{att}}=2.00$ and Net Ret.\ $\le-2.40$ on Market Making; SA-PPO cuts Hopper $\Delta\TO$ only by collapsing Net Ret.\ from $3{,}420$ to $533$).
-By contrast, \iappo{}+adv.\ and global \cdz{} slash $\text{Fee}_{\mathrm{att}}$ by orders of magnitude (at $\dt_0/16$, \iappo{}+adv.\ cuts Portfolio $\Delta\TO$ $99.96\%$ from $3.05\to0.0012$ and eliminates two-sided Inventory $\Delta\TO$ $4.83\to0.00$, Table~\ref{tab:dt16}), while \cdz{}-IBP cuts Hopper $\Delta\TO$ by $93.2\%$ ($161.4\to11.0$, Net Ret.\ $2{,}189$) and achieves the highest Portfolio Net Return ($+0.093$ vs.\ $-0.200$ PPO) by cutting $\text{Fee}_{\mathrm{att}}$ $3.6\times$ ($0.38\to0.11$).
+\paragraph{Robust-RL baselines vs.\ \cdz{}-IBP.}
+Table~\ref{tab:main} confirms the smoothness paradox: PPO, SA-PPO, and Lipschitz ($L\in\{1,4\}$) suffer negative net return on Portfolio (billed fees $0.33$--$0.38$ exceed gross return $+0.065$--$+0.181$ by $>2\times$), pay the full $800$ fee cap on Inventory and $2.00$ cap on Market Making, and SA-PPO cuts Hopper $\Delta\TO$ only by collapsing return ($3{,}420\to533$).
+Global \cdz{} on PPO or \iappo{}+adv.\ freezes ($\mathrm{SW}=1.0^{\dagger}$) due to loose layer-product $\hat L$, so we do not count those cells as valid defenses.
+Active \cdz{}-IBP avoids freezing with zero certificate violations: at default $\mu_a=0.02$, \cdz{}-IBP on PPO raises Portfolio Net Return to $+0.093$ ($-50.8\%$ $\Delta\TO$, $-72\%$ $\text{Fee}_{\mathrm{att}}$), and on Lip.\ ($L=4$) cuts Hopper $\Delta\TO$ by $93.2\%$ ($161.4\to11.0$) while retaining $2.19\mathrm{k}$ Net Return.
+On two-sided Inventory, however, level/impulse holding hurts clean return ($-0.37\to-54.4$ to $-64.1$); there, \iappo{} ($-12.1$) or explicit band widening ($w+2\eps$, Proposition~\ref{prop:band}, Appendix~\ref{app:v2} Exp~2: Net Rew.\ $0.880$) is the appropriate defense.
 
-\noindent\textbf{Answer to RQ2:} smooth baselines and HyRL suffer negative net return on Portfolio/Inventory; \iappo{}+adv.\ and \cdz{} cut $\Delta\TO$ $99.2\%$--$100\%$, and \cdz{}-IBP achieves $+0.093$ Portfolio net return and $2.19\mathrm{k}$ Hopper net return ($-93.2\%$ $\Delta\TO$).
+\paragraph{Operational baselines and Pareto front (Table~\ref{tab:ops}, Figure~\ref{fig:pareto}).}
+Table~\ref{tab:ops} benchmarks four operational heuristics against \cdz{}-IBP on converged PPO ($\dt_0/4$, 5 seeds $\times$ 50 ep):
+\emph{Low-Pass} ($\alpha=0.3$) and \emph{Rate-Limit} still switch on $635$--$640/640$ Portfolio steps (Net Ret.\ $-0.141$ and $-0.150$) and collapse Hopper return ($3{,}384\to597$ and $284$) and Pendulum Rate-Limit ($-255\to-1{,}343$).
+\emph{Spend Cap} ($1.5\times$ clean fees) triggers denial-of-service halts: $100\%$ cap hits at $12.5\%$ uptime on Pendulum (return $-255\to-1{,}203$), $80\%$ cap hits on Hopper ($3{,}384\to2{,}506$), and $99.6\%$ cap hits at $48.1\%$ uptime on Market Making, while never firing on Portfolio because clean fees ($0.372$) already sit near attacked fees ($0.380$).
+Validation-\emph{Tuned Dead Band} (no $\eps$) empirically lowers Portfolio fees ($0.085$, Net Ret.\ $+0.131$), \emph{but} has zero formal guarantee and fails completely on Pendulum ($\Delta\TO=592.2$, $730$ switches, $6.06$ fees vs.\ $17.7$ / $35.9$ / $0.48$ for \cdz{}-IBP) and doubles Hopper $\Delta\TO$ ($110.7$ vs.\ $55.3$).
+Sweeping $\mu_a\in[0.005,0.40]$ on Lip.\ ($L=4$) (Figure~\ref{fig:pareto}, \texttt{rebuttal\_pareto.csv}; $800{,}047$ checked switches, $0$ violations) exposes a smooth certified Pareto front: on Portfolio, $\mu_a=0.10$ peaks at Net Ret.\ $+0.069$ ($\text{Fee}_{\mathrm{att}}=0.018$, $23.9$ switches); on Market Making, $\mu_a=0.10$ reaches Net Ret.\ $+11.52$ ($\text{Fee}_{\mathrm{att}}=0.276$, $27.6$ switches), beating uncertified HyRL ($+10.8$) and Tuned DB ($+10.2$); and on Hopper, \cdz{}-IBP strictly dominates Low-Pass and Rate-Limit across the cost--return frontier.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Operational baselines \& uniform noise on converged PPO ($\dt_0/4$, $\eps=0.05$, 5 seeds $\times$ 50 ep; \texttt{rebuttal\_baselines.csv}).} Under \tia{}-PGD except top row (uniform noise). Spend Cap halts early (cap-hit\% / uptime\% in notes).}
+\label{tab:ops}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}l rrr rrr rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Portfolio ($\dt=2^{-6}$)} & \multicolumn{3}{c}{Pendulum ($\dt=0.0125$)} & \multicolumn{3}{c}{Hopper ($\dt=0.008$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Defense / Attack & $\Delta\TO$ & Fee & Net & $\Delta\TO$ & Fee & Ret. & $\Delta\TO$ & Fee & Ret. \\
+\midrule
+Raw (Rand.\ noise) & 0.15 & 0.37 & -0.145 & 147.6 & 1.61 & -247 & 10.6 & 1.67 & 3.05k \\
+Raw (\tia{}-PGD) & 4.10 & 0.38 & -0.152 & 593.0 & 6.06 & -255 & 159.4 & 3.16 & 3.38k \\
+Low-Pass ($\alpha\!=\!0.3$) & 1.11 & 0.35 & -0.141 & 91.2 & 1.06 & -270 & 6.65 & 0.30 & 597 \\
+Rate-Limit & 2.53 & 0.37 & -0.150 & 0.32 & 0.04 & -1343 & 8.22 & 0.27 & 284 \\
+Tuned DB (uncert.) & 1.62 & 0.085 & 0.131 & 592.2 & 6.06 & -255 & 110.7 & 2.15 & 2.76k \\
+Spend Cap ($1.5\times$) & 4.10 & 0.38 & -0.152 & 5.69$^{\ddagger}$ & 0.16$^{\ddagger}$ & -1203$^{\ddagger}$ & 69.5$^{\ddagger}$ & 2.26$^{\ddagger}$ & 2.51k$^{\ddagger}$ \\
+\cdz{}-IBP (PPO, cert.) & 2.05 & 0.107 & 0.115 & 17.7 & 0.48 & -460 & 55.3 & 1.24 & 1.54k \\
+\cdz{}-IBP ($L\!=\!4$, cert.) & 1.15 & 0.119 & 0.024 & -- & -- & -- & 11.9 & 0.60 & 2.25k \\
+\bottomrule
+\multicolumn{10}{@{}l}{\tiny $^{\ddagger}$Spend Cap hit rate / uptime: Pendulum $100\% / 12.5\%$ (DoS collapse); Hopper $80.0\% / 97.4\%$; Portfolio $0\%$ (clean fee $\approx$ cap).}
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+% source: results/rl/pareto_portfolio.csv, pareto_hopper.csv, rebuttal_baselines.csv
+\figPareto
+\caption{\textbf{Certified cost--return Pareto front of \cdz{}-IBP ($\mu_a\in[0.005,0.40]$, Lip.\ $L=4$, 5 seeds $\times$ 50 ep) vs.\ baselines at $\dt_0/4$.} Left: Portfolio attacked net return vs.\ billed fees ($\mu_a=0.10$ peaks at $+0.069$ net return, $0.018$ fees). Right: Hopper attacked task return vs.\ billed fees (\cdz{}-IBP dominates Low-Pass and Rate-Limit while cutting PPO fees $5.3\times$--$31\times$ with $0$ violations across $800{,}047$ checked switches).}
+\label{fig:pareto}
+\end{figure*}
+
+\noindent\textbf{Answer to RQ2:} smooth, hysteresis, and operational baselines fail via fee drain, utility collapse, or DoS halts; \cdz{}-IBP traces a smooth certified Pareto front without freezing.
 
 \subsection{RQ3: global \cdz{} vs.\ local \cdz{}-IBP certificates}
 
-\paragraph{Numerical validation.}
-On the controlled diffusion (Figure~\ref{fig:wrapper}), raw attacked action changes reach $40{,}960$ at $\dt=2^{-12}$; with \cdz{} ($\tau=2L\eps+0.1L$) they drop $99\%$ to $414$ ($227$ clean) and flatten with $1/\dt$, strictly below Theorem~\ref{thm:C}(ii)'s $4{,}400$ bound, at tracking loss $0.048$ vs.\ $0.025$.
-
-\begin{figure}[t]
-\centering
-% source: results/theory/thmA_frequency.csv (src/experiments/theory_validation.py)
-\figWrapper
-\caption{\textbf{With the dead zone, the number of action changes stops growing with frequency.} Same setting as Figure~\ref{fig:frequency}. The bound of Theorem~\ref{thm:C}(ii) (dash-dotted) is independent of $\dt$. Numerical validation.}
-\label{fig:wrapper}
-\end{figure}
+\paragraph{Numerical validation and non-vacuousness.}
+On the controlled diffusion (Figure~\ref{fig:wrapper}, Appendix~\ref{app:exp}), raw attacked action changes reach $40{,}960$ at $\dt=2^{-12}$; with \cdz{} ($\tau=2L\eps+0.1L$) they drop $99\%$ to $414$ ($227$ clean) and flatten with $1/\dt$, strictly below Theorem~\ref{thm:C}(ii)'s $4{,}400$ bound (non-vacuous for $1/\dt\ge 512$, $N\in[5{,}120,40{,}960]$), at tracking loss $0.048$ vs.\ $0.025$.
 
 \paragraph{RL certificate audit: global \cdz{} vs.\ local \cdz{}-IBP.}
-Across all $120/120$ stateless global-\cdz{} cells (\texttt{results/rl/rq3\_certificate.csv}), Theorem~\ref{thm:C} holds with \textbf{zero violations} (maximum switch-to-bound ratio $0.190\le1.0$); the remaining $40/40$ state-dependent \cdz{} on \iappo{}+adv.\ cells also keep switch ratio $0.00$ but are flagged as uncertified under Theorem~\ref{thm:C}'s stateless premise.
-However, for unconstrained PPO the layer-product bound reaches $\hat L\in[21.6,327.4]$ at $\dt_0/16$ ($\tau\in[4.3,65.5]$, and up to $\hat L=465.0$, $\tau=93.0$ across all intervals), freezing the controller ($\mathrm{SW}=1.0$) and degrading clean return on Hopper ($955\to40.3$) and Market Making ($-5.61\to-256$).
-\cdz{}-IBP (Propositions~\ref{prop:ibp}--\ref{prop:ibp_impulse}, $\mu_a=0.02$, \texttt{results/rl/cdz\_ibp\_summary.csv}) resolves this trade-off while separating level and impulse guarantees:
-\begin{itemize}
-\item \emph{Zero violations across $1.12\times10^6$ level switches and $1.49\times10^6$ impulse steps}: verifying Proposition~\ref{prop:ibp}(i) pathwise across the $24$ 5-seed level configurations ($4$ environments $\times$ $2$ frequencies $\times$ $3$ bases), all $1{,}119{,}747$ post-initial switches satisfied $\norm{\pi(x_{k_{j+1}})-\pi(x_{k_j})}_1>\mu_a$ (\textbf{$0$ violations}); on the $6$ two-sided Inventory impulse configurations, all $1{,}489{,}337$ non-zero orders satisfied Proposition~\ref{prop:ibp_impulse} ($\norm{\pi(x_k)}_1>\mu_a$, \textbf{$0$ violations}).
-\item \emph{Active control, net return, and failure modes}: at $\dt_0/4$ (Table~\ref{tab:main}), \cdz{}-IBP on Lip.\ ($L=4$) keeps Hopper clean return $1{,}867$ (Net Ret.\ $2{,}189$, $\Delta\TO$ cut $93.2\%$ from $161.4$ to $11.0$; $93.3\%$ from $164.9$ on the paired 50-episode IBP rollout; note minor raw Hopper PPO variation across \texttt{rq1} $66.4$, \texttt{rq2} $68.5$, and 50-ep IBP $71.0$ at $\dt_0/16$), Market Making clean return $+2.46$ ($+3.74$ on PPO), and Portfolio $+0.135$ ($+0.195$ clean / $+0.093$ net on PPO). Honestly noting limits: on undertrained Portfolio PPO at $\dt_0/16$ (Table~\ref{tab:dt16}), \cdz{}-IBP cuts $\Delta\TO$ by only $5.6\%$ ($3.05\to2.88$) while $\Delta\text{Fee}$ rises $6.4\times$ ($1.24\times10^{-3}\to8.24\times10^{-3}$, though $\text{Fee}_{\mathrm{att}}$ still falls $0.116\to0.090$), and on two-sided Inventory ($\dt_0/4$) zero-region exclusion slashes $\text{Fee}_{\mathrm{att}}$ ($800\to14.3$--$74.1$) while reducing clean task return ($-0.37\to-64.1$).
-\item \emph{CPU overhead}: on one thread of AMD EPYC~7R13 (\texttt{latency\_benchmark.csv}), median/p95 inference takes $13.3/14.5\,\mu\mathrm{s}$ (raw MLP), $17.7/20.1\,\mu\mathrm{s}$ (global \cdz{}), and $58.4/77.4\,\mu\mathrm{s}$ (\cdz{}-IBP) on Portfolio ($13.5/14.5$, $17.9/21.1$, $59.5/76.7\,\mu\mathrm{s}$ on Hopper), $<3.9\%$ of a $500$\,Hz ($2{,}000\,\mu\mathrm{s}$) step.
-\end{itemize}
+Across all $120/120$ stateless global-\cdz{} cells (\texttt{rq3\_certificate.csv}), Theorem~\ref{thm:C} holds with \textbf{zero violations} (max switch-to-bound ratio $0.190\le1.0$), and pathwise $M_d(x)$ is strictly non-vacuous ($M_d < N$: $11\%$--$95\%$ of $N$, Appendix~\ref{app:exp}); the $40/40$ state-dependent \iappo{}+adv.\ cells keep ratio $0.00$ but are uncertified under Theorem~\ref{thm:C}'s stateless premise.
+Because PPO layer products reach $\hat L\in[21.6,327.4]$ at $\dt_0/16$ (up to $465.0$), global \cdz{} freezes PPO ($\mathrm{SW}=1.0^{\dagger}$) and collapses Hopper ($955\to40.3$) and Market Making ($-5.61\to-256$).
+\cdz{}-IBP (Propositions~\ref{prop:ibp}--\ref{prop:ibp_impulse}) avoids freezing with \textbf{zero violations across $2{,}797{,}569$ level-semantics switches} ($1{,}119{,}747$ RQ3, $530{,}153$ RQ4 within-budget IBP-box \tia{}-Adaptive, $347{,}622$ operational baselines, $800{,}047$ Pareto) and \textbf{$1{,}489{,}337$ impulse-semantics orders}.
+On one AMD EPYC~7R13 CPU thread (\texttt{latency\_benchmark.csv}), median/p95 step latency is $13.3/14.5\,\mu\mathrm{s}$ (raw MLP), $17.7/20.1\,\mu\mathrm{s}$ (\cdz{}), and $58.4/77.4\,\mu\mathrm{s}$ (\cdz{}-IBP) on Portfolio ($59.5/76.7\,\mu\mathrm{s}$ on Hopper), $<3.9\%$ of a $500$\,Hz step.
 
-\noindent\textbf{Answer to RQ3:} global \cdz{} ($120/120$ stateless cells) and \cdz{}-IBP ($1.12\times10^6$ level switches, $1.49\times10^6$ impulse steps) achieve zero violations in $<60\,\mu\mathrm{s}$/step CPU without Lipschitz freezing.
+\noindent\textbf{Answer to RQ3:} global \cdz{} ($120/120$ stateless cells, $M_d<N$) and \cdz{}-IBP ($2.80\times10^6$ level switches, $1.49\times10^6$ impulse orders) achieve zero violations in $<60\,\mu\mathrm{s}$/step CPU without freezing.
 
 \subsection{RQ4: adaptive attacker}
 
-We evaluate white-box \tia{}-Adaptive across $\eps_{\mathrm{att}}/\eps\in[0.5,2.0]$ ($\eps=0.05$) at $\dt_0/4$ against active certified controllers---global \cdz{} on Lip.\ ($L=1$) and \cdz{}-IBP on Lip.\ ($L=4$) using an upgraded IBP-box solver that differentiates directly through $I(\tilde x,\eps)$---and uncertified HyRL (Figure~\ref{fig:adaptive}, \texttt{rq4\_adaptive\_multi.csv}, \texttt{cdz\_ibp\_adaptive.csv}).
+We evaluate white-box \tia{}-Adaptive across $\eps_{\mathrm{att}}/\eps\in[0.5,2.0]$ ($\eps=0.05$) at $\dt_0/4$ against active certified controllers---global \cdz{} on Lip.\ ($L=1$) and \cdz{}-IBP on Lip.\ ($L=4$) with an IBP-box solver differentiating through $I(\tilde x,\eps)$---and uncertified HyRL (Figure~\ref{fig:adaptive}, \texttt{rq4\_adaptive\_multi.csv}, \texttt{cdz\_ibp\_adaptive.csv}).
 
 \begin{figure*}[t]
 \centering
@@ -124,55 +156,45 @@ We evaluate white-box \tia{}-Adaptive across $\eps_{\mathrm{att}}/\eps\in[0.5,2.
 \label{fig:adaptive}
 \end{figure*}
 
-Unlike frozen PPO wrappers, \cdz{} on Lip.\ ($L=1$) switches actively ($2.0$ Portfolio, $1.2$ Hopper, $5.0$ Pendulum) with switch ratios $0.002$--$0.007\le1$ and $\Delta\TO\le0.014$ (Portfolio Ret.\ $+0.012\to+0.013$, Hopper $94.5\to95.1$).
-Against our upgraded white-box IBP-box \tia{}-Adaptive, \cdz{}-IBP on Lip.\ ($L=4$) stays active ($172$--$214$ switches) with \textbf{zero violations across all $530{,}153$ within-budget switches} ($\eps_{\mathrm{att}}\le\eps$ across Portfolio, Market Making, Pendulum, Hopper) while preserving return (Hopper $1{,}913\to2{,}211$, Market Making $+3.12\to+3.10$, Portfolio $+0.140\to+0.141$, Pendulum $-1{,}089\to-1{,}072$).
-Once $\eps_{\mathrm{att}}>\eps$, violations appear sharply at the boundary: Portfolio jumps from $0$ at $1.0\eps$ to $374$, $1{,}975$, and $5{,}917$ at $1.25\eps$, $1.5\eps$, and $2.0\eps$ (Hopper $700$, Pendulum $687$ at $2.0\eps$), whereas uncertified HyRL exceeds the bound by $44.2\times$--$48.3\times$ on Pendulum and inflates Hopper $\Delta\TO$ to $184.6$ ($482.5$ switches).
+Active \cdz{} on Lip.\ ($L=1$) switches ($2.0$ Portfolio, $1.2$ Hopper, $5.0$ Pendulum) with switch ratios $0.002$--$0.007\le1$ and $\Delta\TO\le0.014$.
+Against white-box IBP-box \tia{}-Adaptive, \cdz{}-IBP on Lip.\ ($L=4$) stays active ($172$--$214$ switches) with \textbf{zero violations across all $530{,}153$ within-budget switches} ($\eps_{\mathrm{att}}\le\eps$ across Portfolio, Market Making, Pendulum, Hopper) while preserving return (Hopper $1{,}913\to2{,}211$, Market Making $+3.12\to+3.10$, Portfolio $+0.140\to+0.141$, Pendulum $-1{,}089\to-1{,}072$).
+Once $\eps_{\mathrm{att}}>\eps$, violations appear sharply: Portfolio jumps from $0$ at $1.0\eps$ to $374$, $1{,}975$, and $5{,}917$ at $1.25\eps$, $1.5\eps$, and $2.0\eps$ (Hopper $700$, Pendulum $687$ at $2.0\eps$), whereas HyRL exceeds the bound $44.2\times$--$48.3\times$ on Pendulum and inflates Hopper $\Delta\TO$ to $184.6$.
 
-\noindent\textbf{Answer to RQ4:} active \cdz{} and \cdz{}-IBP record zero violations across $530{,}153$ within-budget IBP-adaptive switches while preserving return, and violations emerge sharply for $\eps_{\mathrm{att}}>\eps$.
+\noindent\textbf{Answer to RQ4:} active \cdz{} and \cdz{}-IBP record zero violations across $530{,}153$ within-budget IBP-adaptive switches, with sharp onset for $\eps_{\mathrm{att}}>\eps$.
 
-\subsection{RQ5: ablations and 5-detector detectability}
+\subsection{RQ5: ablations, CUSUM detection, and case study}
 
-Table~\ref{tab:ablation} reports the non-frozen E1 Portfolio component ablation at $\dt_0/4$ ($\dt=2^{-6}$, $\eps=0.05$), and Table~\ref{tab:cusum} (Appendix~\ref{app:exp}) gives the full 5-seed multi-environment detectability audit (\texttt{obs\_detection\_summary.csv}).
+\paragraph{Ablations and 5-detector CUSUM.}
+On converged Portfolio ($\dt_0/4$, Table~\ref{tab:ablation} in Appendix~\ref{app:exp}; no variant freezes), removing \cdz{}-IBP leaves raw Lip.\ ($L=4$) switching on $640/640$ steps (Net Ret.\ $-0.21$), global \cdz{} ($L=4$) drops clean return $85\%$ ($0.14\to0.021$), halving $\mu_a$ raises switches $+51\%$ ($299$, Net Ret.\ $-0.031$), doubling $\mu_a$ halves switches ($99.4$, Net Ret.\ $+0.066$), dropping Lipschitz training raises $\Delta\TO$ $1.80\times$, and using empirical slope removes certification ($72.4$ switches).
+Sensitivity sweeps (Table~\ref{tab:sens}) confirm scaling with $\eps$, stability over $\mu$ and $K$, and invariance over $\eta\in\{0.5\%,1\%,5\%\}$ (because realized reward loss is $\le 0$, leaving $\lambda_k\approx 0$).
+Across five clean-calibrated CUSUM monitors (5\% target FA, Table~\ref{tab:cusum}): \emph{Reward CUSUM} is blind ($0.0\%$--$3.8\%$); \emph{Obs-2ndDiff} catches naive \tia{}-Alt on noise-free Pendulum ($100\%$) and fine-grid Portfolio ($82.4\%$ at $2^{-8}$, though only $29.4\%$ at $2^{-6}$), whereas \tia{}-Rand and \tia{}-PGD evade observation monitors on stochastic Portfolio ($27.4\%/16.8\%$ at $2^{-8}$; $11.2\%/49.2\%$ at $2^{-6}$) and 11D Hopper ($0.0\%$--$14.6\%$, while \emph{Action-change CUSUM} catches $78.8\%$).
+
+\paragraph{End-to-end case study: automated market-making bot.}
+To evaluate end-to-end deployment impact beyond gym benchmarks, we simulate a $400$\,Hz automated market-making bot with Hawkes order arrivals, exchange cancel/replace fees ($0.00035$/requote), proportional slippage ($0.005$), and a daily fee budget ($0.25$) under tick-level feed spoofing ($\eps=0.04$, 5 seeds $\times$ 100 sessions; Table~\ref{tab:casestudy}).
+Both the undefended bot and a validation-tuned dead band ($\tau_{\text{val}}=0.04<2L\eps=0.12$) exhaust the $0.25$ budget in $100\%$ of sessions ($63.2\%$ survival), wiping out net PnL ($0.3232\to0.0034$).
+An operational spend cap ($0.20$) caps fees at $0.1994$ \emph{only by halting trading halfway through the session} ($50.8\%$ survival, $100\%$ cap hit), converting denial-of-wallet into denial-of-service with identical PnL collapse ($0.0035$).
+Our certified dead zone ($\tau=2L\eps+0.04=0.16$) sustains \textbf{$100.0\%$ uptime and $0.0\%$ budget exhaustion}, cuts fees $67\%$ ($0.2494\to0.0824$), and preserves \textbf{$98.1\%$ of clean net PnL} ($0.3174$ vs.\ $0.3235$, $92\times$ higher than all baselines).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Ablation on converged E1 Portfolio} ($\dt=2^{-6}$, $\eps=0.05$, 5 seeds $\times$ 100 ep; source: \texttt{results/rl/ablation.csv}). No variant freezes ($\mathrm{SW}>1$), exposing genuine sensitivity to margin, Lipschitz regularization, and global vs.\ local bounds.}
-\label{tab:ablation}
+\caption{\textbf{End-to-end automated market-making bot case study} ($400$\,Hz Hawkes flow, daily fee cap $0.25$, feed spoof $\eps=0.04$, 5 seeds $\times$ 100 sessions; \texttt{rebuttal\_casestudy\_mm.csv}).}
+\label{tab:casestudy}
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{2.4pt}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}l rrrrr@{}}
 \toprule
-Variant & $\Delta\TO\downarrow$ & $\mathrm{SW}_{\mathrm{att}}\downarrow$ & $\text{Fee}_{\mathrm{att}}\downarrow$ & Clean Ret. & Net Ret.$\uparrow$ \\
+Bot Configuration (Attacked) & Fees$\downarrow$ & Net PnL$\uparrow$ & TO$\downarrow$ & Survival$\uparrow$ & Exhaust$\downarrow$ \\
 \midrule
-PPO (\tia{}-PGD / unconst.) & 4.02$\pm$1.28 & 633$\pm$12 & 0.38$\pm$0.02 & 0.21$\pm$0.04 & -0.17$\pm$0.03 \\
-PPO (\tia{}-Alt, black box) & 0.56$\pm$0.20 & 633$\pm$11 & 0.37$\pm$0.02 & 0.21$\pm$0.04 & -0.16$\pm$0.03 \\
-Raw \iappo{} / \iappo{}+adv.\ (uncert.) & 0.14 / 0.25 & 14.7 / 7.6 & 0.013 / 0.011 & -0.094 / 0.024 & -0.11 / 0.021 \\
-Without wrapper (raw Lip.\ $L\!=\!4$) & 1.87$\pm$0.56 & 640$\pm$0 & 0.35$\pm$0.01 & 0.14$\pm$0.04 & -0.21$\pm$0.03 \\
+Clean reference (all bots) & 0.0768 & 0.3232 & 11.06 & 100.0\% & 0.0\% \\
 \midrule
-Full defense (\cdz{}-IBP on Lip.\ $L\!=\!4$) & 1.11$\pm$0.57 & 198$\pm$60 & 0.12$\pm$0.04 & 0.14$\pm$0.04 & 0.021$\pm$0.020 \\
-\quad without IBP (global \cdz{} $L\!=\!4$) & 0.036$\pm$0.034 & 2.75$\pm$1.67 & 0.002$\pm$0.002 & 0.021$\pm$0.022 & 0.022$\pm$0.022 \\
-\quad without Lip.\ (\cdz{}-IBP on PPO) & 2.00$\pm$0.81 & 139$\pm$44 & 0.11$\pm$0.03 & 0.20$\pm$0.04 & \textbf{0.095$\pm$0.027} \\
-\quad margin $\mu_a/2=0.01$ & 1.49$\pm$0.61 & 299$\pm$75 & 0.17$\pm$0.04 & 0.14$\pm$0.04 & -0.031$\pm$0.033 \\
-\quad margin $2\mu_a=0.04$ & 0.66$\pm$0.44 & 99.4$\pm$41.1 & 0.064$\pm$0.028 & 0.13$\pm$0.05 & 0.066$\pm$0.020 \\
-\quad global \cdz{} on Lip.\ ($L\!=\!1$) & \textbf{0.010$\pm$0.013} & \textbf{2.06$\pm$1.41} & \textbf{0.001$\pm$0.001} & 0.010$\pm$0.011 & 0.008$\pm$0.010 \\
-\quad empirical slope (CDZ on PPO, uncert.) & 1.16$\pm$0.46 & 72.4$\pm$26.0 & 0.062$\pm$0.022 & 0.18$\pm$0.04 & 0.12$\pm$0.04 \\
+Undefended quoting bot & 0.2494 & 0.0034 & 32.18 & 63.2\% & 100.0\% \\
+Tuned dead band ($\tau\!=\!0.04$) & 0.2494 & 0.0034 & 32.18 & 63.2\% & 100.0\% \\
+Operational spend cap ($0.20$) & 0.1994 & 0.0035 & 25.67 & 50.8\% & 100.0\% \\
+\textbf{Certified dead zone ($\tau\!=\!0.16$)} & \textbf{0.0824} & \textbf{0.3174} & \textbf{12.50} & \textbf{100.0\%} & \textbf{0.0\%} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\paragraph{Ablations and sensitivities.}
-At $\dt_0/4$, every component contributes without wrapper freezing: removing \cdz{}-IBP leaves raw Lip.\ ($L=4$) switching on all $640/640$ steps (Net Ret.\ $-0.21$), while global \cdz{} ($L=4$) drops switches to $2.75$ and cuts clean return $85\%$ ($0.14\to0.021$).
-Halving the IBP margin ($\mu_a=0.01$) raises switches $+51\%$ ($299$, Net Ret.\ $-0.031$), doubling it ($\mu_a=0.04$) halves switches ($99.4$, Net Ret.\ $+0.066$), dropping Lipschitz training raises PPO $\Delta\TO$ $1.80\times$ ($2.00$), and replacing $\hat L$ with empirical slope leaves an uncertified wrapper with $72.4$ switches ($116\times$ higher $\Delta\TO$ than global \cdz{}, and $4.90$ / $\mathrm{SW}=112$ at $\dt_0/16$).
-Four sensitivity sweeps (Table~\ref{tab:sens}, Appendix~\ref{app:exp}) confirm invariance across $\eta\in\{0.5\%,1\%,5\%\}$, $\mu\in\{0.05,0.10,0.20\}$, and $K\in\{0,0.0005,0.002\}$.
-
-\paragraph{Reward, action-change, and observation-stream CUSUM.}
-We calibrate five CUSUM monitors on clean rollouts at $5\%$ false alarm---\emph{Reward}, \emph{Action-change}, \emph{Obs-Diff} ($\norm{\Delta\tilde x_k}_\infty$), \emph{Obs-2ndDiff} ($\norm{\Delta^2\tilde x_k}_\infty$), and \emph{Obs-AntiCorr} ($-\langle\Delta\tilde x_k,\Delta\tilde x_{k-1}\rangle$)---against \tia{}-Alt, \tia{}-PGD, and \tia{}-Rand across Portfolio, Pendulum, and Hopper (Table~\ref{tab:cusum}):
-\emph{Reward CUSUM} is blind across all tasks ($0.0\%$--$3.8\%$ hit rate).
-\emph{Observation monitors} catch naive square waves in low-noise settings: on noise-free Pendulum ($\dt=0.0125$) they catch \tia{}-Alt/\tia{}-PGD at $100\%$ in $3$--$5$ steps, and on Portfolio ($\dt=2^{-8}$) \emph{Obs-2ndDiff} catches \tia{}-Alt at $82.4\%$ (delay $505/1{,}280$).
-However, \emph{\tia{}-Rand and \tia{}-PGD evade observation monitors} on stochastic and high-dimensional tasks: on Portfolio ($\dt=2^{-8}$), \tia{}-Rand keeps $86\%$ of \tia{}-Alt's turnover ($\Delta\TO=0.93$) while dropping \emph{Obs-2ndDiff} to $27.4\%$ (\emph{Obs-Diff} $5.6\%$), and \tia{}-PGD inflicts $3\times$ higher turnover ($\Delta\TO=3.15$) at only $16.8\%$ \emph{Obs-2ndDiff} detection; on 11D Hopper ($\dt=0.008$, $\Delta\TO=162.6$), all three observation monitors fail ($0.0\%$--$14.6\%$), whereas \emph{Action-change CUSUM} detects $78.8\%$ (delay $137$).
-
-\noindent\textbf{Answer to RQ5:} every wrapper/margin/Lipschitz component is verified on active runs without freezing, and \tia{}-Rand/\tia{}-PGD evade observation and reward CUSUM monitors, requiring certified action-side defense.
-
-\paragraph{Independent PyTorch cross-validation (v2 suite).}
-Appendix~\ref{app:v2} reports a standalone 5-seed PyTorch/NumPy cross-validation ($\ell_2$-normed \cdz{}, \texttt{MultiActuator3D}, calibrated \iappo{}, Hopper at $[50,100,125,250]$\,Hz, Market Making $100\%$ survival, Exp~5 stealth detection), confirming our scaling, dead-zone, and evasion trends (Table~\ref{tab:v2}, Figures~\ref{fig:v2_port}--\ref{fig:v2_stealth}).
+\paragraph{Independent PyTorch cross-validation.}
+Appendix~\ref{app:v2} reports a standalone 5-seed PyTorch/NumPy cross-validation ($\ell_2$-\cdz{}, \texttt{MultiActuator3D}, calibrated \iappo{}, Hopper $50$--$250$\,Hz, Exp~1--5; Table~\ref{tab:v2}, Figures~\ref{fig:v2_port}--\ref{fig:v2_stealth}), confirming our scaling, band-widening, and evasion trends.

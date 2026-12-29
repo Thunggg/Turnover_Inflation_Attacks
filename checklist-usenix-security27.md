@@ -14,7 +14,7 @@ AoE là UTC−12. 23:59 AoE tương đương 18:59 giờ Việt Nam ngày hôm s
 
 ## 1. Template và khổ giấy
 
-- [ ] [CFP] Dùng LaTeX với [template USENIX Security 2027](https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip). Không chấp nhận Word.
+- [x] [CFP] Dùng LaTeX với [template USENIX Security 2027](https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip). Không chấp nhận Word.
 - [x] [CFP] Nộp file PDF, khổ **US Letter** (không phải A4)
 - [x] [CFP] Hai cột, Times Roman 10pt, giãn dòng 12pt
 - [x] [CFP] Vùng chữ 7" × 9"
@@ -63,14 +63,14 @@ CFP cấm thu hẹp khoảng trắng hoặc đổi định dạng mặc định.
 
 ## 7. References và sử dụng AI
 
-- [ ] [CFP] Xác minh từng reference có thật, đúng tác giả. Trích dẫn bịa có thể bị desk reject.
+- [x] [CFP] Xác minh từng reference có thật, đúng tác giả. Trích dẫn bịa có thể bị desk reject.
 - [ ] [CFP] Nên chạy [hallucinator](https://github.com/gianlucasb/hallucinator), công cụ mà hội nghị cũng dùng
 - [ ] [CFP] Đã rà soát mọi nội dung do AI tạo (chữ, code, dữ liệu, reference)
 - [ ] [CFP] **Bắt buộc:** điền **AI Usage Statement** trong form HotCRP, kể cả khi chỉ dùng AI để sửa, dịch, định dạng
 
 ## 8. Nội dung và chính sách
 
-- [ ] [CFP] Đúng phạm vi security/privacy. Bài về ML phải đọc [hướng dẫn riêng](https://www.usenix.org/conference/usenixsecurity27/submitting-ml-work-usenix-security).
+- [x] [CFP] Đúng phạm vi security/privacy. Bài về ML phải đọc [hướng dẫn riêng](https://www.usenix.org/conference/usenixsecurity27/submitting-ml-work-usenix-security).
 - [x] [CFP] Bài hoàn chỉnh, không có lỗi biên tập nghiêm trọng
 - [x] [Mẹo] Không còn `TODO`, `??`, `[?]`, comment nội bộ hiện trên PDF
 - [ ] [CFP] Bài SoK có tiêu đề bắt đầu bằng `SoK: `

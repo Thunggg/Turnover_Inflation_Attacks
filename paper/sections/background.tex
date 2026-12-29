@@ -22,13 +22,9 @@ RL behaviour also depends on $\dt$: value-based methods degrade as $\dt\to0$~\ci
 We keep $\dt$ explicit throughout and ask how each quantity scales with the frequency $1/\dt$.
 
 \paragraph{RL policies.}
-We study policies trained with PPO~\cite{schulman2017ppo}.
-A Gaussian PPO policy samples a fresh action at every step and therefore changes its action at every step even without an adversary~\cite{raffin2022gsde}.
-Following the plan of this work, all evaluations use the deterministic mean $\pi:\R^n\to\R^m$, and we always report \emph{attack-induced} quantities, the attacked value minus the clean value, next to the raw ones.
+We study PPO policies~\cite{schulman2017ppo}.
+Because stochastic Gaussian sampling changes actions every step even cleanly~\cite{raffin2022gsde}, all evaluations use the deterministic mean $\pi:\R^n\to\R^m$ and report \emph{attack-induced} differences alongside raw totals.
 
 \paragraph{Observation attacks and smooth-policy defenses.}
-In the state-adversarial MDP~\cite{zhang2020samdp} an adversary replaces the observation $x_k$ by $\tilde x_k$ in a ball around it; the plant is untouched.
-Attacks use gradient steps on the policy or critic~\cite{huang2017adversarial,pattanaik2018robust,madry2018towards} or a learned adversary~\cite{zhang2021optimal,sun2022strongest}.
-SA-PPO regularises the policy so that $\pi(\tilde x)$ stays close to $\pi(x)$ within the ball~\cite{zhang2020samdp}; related approaches smooth the policy~\cite{shen2020smooth}, constrain its Lipschitz constant~\cite{barbara2024lipschitz,kobayashi2022l2c2,song2023lipsnet} or certify return under bounded perturbations~\cite{lutjens2019carrl,everett2022certifiable,wu2022crop,kumar2022policy,wang2025camp}.
-All of these control a per-step deviation.
-HyRL adds hysteresis switching between two learned policies to avoid chattering near critical points under small measurement noise~\cite{depriester2022hyrl}; it does not consider an adversary and does not bound the number of switches.
+In state-adversarial MDPs~\cite{zhang2020samdp} an adversary shifts $x_k$ to $\tilde x_k$ inside an $\ell_p$ ball using policy/critic gradients~\cite{huang2017adversarial,pattanaik2018robust,madry2018towards} or learned adversaries~\cite{zhang2021optimal,sun2022strongest}.
+SA-PPO~\cite{zhang2020samdp}, smooth/Lipschitz policies~\cite{shen2020smooth,barbara2024lipschitz,kobayashi2022l2c2,song2023lipsnet}, and return certificates~\cite{lutjens2019carrl,everett2022certifiable,wu2022crop,kumar2022policy,wang2025camp} control per-step action drift, while HyRL~\cite{depriester2022hyrl} adds noise-sized hysteresis without an adversarial switch bound.

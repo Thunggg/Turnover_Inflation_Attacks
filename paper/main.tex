@@ -1,5 +1,5 @@
 \documentclass[letterpaper,twocolumn,10pt]{article}
-\usepackage{usenix-2020-09}
+\usepackage{usenix}
 \usepackage{amsmath,amssymb,amsthm,mathtools,bm}
 \usepackage{booktabs,multirow}
 \usepackage{placeins}
@@ -56,13 +56,16 @@
 \input{sections/discussion}
 \input{sections/related_work}
 \input{sections/conclusion}
+
+\clearpage
+\appendix
 \input{sections/ethics}
 \input{sections/open_science}
 
-\bibliographystyle{plain}
+\bibliographystyle{plainurl}
 \bibliography{references_verified}
 
-\appendix
+\clearpage
 \input{appendix/proofs}
 \input{appendix/additional_experiments}
 \input{appendix/implementation_details}
