@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 EXCLUDE_DIRS = {"_backup", "_paper_src", ".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
                 "dist", "build", ".venv", "venv", ".ipynb_checkpoints", ".tox", "paper_AI", "review", "audits"}
 EXCLUDE_FILES = {"checklist-usenix-security27.md", "excution-checklist.md"}
-EXCLUDE_SUFFIX = {".pyc", ".pyo", ".ipynb", ".egg-info", ".zip", ".pt", ".pkl", ".npz"}
+EXCLUDE_SUFFIX = {".pyc", ".pyo", ".ipynb", ".egg-info", ".zip", ".pt", ".pkl", ".npz",
+                  ".fdb_latexmk", ".fls", ".synctex.gz", ".aux", ".log", ".out", ".bbl", ".blg", ".toc"}
 TEXT_SUFFIX = {".py", ".md", ".yaml", ".yml", ".toml", ".txt", ".cfg", ".sh", ".csv", ".json", ".tex", ".cff", ""}
 IDENTIFYING = [
     re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),          # e-mail addresses
