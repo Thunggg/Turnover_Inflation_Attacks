@@ -1,16 +1,15 @@
 \section{Motivating Study}
 \label{sec:motivation}
 
-Before any learning is involved, a ten-line simulation illustrates the effect.
-We take $dx_t=-\mathrm{clip}(x_t,-2,2)\,dt+dW_t$ with linear policy $\pi(x)=Lx$ ($L=1$), black-box attack $\delta_k=(-1)^k\eps$ ($\eps=0.05$, $\approx 7\%$ of stationary std), and sweep $\dt\in[2^{-12},2^{-1}]$ on $T=10$ (5 seeds $\times$ 300 paths).
+Before any learning is involved, a ten-line simulation illustrates the scaling.
+We first evaluate an open-loop tracking illustration, $dx_t=-\mathrm{clip}(x_t,-2,2)\,dt+dW_t$ with linear map $\pi(x)=Lx$ ($L=1$), black-box attack $\delta_k=(-1)^k\eps$ ($\eps=0.05$, $\approx 7\%$ of stationary std), and $\dt\in[2^{-12},2^{-1}]$ on $T=10$ (5 seeds $\times$ 300 paths; Figure~\ref{fig:frequency}).
 
 \begin{figure}[t]
 \centering
-% source: results/theory/thmA_frequency.csv (src/experiments/theory_validation.py)
 \figFrequency
-\caption{\textbf{Attacked turnover grows like $1/\dt$; clean turnover grows like $1/\sqrt{\dt}$; a dead zone removes the attack scaling.} Linear policy on a controlled diffusion, $\eps=0.05$, $T=10$; 5 seeds (std $<0.3$). Dash-dotted: Theorem~\ref{thm:A} lower bound.}
+\caption{\textbf{Attacked turnover grows like $1/\dt$; clean turnover grows like $1/\sqrt{\dt}$; a dead zone removes the attack scaling.} Open-loop linear map on a diffusion, $\eps=0.05$, $T=10$; 5 seeds (std $<0.3$). Dash-dotted: Theorem~\ref{thm:A} lower bound.}
 \label{fig:frequency}
 \end{figure}
 
-Figure~\ref{fig:frequency} shows three regimes: at low frequency ($\dt=1/2$) natural drift dominates ($12.96$ vs.\ $12.85$); once $\sqrt{\dt}<\eps$, attacked turnover follows $2L\eps T/\dt$, reaching $4{,}096$ vs.\ $511$ clean ($8.0\times$) at $\dt=2^{-12}$ while tracking loss $\int_0^T(a_t-\pi(x_t))^2dt$ stays constant at $(L\eps)^2T=0.025$.
-Adding a dead zone ($\tau=2L\eps+0.1L$) cuts attacked turnover $46\times$ to $88$ (below raw clean turnover) at tracking loss $0.048$.
+Figure~\ref{fig:frequency} shows three regimes: at low frequency ($\dt=1/2$) natural drift dominates ($12.96$ vs.\ $12.85$); once $\sqrt{\dt}<\eps$, attacked turnover follows $2L\eps T/\dt$, reaching $4{,}096$ vs.\ $511$ clean ($8.0\times$) at $\dt=2^{-12}$ while tracking loss stays constant at $(L\eps)^2T=0.025$, and a dead zone ($\tau=2L\eps+0.1L$) cuts it $46\times$ to $88$ (loss $0.048$).
+Closing the loop with feedback dynamics $dx_t=(-0.5x_t-a_k)\,dt+dW_t$ ($a_k=\mathrm{clip}(\pi(\tilde x_k),-2,2)$, 5 seeds $\times$ 200 paths) reproduces the exact same numbers: at $1/\dt=4{,}096$, turnover jumps $8.02\times$ ($510.5\to 4{,}094.4$) while closed-loop LQR cost $\int_0^T(x_t^2+0.1a_t^2)\,dt$ rises by only $0.07\%$ ($3.584\to 3.587$), and \cdz{} cuts attacked turnover $46\times$ to $88.5$ ($415.7$ switches, LQR cost $3.595$, $+0.31\%$).

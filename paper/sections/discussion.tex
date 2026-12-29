@@ -2,18 +2,19 @@
 \label{sec:discussion}
 
 \paragraph{What is and is not new.}
-Dead bands and event-triggered updates are classical~\cite{goebel2009hybrid,tabuada2007event,astrom2002comparison}, no-trade bands are standard for transaction costs~\cite{davis1990portfolio}, and attacks on linear event-triggered consensus controllers have been studied~\cite{tatari2022event}. Our contributions are the stealthy RL turnover-inflation objective, the smoothness/band failure laws (Theorems~\ref{thm:A}--\ref{thm:B}), and the certified global and local IBP dead-zone wrappers (Theorem~\ref{thm:C}, Proposition~\ref{prop:ibp}).
+Dead bands and event-triggered updates are classical~\cite{goebel2009hybrid,tabuada2007event,astrom2002comparison}, no-trade bands are standard for transaction costs~\cite{davis1990portfolio}, and trigger-inflation attacks on linear event-triggered control exist~\cite{xu2024scheduler,tatari2022event,kim2025didos}. Our contributions are the stealthy RL switching-cost objective, the smoothness/band failure laws (Theorems~\ref{thm:A}--\ref{thm:B}), and the global/local-IBP dead-zone certificates (Theorem~\ref{thm:C}, Proposition~\ref{prop:ibp}).
 
-\paragraph{Assumptions, scope, and setting $\eps$ in deployment.}
-Assumption~\ref{ass:plant} (It\^o continuity) holds literally on diffusions/ODEs but not across jumps or contacts, though pathwise Theorem~\ref{thm:C}(i) and Proposition~\ref{prop:ibp}(i) require no It\^o assumption.
-Our FQE audit (Table~\ref{tab:a4}) shows $\hat\ell_Q$ is flat on Market Making and Pendulum and bounded/decreasing at fine $\dt$ on Hopper, but grows $14\times$--$15\times$ on Portfolio and two-sided Inventory; hence Assumption~\ref{ass:q} is not universally confirmed by learned critics and stealth is verified directly via clean vs.\ attacked return.
-Theorem~\ref{thm:B} and Proposition~\ref{prop:band} cover 1D reset bands; multi-asset regions remain open.
-In deployment, operators should set $\eps$ from the physical/venue perturbation envelope (e.g., worst-case tick/oracle spoof or sensor error tolerance) and pair \cdz{}-IBP with an action-change/turnover monitor: within $\eps_{\mathrm{att}}\le\eps$ the certificate holds unconditionally, whereas beyond $\eps_{\mathrm{att}}>\eps$ switches spike sharply (RQ4) and trigger the action monitor.
+\paragraph{Assumptions, vacuousness, and setting $\eps$.}
+Assumption~\ref{ass:plant} holds on diffusions/ODEs but not across jumps or contacts, though pathwise Theorem~\ref{thm:C}(i) and Proposition~\ref{prop:ibp}(i) need no It\^o assumption.
+Because $\hat\ell_Q$ grows $14\times$--$15\times$ on Portfolio/two-sided Inventory and $\approx 70\times$ on Hopper (Table~\ref{tab:a4}), we verify stealth directly and enforce a per-step critic veto.
+Global \cdz{} ($d=0.10$) yields non-vacuous $M_d<N$, whereas converting \cdz{}-IBP's $\mu_a=0.02$ to state space via global $L_{\mathrm{glob}}$ yields vacuous bounds ($92.6\%$--$99.9\%$ of $N$); trajectory-local Lipschitz count bounds and multi-asset band thresholds remain open.
+In deployment, operators should set $\eps$ from the physical/venue perturbation envelope and pair \cdz{}-IBP with an action-rate monitor to catch out-of-budget spikes ($\eps_{\mathrm{att}}>\eps$).
 
-\paragraph{Holding cost, freezing, and trade-offs.}
-Holding delays reactions, which can hurt locomotion recovery unless paired with large-deviation safety overrides, and degrades clean return on impulse-style two-sided Inventory ($-0.37\to-54.4$ to $-64.1$), where band widening ($w+2\eps$, Proposition~\ref{prop:band}, Appendix~\ref{app:v2}) is preferred.
-Global \cdz{} freezes unconstrained PPO ($\hat L$ up to $465.0$, $\mathrm{SW}=1.0^{\dagger}$); we flag all frozen cells and centre our defense on \cdz{}-IBP, which traces a tunable Pareto front via $\mu_a$ with $0$ violations.
-Limits: on undertrained $\dt_0/16$ Portfolio PPO \cdz{}-IBP cuts $\Delta\TO$ by only $5.6\%$ (though $\text{Fee}_{\mathrm{att}}$ drops $0.116\to 0.090$), and tighter relaxations (CROWN/LipSDP) plus stateless gated target heads remain open.
+\paragraph{Utility costs, freezing, and system scope.}
+Holding actions incurs real utility costs: \cdz{}-IBP drops Hopper $L=4$ return ($2.85\mathrm{k}\to 1.87\mathrm{k}$ clean, $2.97\mathrm{k}\to 2.19\mathrm{k}$ attacked), Pendulum PPO ($-227\to -648$ clean), and two-sided Inventory ($-0.37\to -54.4$ to $-64.1$, where band widening $w+2\eps$ is preferred).
+Under nominal $1:1$ $\text{Net}=G-\text{Fee}$ weighting, small locomotion fee savings do not offset holding loss unless wear or hard rate caps dominate; conversely, on quiet-when-clean financial RL and real Binance 1s \texttt{BTCUSDT} ticks, certified dead zones strictly improve net PnL.
+Global \cdz{} freezes unconstrained PPO ($\mathrm{SW}=1.0^{\dagger}$); we exclude frozen cells.
+While Binance 1s replay tests real market microstructure, our RL benchmarks remain simulated; live exchange execution, physical actuator hardware, and stronger Lipschitz locomotion training remain future work.
 
-\paragraph{Input filtering vs.\ action-side certificates.}
-Second-difference CUSUM catches square-wave \tia{}-Alt on noise-free Pendulum ($100\%$) and fine-grid Portfolio ($82.4\%$ at $2^{-8}$, $29.4\%$ at $2^{-6}$), but \tia{}-Rand and \tia{}-PGD evade observation monitors on stochastic Portfolio ($11.2\%$--$49.2\%$) and 11D Hopper ($0\%$--$14.6\%$), making input filtering defense-in-depth rather than a substitute for action-side certification.
+\paragraph{Input vs.\ action-rate monitoring.}
+Observation-stream CUSUM catches naive \tia{}-Alt on noise-free Pendulum ($100\%$) and fine-grid Portfolio ($82.4\%$ at $2^{-8}$, $29.4\%$ at $2^{-6}$) but misses \tia{}-Rand/\tia{}-PGD on stochastic Portfolio and 11D Hopper. Action-rate CUSUM catches aggressive attacks on smooth tasks ($97\%$--$100\%$) yet still allows low-and-slow throttled inflation ($+12\%$--$+14\%$ fees on Hopper at $32\%$--$47\%$ hit rate) and cannot prevent drain without risking DoS halts.

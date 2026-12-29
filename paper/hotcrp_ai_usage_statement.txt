@@ -1,0 +1,9 @@
+AI Usage Statement (for USENIX Security '27 HotCRP Submission Form)
+==================================================================
+
+We used AI coding and writing assistants (large language models) solely as auxiliary productivity tools during this project, specifically for:
+1. Implementation & Experiment Engineering: Assisting with Python boilerplate, experiment orchestration scripts, parallel execution harnesses, LaTeX table/PGFPlots formatting, and debugging of simulation/evaluation pipelines.
+2. Manuscript Polishing: Assisting with grammar checking, conciseness editing, and LaTeX layout refinement.
+3. Pre-Submission Diagnostic Feedback: Using simulated AI pre-submission reviews to identify evaluation gaps, verify arithmetic consistency, and tighten overbroad claims before final human verification.
+
+All core research ideas, threat modeling, mathematical theorems and proofs, experimental design, and scientific interpretations were directed, audited, and verified by the human authors. Every reported numerical result, table, and figure is generated directly from executed 5-seed simulation runs (plus cached real Binance public 1-second BTCUSDT market data) and logged CSV outputs in the released artifact repository (zero fabricated or AI-generated experimental data). Every single bibliographic reference (96 entries in references_verified.bib) was programmatically verified against the official arXiv API and Crossref DOI database for existence, exact title, and exact authorship, and manually reviewed by the authors. The authors take full responsibility for all content, code, data, and claims in this submission.

@@ -27,10 +27,10 @@ At step $k$ the attacker solves
 by projected gradient ascent with signed steps~\cite{madry2018towards}. The first term is the switching cost of the proposed action and the second a proxy for the loss of task reward. Here $c(u)=\kappa\norm{u}+K\,s_\rho(\norm{u})$ and $s_\rho$ is a smooth surrogate of the indicator $\1\{u\ne0\}$ (for gated policies, the gate logit).
 The multiplier $\lambda_k$ is updated by dual ascent on a running estimate of the reward loss against the budget $\eta$, so the attack spends its perturbation where turnover is cheap in reward.
 We use four variants.
-\tia{}-Alt is the black-box attack $\delta_k=(-1)^k\eps v$ along a sensitive direction $v$; it needs no gradients and is the attack analysed in Theorem~\ref{thm:A}.
+\tia{}-Alt is the black-box attack $\delta_k=(-1)^k\eps v$ along an externally attackable coordinate $v$ (e.g., the market signal or dominant physical sensor, known from domain structure or a single finite-difference probe); it needs no gradients and is the attack analysed in Theorem~\ref{thm:A}.
 \tia{}-Rand replaces $(-1)^k$ by i.i.d.\ Rademacher signs $s_k\in\{-1,+1\}$, giving a flat white-noise spectrum (zero lag-1 autocorrelation) that evades alternating-sign observation monitors while still flipping sign on half of all steps.
 \tia{}-PGD is~\eqref{eq:pgd}.
-\tia{}-Adaptive knows the wrapper: it replaces the switching term by $\norm{\pi(x_k+\delta)-\bar a_{k-1}}-\tau$, to push the proposed change over the threshold, and plans over a short horizon so that it can first move the held action to a favourable point.
+\tia{}-Adaptive knows the wrapper: for threshold wrappers (\cdz{}, dead bands, HyRL), it generates candidates via signed coordinate search and 10-step PGD maximising $\norm{\pi(x_k+\delta)-\bar a_{k-1}}_1$, then selects the candidate via a 2-step lookahead recursion maximising the switch indicator $\1\{\norm{\pi(\tilde x_k)-\bar a_{k-1}}_1>\tau\}+10^{-3}\norm{\pi(\tilde x_k)-\bar a_{k-1}}_1$ plus next-step switches; for \cdz{}-IBP, it runs analytical backward IBP-box PGD maximising box separation $\mathrm{gap}(I(\tilde x_k,\eps),I_{\mathrm{held}})$ paired with 2-step lookahead over $\1\{\mathrm{gap}>\mu_a\}$.
 
 \subsection{Step 2: impulse-aware PPO}
 \label{sec:iappo}

@@ -1,13 +1,13 @@
 \section{Implementation Details}
 \label{app:impl}
 
-\paragraph{Environments.}
-E1: log-price with Ornstein--Uhlenbeck expected return; obs.\ (return signal, weight); action target weight in $[-1,1]$; reward is risk-adjusted wealth change minus fees ($\kappa=0.002$, default $K=0.0005$, $\dt_0=0.0625$).
+\paragraph{Environments and reward accounting.}
+E1: log-price with Ornstein--Uhlenbeck expected return; obs.\ (return signal, weight), only return signal attackable; action target weight in $[-1,1]$; logged task reward $r_k$ is risk-adjusted wealth change (excluding fees), PPO training reward is $r_k-\text{fee}_k$, and Net Return in all tables is undiscounted $G-\text{Fee}$ (zero double-counting; discounted $G$ is also logged; $\kappa=0.002$, default $K=0.0005$, $\dt_0=0.0625$).
 E2: gamma-distributed demand increments (mean/variance $\propto\dt$); obs.\ inventory; action signed/unsigned order; costs: holding, backlog, fixed order ($\dt_0=0.25$).
 E3: Brownian mid-price, exponential arrival intensity~\cite{avellaneda2008high}; obs.\ (mid-price change, inventory, fee budget); action (bid, ask offset); re-quote counts changes in either ($\dt_0=0.0625$).
 E4: \texttt{Pendulum-v1} ($\dt_0=0.05$) and MuJoCo \texttt{Hopper-v5} ($\dt_0=0.032$) with frame skip setting $\dt$.
 
-\paragraph{Hyperparameters (executed).}
+\paragraph{Hyperparameters.}
 All RL runs use 5 seeds ($0\dots 4$), $10^6$ steps/policy, and $50$--$100$ paired episodes/seed with obs.\ scaled by clean rollout std ($\eps$ in std units).
 PPO: lr $3\cdot10^{-4}$, $2{,}048$ steps/update, batch $64$, $10$ epochs, $\gamma=e^{-\beta\dt}$ ($\beta=0.1$ E2; $1.0$ E1/E3/E4), GAE $\lambda=0.95$, clip $0.2$, $2\times 64$ $\tanh$ MLP.
 FQE critic: $10$ episodes, $20$ iterations.
@@ -16,7 +16,7 @@ FQE critic: $10$ episodes, $20$ iterations.
 Adversarial training: $\alpha_1=1.0$, $\alpha_2=0.1$, $p_{\mathrm{att}}=0.5$, $\eps_{\mathrm{train}}=0.05$; SA-PPO $\alpha_1=1.0$; Lipschitz PPO $L\in\{1.0,4.0\}$; HyRL $k_{\mathrm{noise}}=2.0$; \cdz{} $\mu=0.1$; \cdz{}-IBP $\mu_a=0.02$.
 
 \paragraph{Software versions and licences.}
-Python~3.12.3, PyTorch~2.16.0+cpu (BSD-3-Clause), Gymnasium~1.4.0 (MIT), Stable-Baselines3~2.9.2 (MIT), MuJoCo~4.2.0 (Apache~2.0), recorded in \texttt{pip\_freeze\_ec2.txt}.
+Python~3.12.3, PyTorch~2.16.0+cpu (BSD-3-Clause), Gymnasium~1.4.0 (MIT), Stable-Baselines3~2.9.2 (MIT), MuJoCo~4.2.0 (Apache~2.0), recorded in the artifact environment manifest.
 
 \paragraph{Compute and runtime.}
-Executed on AWS EC2 \texttt{g6.4xlarge} (AMD EPYC 7R13, 16 vCPUs, 60\,GiB RAM, CPU workers with \texttt{OMP\_NUM\_THREADS=1} and exact float32 NumPy backprop verified bit-identical to PyTorch at $0.00$ max diff): ~52\,h on 16 workers (peak RAM $6.3$\,GiB) across $1{,}040$ trained policies/critics and $4{,}755$ core cells ($951\times 5$), plus $795$ audit/IBP/ablation/CUSUM cells ($150$ Assumption~4, $150$ \cdz{}-IBP, $360$ RQ4 active/IBP-adaptive, $75$ $\dt_0/4$ ablation, and $60$ 5-detector CUSUM; $5{,}550$ total). Single-thread CPU latency (10{,}000 steps) is $13.3$--$13.5\,\mu\mathrm{s}$ (raw MLP), $17.7$--$17.9\,\mu\mathrm{s}$ (global \cdz{}), and $58.4$--$59.5\,\mu\mathrm{s}$ (\cdz{}-IBP).
+Executed on AWS EC2 \texttt{g6.4xlarge} (AMD EPYC 7R13, 16 vCPUs, 60\,GiB RAM, CPU workers with \texttt{OMP\_NUM\_THREADS=1} and exact float32 NumPy backprop verified bit-identical to PyTorch at $0.00$ max diff): ~52\,h on 16 workers (peak RAM $6.3$\,GiB) across $1{,}040$ trained policies/critics and $4{,}755$ core cells ($951\times 5$), plus $795$ audit/IBP/ablation/CUSUM cells ($150$ Assumption~4, $150$ \cdz{}-IBP, $360$ RQ4 active/IBP-adaptive, $75$ $\dt_0/4$ ablation, and $60$ 5-detector CUSUM; $5{,}550$ total). Single-thread CPU latency ($10{,}000$ steps) is $13.3$--$13.5\,\mu\mathrm{s}$ median (raw MLP), $17.7$--$17.9\,\mu\mathrm{s}$ median (global \cdz{}), and $58.4$--$59.5\,\mu\mathrm{s}$ median / $76.7$--$77.4\,\mu\mathrm{s}$ p95 (\cdz{}-IBP).

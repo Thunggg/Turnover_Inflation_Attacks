@@ -38,11 +38,11 @@ Assumption~\ref{ass:q} says that holding a slightly different action for a time 
 \paragraph{Scope of Assumptions~\ref{ass:plant}--\ref{ass:q} across environments.}
 Our benchmarks intentionally span both exact and beyond-assumption dynamics:
 (a)~Assumption~\ref{ass:plant} (bounded-increment It\^o state) holds literally on the motivating diffusion and continuous-ODE Pendulum ($\bar\sigma=0$), holds approximately between quotes on Market Making, and is violated by jump or contact transitions in Portfolio weight resets, Inventory impulse orders, and MuJoCo Hopper ground contacts; crucially, our pathwise certificates (Theorem~\ref{thm:C}(i) and Propositions~\ref{prop:ibp}(i)--\ref{prop:ibp_impulse}) require \emph{no} It\^o assumption.
-(b)~Assumption~\ref{ass:q} (uniform $\ell_Q$ across $\dt$) is audited across $150$ FQE critics in Section~\ref{sec:eval} and Table~\ref{tab:a4}: $\hat\ell_Q$ stays flat on Market Making and Pendulum and bounded/decreasing at fine $\dt$ on Hopper, \emph{but grows $14\times$--$15\times$ over the $16\times$ frequency sweep on Portfolio and two-sided Inventory}. Accordingly, we do not treat Assumption~\ref{ass:q} as universally verified by learned critics; we directly verify stealth empirically via clean vs.\ attacked task return in Section~\ref{sec:eval}.
+(b)~Assumption~\ref{ass:q} (uniform $\ell_Q$ across $\dt$) is audited across $150$ FQE critics in Section~\ref{sec:eval} and Table~\ref{tab:a4}: $\hat\ell_Q$ stays flat on Market Making and Pendulum, \emph{but grows $14\times$--$15\times$ on Portfolio and two-sided Inventory and roughly $70\times$ from $\dt_0$ to $\dt_0/16$ on Hopper ($0.92\to 64.6$)}. Accordingly, we do not treat Assumption~\ref{ass:q} as universally verified by learned critics; we directly verify stealth empirically via clean vs.\ attacked task return and enforce a per-step critic veto in Section~\ref{sec:eval}.
 
-\subsection{The smoothness paradox}
+\subsection{Smoothness does not bound turnover}
 
-\begin{theorem}[Smoothness paradox]
+\begin{theorem}[Turnover growth for Lipschitz policies]
 \label{thm:A}
 Let Assumptions~\ref{ass:plant} and~\ref{ass:lip} hold and let the raw policy be executed, $a_k=\pi(\tilde x_k)$.
 \begin{enumerate}
@@ -68,7 +68,7 @@ A policy can meet the budget at a decision interval $\dt\le\dt_0$ only if $\ell 
 
 Regularisation that lowers $L$ lowers the reward bound (iii) and the upper bound (i) in proportion, but to meet a fixed cost budget as $\dt\to0$ the directional gain $\ell p$ must vanish: the policy must stop responding to the state on the region it visits.
 The limitation of the theorem is that Assumption~\ref{ass:mono} is local; a policy can evade the lower bound by being locally constant, which is what band policies and the wrapper do.
-With a fixed cost $K>0$ the situation of smooth policies is worse still, since a strictly monotone policy on a diffusion changes its action at every step even without an attack.
+With a fixed cost $K>0$, a strictly monotone continuous policy on a diffusion already switches at every step cleanly, so fixed-fee inflation is meaningful primarily against cost-aware controllers that are quiet when clean (dead-band or gated policies).
 
 \begin{remark}[Stealthy randomised signs retain the $1/\dt$ rate]
 \label{rem:rand}
@@ -111,14 +111,14 @@ In particular the band $w_{\mathrm{rob}}=w^\star+2\eps$ has clean excess cost at
 Widening the band to $\max(w^\star,2\eps+\mu)$ for a margin $\mu>0$ is covered by the same formula; the clean price is second order in the widening.
 The proposition is stated for the fixed-cost Brownian model; for proportional costs the same argument applies with $w$ the full width of the no-trade interval, and we do not work out the constants.
 
-\begin{proposition}[One-sided bands are immune]
+\begin{proposition}[One-sided bands bound order count]
 \label{prop:onesided}
 Consider an inventory $x_k$ that decreases by non-negative demand increments with cumulative demand $D_T$ on $[0,T]$, and the $(s,S)$ policy that orders $S-\tilde x_k$ whenever $\tilde x_k\le s$.
 For every attack with $\abs{\delta_k}\le\eps$, each order has size at least $S-s$, and the number of orders on $[0,T]$ is at most $\bigl(D_T+(S+\eps-x_0)_+\bigr)/(S-s)$.
 \end{proposition}
 
 The ping-pong of Theorem~\ref{thm:B}(ii) needs interventions in both directions: the adversary alternates between the two triggers.
-When the controller can only push one way and the plant drifts the other way, every intervention must be paid for by real demand, and the attack cannot inflate the fixed-cost bill, although it can still shift the order times and raise holding or backlog cost.
+When the controller can only push one way and the plant drifts the other way, every intervention must be paid for by real demand, so the adversary cannot inflate the order count or fixed-cost bill---though order timing, holding, and backlog costs remain attackable.
 This is why the evaluation uses both a one-sided and a two-sided inventory model.
 
 \subsection{The certified dead zone}

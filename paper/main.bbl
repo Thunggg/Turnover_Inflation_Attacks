@@ -63,6 +63,15 @@ Alvaro~A. C{\'a}rdenas, Saurabh Amin, Zong-Syun Lin, Yu-Lun Huang, Chi-Yen
 \newblock \href {https://doi.org/10.1145/1966913.1966959}
   {\path{doi:10.1145/1966913.1966959}}.
 
+\bibitem{chen2021adversarial}
+Yu-Ying Chen, Chiao-Ting Chen, Chuan-Yun Sang, Yao-Chun Yang, and Szu-Hao
+  Huang.
+\newblock Adversarial attacks against reinforcement learning-based portfolio
+  management strategy.
+\newblock {\em IEEE Access}, 9:50667--50685, 2021.
+\newblock \href {https://doi.org/10.1109/ACCESS.2021.3068768}
+  {\path{doi:10.1109/ACCESS.2021.3068768}}.
+
 \bibitem{constantinides1986capital}
 George~M. Constantinides.
 \newblock Capital market equilibrium with transaction costs.
@@ -116,6 +125,12 @@ Michael Everett, Bj{\"o}rn L{\"u}tjens, and Jonathan~P. How.
   33(9):4184--4198, 2022.
 \newblock \href {https://doi.org/10.1109/tnnls.2021.3056046}
   {\path{doi:10.1109/tnnls.2021.3056046}}.
+
+\bibitem{faghan2020adversarial}
+Yaser Faghan, Nancirose Piazza, Vahid Behzadan, and Ali Fathi.
+\newblock Adversarial attacks on deep algorithmic trading policies.
+\newblock arXiv preprint arXiv:2010.11388, 2020.
+\newblock URL: \url{https://arxiv.org/abs/2010.11388}.
 
 \bibitem{franzmeyer2024illusory}
 Tim Franzmeyer, Stephen McAleer, Jo{\~a}o~F. Henriques, Jakob~N. Foerster,
@@ -243,6 +258,15 @@ Daniel Kelly, Frank~G. Glavin, and Enda Barrett.
 \newblock Article 102843.
 \newblock \href {https://doi.org/10.1016/j.jisa.2021.102843}
   {\path{doi:10.1016/j.jisa.2021.102843}}.
+
+\bibitem{kim2025didos}
+Sangjun Kim, Sanghoon Lee, and Kyung-Joon Park.
+\newblock {DIDoS}: Disturbance-induced denial-of-service attack in networked
+  cyber-physical systems.
+\newblock {\em International Journal of Control, Automation, and Systems},
+  23(11):3257--3267, 2025.
+\newblock \href {https://doi.org/10.1007/s12555-025-0572-x}
+  {\path{doi:10.1007/s12555-025-0572-x}}.
 
 \bibitem{kobayashi2022l2c2}
 Taisuke Kobayashi.
@@ -421,8 +445,11 @@ Seohong Park, Jaekyeom Kim, and Gunhee Kim.
 Aryan Pasikhani, Prosanta Gope, Yang Yang, Shagufta Mehnaz, and Biplab Sikdar.
 \newblock Baiting {AI}: Deceptive adversary against {AI}-protected industrial
   infrastructures.
-\newblock arXiv preprint arXiv:2601.08481, 2026.
-\newblock URL: \url{https://arxiv.org/abs/2601.08481}.
+\newblock {\em IEEE Transactions on Dependable and Secure Computing},
+  23(3):5320--5338, 2026.
+\newblock arXiv:2601.08481.
+\newblock \href {https://doi.org/10.1109/TDSC.2026.3651404}
+  {\path{doi:10.1109/TDSC.2026.3651404}}.
 
 \bibitem{pattanaik2018robust}
 Anay Pattanaik, Zhenyi Tang, Shuijing Liu, Gautham Bommannan, and Girish
@@ -600,8 +627,11 @@ Farzaneh Tatari, Aquib Mustafa, Majid Mazouchi, Hamidreza Modares, Christos~G.
   Panayiotou, and Marios~M. Polycarpou.
 \newblock Performance analysis of event-triggered consensus control for
   multi-agent systems under cyber-physical attacks.
-\newblock arXiv preprint arXiv:2201.02997, 2022.
-\newblock URL: \url{https://arxiv.org/abs/2201.02997}.
+\newblock In {\em Proceedings of the 2022 American Control Conference (ACC)},
+  pages 310--315, 2022.
+\newblock arXiv:2201.02997.
+\newblock \href {https://doi.org/10.23919/acc53348.2022.9867757}
+  {\path{doi:10.23919/acc53348.2022.9867757}}.
 
 \bibitem{teixeira2012attack}
 Andr{\'e} Teixeira, Daniel P{\'e}rez, Henrik Sandberg, and Karl~Henrik
@@ -704,6 +734,14 @@ Xian Wu, Wenbo Guo, Hua Wei, and Xinyu Xing.
   1883--1900, 2021.
 \newblock URL:
   \url{https://www.usenix.org/conference/usenixsecurity21/presentation/wu-xian}.
+
+\bibitem{xu2024scheduler}
+Qiulin Xu and Junlin Xiong.
+\newblock Scheduler-pointed false data injection attack for event-based remote
+  state estimation.
+\newblock {\em Automatica}, 162:111523, 2024.
+\newblock arXiv:2110.07378.
+\newblock URL: \url{https://arxiv.org/abs/2110.07378}.
 
 \bibitem{zakamouline2006european}
 Valeri~I. Zakamouline.

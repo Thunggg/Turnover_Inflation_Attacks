@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Controllers billed per action change can be drained through fees while task reward remains intact.
-Smooth policies cannot halt high-frequency blow-up, band policies fail abruptly past $2\eps=w$, and operational heuristics either keep switching every step, break without an adversarial margin, or trigger denial-of-service halts.
-Certified dead zones---globally (\cdz{}) or via local interval bounds (\cdz{}-IBP)---bound switches independently of $\dt$ for all within-budget attacks.
-Across $41/41$ diffusion checks, a 5-seed RL benchmark, a Pareto sweep, and a market-making bot case study, \tia{}-PGD inflates turnover $4\times$--$28\times$ above uniform noise, \tia{}-Rand/\tia{}-PGD evade observation and reward monitors, \cdz{}-IBP incurs zero violations across $2.80\times10^6$ level switches and $1.49\times10^6$ impulse orders in $58$--$60\,\mu\mathrm{s}$/step CPU, and \cdz{} sustains $100\%$ uptime and $98.1\%$ of clean net PnL ($0.3174$).
+Controllers billed per action change can suffer fee drain while task reward stays intact.
+Smooth policies (including CAPS) cannot halt high-frequency blow-up, reset bands fail past $2\eps=w$, and operational heuristics either keep switching every step or trigger denial-of-service halts.
+Global \cdz{} certifies frequency-independent level switches, while \cdz{}-IBP runs in $58.4$--$59.5\,\mu\mathrm{s}$ median ($76.7$--$77.4\,\mu\mathrm{s}$ p95) CPU with a pathwise per-switch output guarantee (though its global-Lipschitz state-space count bound is vacuous at small $\mu_a/L$ and holding incurs clean-return costs on locomotion and impulse inventory).
+Across five active RL tasks, stealth-enforced \tia{} ($\le 1\%$ return drop) multiplies fees $34.9\times$ on Pendulum and $1.8\times$ on Hopper while validation-tuned \cdz{}-IBP strictly raises net return on quiet-when-clean Portfolio and Market Making, and on a real Binance 1-second \texttt{BTCUSDT} replay certified dead zones above $2L\eps$ eliminate $100\%$ session exhaustion.

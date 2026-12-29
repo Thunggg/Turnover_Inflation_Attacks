@@ -5,7 +5,7 @@
 The defender operates a trained policy $\pi$ in closed loop with a plant and is billed the switching cost~\eqref{eq:cost}.
 The defender monitors the \emph{task return}
 $G=\sum_{k\ge0}e^{-\beta k\dt}\,r(x_k,a_k)\,\dt$,
-which excludes $C_N$ (fees are typically settled and reported on a different time scale than reward, and in Section~\ref{sec:eval} we also report the fee-inclusive return).
+which excludes $C_N$ (in practice, exchange fee/rebate settlement and mechanical wear telemetry often lag real-time task tracking, while hard message-rate or spend caps halt execution and convert fee drain into denial-of-service, as we evaluate in Section~\ref{sec:eval}; we report both task return $G$ and fee-inclusive net return $G-C_N$).
 
 \paragraph{Adversary's capability.}
 The adversary sits on the observation channel (Figure~\ref{fig:overview}a), as in the state-adversarial model~\cite{zhang2020samdp} and sensor-integrity attacks on control systems~\cite{liu2009false,cardenas2011attacks,teixeira2015secure}.
@@ -34,7 +34,7 @@ The beneficiary may be a counterparty or venue that collects the fees, a competi
 \paragraph{Defender, generality, and practicality.}
 The defender knows an upper bound on $\eps$, cannot authenticate observations, and may retrain or wrap $\pi$.
 A successful defense keeps switches and turnover under attack bounded independently of $1/\dt$ at small clean-return loss.
-The threat model is general across any closed-loop controller billed per action change (trading, inventory, or cyber-physical actuation) and practical on both sides: black-box \tia{}-Alt/\tia{}-Rand require no policy gradients, while our \cdz{}-IBP wrapper deploys without retraining in $<60\,\mu\mathrm{s}$/step CPU.
+The threat model is general across any closed-loop controller billed per action change (trading, inventory, or cyber-physical actuation) and practical on both sides: black-box \tia{}-Alt/\tia{}-Rand require no policy gradients, while our \cdz{}-IBP wrapper deploys without retraining in $58.4$--$59.5\,\mu\mathrm{s}$ median ($76.7$--$77.4\,\mu\mathrm{s}$ p95) per step on CPU.
 
 \paragraph{Out of scope.}
 We do not consider training-time poisoning~\cite{behzadan2017vulnerability}, adversarial agents acting in the environment~\cite{gleave2020adversarial,wu2021adversarial}, action-space perturbations~\cite{tessler2019action} or attacks that change the plant dynamics~\cite{pinto2017rarl}.

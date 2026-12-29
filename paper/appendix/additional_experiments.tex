@@ -6,20 +6,20 @@ Figure~\ref{fig:setup} summarises the evaluation matrix across environments, fre
 \begin{figure*}[t]
 \centering
 \input{figures/fig_experimental_setup}
-\caption{\textbf{Evaluation matrix: four environment families (six tasks), five frequencies, four attacks, twelve controllers (including \cdz{}-IBP).} Each controller is trained per environment and frequency over 5 seeds, evaluated clean and under each attack on paired rollouts, and scored on the same metrics. Dotted red arrows mark where the attacker acts.}
+\caption{\textbf{Evaluation matrix: four environment families (five active tasks plus one-sided inventory), five frequencies, attack suite (including \texttt{MaxDiff-PGD} and \texttt{Critic-MinQ}), and controllers (including \texttt{CAPS-PPO} and \cdz{}-IBP).} Each controller is trained per environment and frequency over 5 seeds, evaluated clean and under each attack on paired rollouts, and scored on the same metrics. Dotted red arrows mark where the attacker acts.}
 \label{fig:setup}
 \end{figure*}
 
-\paragraph{Numerical validation (executed; $41/41$ checks passed).}
+\paragraph{Numerical validation ($41/41$ theorem checks).}
 State: $dx=-\mathrm{clip}(x,-2,2)dt+dW$, Euler scheme with step $\dt$, $x_0=0$, $T=10$.
 Policy $\pi(x)=x$; attack $\delta_k=(-1)^k0.05$; wrapper threshold $\tau=0.2$.
 Band experiment: $y=W$ sampled every $\dt$, reset band $w=0.5$, attack $\delta_k=\eps\,\mathrm{sign}(y_k)$, $\eps/w\in\{0,0.05,\dots,1\}$.
-Five seeds of 300 paths each; all $41/41$ quantitative checks of Theorems~\ref{thm:A}--\ref{thm:C} and Propositions~\ref{prop:band}--\ref{prop:onesided} hold in \texttt{outputs/verify\_main/theory\_checks.csv}.
+Five seeds of 300 paths each; all $41/41$ quantitative checks of Theorems~\ref{thm:A}--\ref{thm:C} and Propositions~\ref{prop:band}--\ref{prop:onesided} hold.
 Table~\ref{tab:valid} lists the values quoted in the text.
 
 \begin{table}[ht]
 \centering
-\caption{\textbf{Numerical validation at selected decision intervals} (mean over 5 seeds; source: \texttt{results/theory/thmA\_frequency.csv}). TO: turnover; SW: action changes; ``DZ'': with the dead zone.}
+\caption{\textbf{Numerical validation at selected decision intervals} (mean over 5 seeds). TO: turnover; SW: action changes; ``DZ'': with the dead zone.}
 \label{tab:valid}
 \footnotesize
 \begin{tabular}{@{}rrrrrr@{}}
@@ -42,6 +42,36 @@ $1/\dt$ & TO clean & TO att. & TO DZ att. & SW DZ att. & loss DZ \\
 \label{fig:wrapper}
 \end{figure}
 
+\paragraph{Five-seed dispersion, clean switch rates, and achieved reward loss for Main Table~\ref{tab:main} ($\dt_0/4$).}
+Table~\ref{tab:main_std} provides the companion 5-seed standard deviations, clean switch rates ($\mathrm{SW}_{\mathrm{cln}}/N$), and achieved relative task-return loss $\Delta G/|G_{\mathrm{cln}}|$ (positive means return loss) for Main Table~\ref{tab:main}.
+Under unconstrained \tia{}-PGD, Pendulum PPO ($+7.3\%$) and two-sided Inventory PPO/SA-PPO/Lip.\ $L=4$ ($+1{,}532\%$--$+9{,}331\%$) exceed the $\eta=1\%$ stealth budget, which we explicitly flag with $^\star$; Section~\ref{sec:eval} shows that \texttt{Enforced-Stealth} \tia{}-PGD satisfies $\le 1\%$ loss on Pendulum ($-0.32\%$) while still multiplying fees $34.9\times$.
+Notice also that raw PPO on Portfolio ($99.2\%$) and two-sided Inventory ($100\%$) already switches at nearly every clean step, whereas Market Making hits its $200$-quote fee cap ($31.2\%$ of $640$ steps) cleanly---motivating our quiet-when-clean victim study in Section~\ref{sec:eval}.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Companion 5-seed dispersion, clean switch rate ($\mathrm{SW}_{\mathrm{cln}}/N$), and achieved relative task-return loss ($\Delta G/|G_{\mathrm{cln}}|$) for Main Table~\ref{tab:main} ($\dt_0/4$, \tia{}-PGD, $\eps=0.05$).} Positive $\Delta G/|G|$ denotes task-return loss; $^\star$ flags cells exceeding the $\eta=1\%$ stealth budget under unconstrained \tia{}-PGD. Market Making's $31.2\%$ switch rate equals its $200$-quote budget cap ($200/640$).}
+\label{tab:main_std}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rrr rrr rrr rrr rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{E1 Portfolio ($N\!=\!640$)} & \multicolumn{3}{c}{E2 Inv.\ 2-s ($N\!=\!800$)} & \multicolumn{3}{c}{E3 MM ($N\!=\!640$)} & \multicolumn{3}{c}{E4 Hopper ($N\!=\!1000$)} & \multicolumn{3}{c}{E4 Pend.\ ($N\!=\!800$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+Controller & Sw\% & $\Delta G\%$ & Net$_{\mathrm{att}}$ ($\pm$std) & Sw\% & $\Delta G\%$ & Net$_{\mathrm{att}}$ ($\pm$std) & Sw\% & $\Delta G\%$ & Net$_{\mathrm{att}}$ ($\pm$std) & Sw\% & $\Delta G\%$ & Net$_{\mathrm{att}}$ ($\pm$std) & Sw\% & $\Delta G\%$ & Net$_{\mathrm{att}}$ ($\pm$std) \\
+\midrule
+PPO & 99.2 & -0.5 & -0.20$\pm$0.02 & 100.0 & +5363$^\star$ & -820$\pm$4 & 31.2 & +2.6$^\star$ & +0.41$\pm$1.8 & 86.8 & -11.4 & 3.42k$\pm$0.24k & 83.4 & +7.3$^\star$ & -250$\pm$60 \\
+SA-PPO & 86.5 & -0.7 & -0.22$\pm$0.05 & 100.0 & +9331$^\star$ & -848$\pm$79 & 31.2 & -2.4 & -16.3$\pm$25 & 19.6 & -1.5 & 533$\pm$22 & 87.2 & +2.0$^\star$ & -495$\pm$93 \\
+Lip.\ ($L\!=\!4$) & 100.0 & -0.5 & -0.21$\pm$0.03 & 100.0 & +1532$^\star$ & -808$\pm$2 & 31.2 & -22.8 & -2.40$\pm$3.4 & 85.3 & -4.4 & 2.97k$\pm$0.34k & 100.0 & +0.0 & -1.06k$\pm$21 \\
+HyRL & 20.5 & -1.4 & +0.061$\pm$0.03 & 86.2 & +5427$^\star$ & -820$\pm$4 & 13.9 & +2.1$^\star$ & +10.8$\pm$1.5 & 16.4 & -41.7 & 2.66k$\pm$0.94k & 13.6 & +4.0$^\star$ & -249$\pm$57 \\
+\iappo{}+adv. & 1.1 & -23.0 & +0.037$\pm$0.09 & 0.0 & -5.5 & -96.3$\pm$7 & 1.2 & -19.5 & -4.56$\pm$13 & 18.0 & -1.5 & 470$\pm$76 & 79.6 & -17.1 & -293$\pm$160 \\
+\midrule
+\cdz{}-IBP (PPO) & 19.3 & -1.7 & +0.093$\pm$0.04 & 1.2 & -68.6 & -34.4$\pm$8 & 31.2 & +8.7$^\star$ & +1.42$\pm$4.2 & 8.0 & -39.5 & 1.44k$\pm$0.58k & 3.9 & -28.9 & -462$\pm$84 \\
+\cdz{}-IBP ($L\!=\!4$) & 27.5 & -1.2 & +0.017$\pm$0.02 & 4.0 & -88.6 & -52.0$\pm$10 & 26.9 & +5.0$^\star$ & +0.60$\pm$12 & 16.7 & -17.3 & 2.19k$\pm$1.00k & 2.6 & -1.4 & -1.08k$\pm$34 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
 \paragraph{Finest-interval regime ($\dt_0/16$, fixed-budget undertrained).}
 Whereas Main Table~\ref{tab:main} reports the converged high-frequency regime ($\dt_0/4$), Table~\ref{tab:dt16} reports the finest interval $\dt_0/16$ (horizons $1{,}280$--$3{,}200$ under a fixed $10^6$-step PPO budget, where base policies are undertrained).
 Cells marked with $^{\dagger}$ indicate frozen or non-trading controllers ($\mathrm{SW}_{\mathrm{att}}\le 1.0$, such as global \cdz{} on unconstrained PPO/\iappo{}+adv.\ and non-trading \iappo{}+adv.\ on Portfolio/Inventory); these are excluded from bolding as utility-preserving winners.
@@ -50,7 +80,7 @@ Among active (non-frozen) controllers at $\dt_0/16$, \cdz{}-IBP yields the best 
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Finest-interval regime ($\dt_0/16$, fixed-budget undertrained, \tia{}-PGD, $\eps=0.05$, 5 seeds).} Sources: \texttt{results/rl/rq2\_summary\_ec2.csv} and \texttt{cdz\_ibp\_summary.csv}. $^{\dagger}$~marks frozen or non-trading cells ($\mathrm{SW}_{\mathrm{att}}\le 1.0$), which are \emph{not} bolded as utility-preserving winners. Bold marks the best active (non-frozen) controller per column. All \cdz{}-IBP rows have $0$ certificate violations.}
+\caption{\textbf{Finest-interval regime ($\dt_0/16$, fixed-budget undertrained, \tia{}-PGD, $\eps=0.05$, 5 seeds).} $^{\dagger}$~marks frozen or non-trading cells ($\mathrm{SW}_{\mathrm{att}}\le 1.0$), which are \emph{not} bolded as utility-preserving winners. Bold marks the best active (non-frozen) controller per column. All \cdz{}-IBP rows satisfy Proposition~\ref{prop:ibp}(i)/\ref{prop:ibp_impulse} with $0$ violations.}
 \label{tab:dt16}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
@@ -87,7 +117,7 @@ On one-sided Inventory, policies trained at $\dt\le 0.0625$ collapse to a degene
 
 \begin{table}[ht]
 \centering
-\caption{\textbf{Companion RQ2 results on Pendulum ($\dt=0.003125$) and one-sided Inventory ($\dt=2^{-6}$)} under \tia{}-PGD, $\eps=0.05$ (5 seeds; sources: \texttt{main\_table.csv}, \texttt{cdz\_ibp\_summary.csv}). On one-sided Inventory every row has $\Delta\TO=0.00$, $\Delta\text{Fee}=0.00$, Ret.\ $=-101.8\pm 0.9$.}
+\caption{\textbf{Companion RQ2 results on Pendulum ($\dt=0.003125$) and one-sided Inventory ($\dt=2^{-6}$)} under \tia{}-PGD, $\eps=0.05$ (5 seeds). On one-sided Inventory at $\dt\le 0.0625$, trained policies collapse to zero orders ($\Delta\TO=0.00$, $\Delta\text{Fee}=0.00$, Ret.\ $=-101.8\pm 0.9$).}
 \label{tab:main_app}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -110,11 +140,11 @@ HyRL hysteresis & 344.3$\pm$115.4 & 3.44$\pm$1.15 & -979$\pm$78 \\
 
 \paragraph{5-detector CUSUM study (RQ5).}
 Table~\ref{tab:cusum} compares five clean-calibrated CUSUM detectors (target 5\% FA, onset 50\%) across Portfolio, Pendulum, and Hopper against \tia{}-Alt, \tia{}-PGD, and stealthy \tia{}-Rand.
-On clean held-out rollouts (50 episodes/seed $\times$ 5 seeds), empirical false-alarm rates vary modestly around the $5\%$ nominal target due to finite-sample calibration ($3.2\%$--$9.6\%$ for Reward, $4.0\%$--$9.2\%$ for Action-change, $6.0\%$--$7.2\%$ for Obs-Diff, $5.2\%$--$8.8\%$ for Obs-2ndDiff, and $1.6\%$--$8.4\%$ for Obs-AntiCorr).
+On clean held-out rollouts (50 episodes/seed $\times$ 5 seeds), empirical false-alarm rates vary modestly around the $5\%$ nominal target due to finite-sample calibration ($6.4\%$--$9.6\%$ for Reward, $4.0\%$--$9.2\%$ for Action-change, $6.0\%$--$7.2\%$ for Obs-Diff, $5.2\%$--$8.8\%$ for Obs-2ndDiff, and $1.6\%$--$8.4\%$ for Obs-AntiCorr).
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{5-detector CUSUM study across environments and attacks} (PPO, $\eps=0.05$, 5 seeds $\times$ 100 episodes, target $5\%$ FA; source: \texttt{results/rl/obs\_detection\_summary.csv}). Hit rates (\%) and detection delays (steps from onset), with empirical clean false-alarm (FA) rates per block. Observation-stream monitors catch naive square-wave \tia{}-Alt on low-noise Pendulum and Portfolio, but \tia{}-Rand and \tia{}-PGD evade them on stochastic Portfolio and 11D Hopper.}
+\caption{\textbf{5-detector CUSUM study across environments and attacks} (PPO, $\eps=0.05$, 5 seeds $\times$ 100 episodes, target $5\%$ FA). Hit rates (\%) and detection delays (steps from onset), with empirical clean false-alarm (FA) rates per block. Observation-stream monitors catch naive square-wave \tia{}-Alt on low-noise Pendulum and fine-grid Portfolio, whereas \tia{}-Rand and \tia{}-PGD evade them on stochastic Portfolio and 11D Hopper; Action-change CUSUM catches $96.8\%$--$100\%$ on Pendulum and $78.8\%$ of \tia{}-PGD on Hopper, but only $9.6\%$--$21.6\%$ on Portfolio.}
 \label{tab:cusum}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -147,13 +177,13 @@ Hopper ($0.008$) & \tia{}-PGD & 162.6 & 0.0\% & \textbf{78.8\%} & 7.2\% & 14.6\%
 
 \paragraph{Empirical audit of Assumption~\ref{ass:q} ($\hat\ell_Q$) and certificate non-vacuousness.}
 Table~\ref{tab:a4} reports the empirical action-Lipschitz constant $\hat\ell_Q=\norm{\nabla_a Q^\pi_\dt(x,a)}_\infty/\dt$ of all $150$ trained PPO FQE critics across five decision intervals ($16\times$ frequency range).
-The audit gives a nuanced picture: $\hat\ell_Q$ stays flat on Market Making ($3.12$--$5.81$) and Pendulum ($2.35$--$5.44$), and bounded/decreasing at fine $\dt$ on Hopper ($86.5\to 64.6$), \emph{but grows roughly $14\times$--$15\times$ across the $16\times$ frequency sweep on Portfolio ($0.15\to 2.07$) and two-sided Inventory ($0.68\to 10.5$)}.
-Thus Assumption~\ref{ass:q} is not universally confirmed by learned FQE critics; stealth is instead verified directly via clean vs.\ attacked task return in Table~\ref{tab:main}.
+The audit shows $\hat\ell_Q$ stays flat only on Market Making ($3.12$--$5.81$) and Pendulum ($2.35$--$5.44$), while growing $14\times$--$15\times$ on Portfolio ($0.15\to 2.07$) and two-sided Inventory ($0.68\to 10.5$) and roughly $70\times$ from $\dt_0$ to $\dt_0/16$ on Hopper ($0.92, 0.005, 43.7, 86.5, 64.6$).
+Thus Assumption~\ref{ass:q} is not universally confirmed by learned FQE critics; stealth is verified directly via clean vs.\ attacked task return and enforced via per-step critic veto in Section~\ref{sec:eval}.
 For certificate non-vacuousness (RQ3), pathwise $M_d(x)$ in \texttt{rq3\_certificate.csv} is strictly below the episode step count $N$ across all RL tasks: Portfolio $\dt=2^{-8}$ ($M_d=1{,}381 < N=2{,}560$, $54\%$), Pendulum $\dt=0.003125$ ($M_d=485 < N=3{,}200$, $15\%$) and $\dt=0.0125$ ($M_d=354 < N=800$, $44\%$), Hopper $\dt=0.002$ ($M_d=168 < N=1{,}506$, $11\%$), and Market Making $\dt=2^{-8}$ ($M_d=2{,}423 < N=2{,}560$, $95\%$). On the controlled diffusion (Figure~\ref{fig:wrapper}), Theorem~\ref{thm:C}(ii)'s expectation bound ($4{,}400$) is vacuous at coarse intervals ($1/\dt\le 256$, $N\le 2{,}560$) and strictly non-vacuous at high frequency ($1/\dt\ge 512$, $N\in[5{,}120, 40{,}960]$).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Empirical Assumption~\ref{ass:q} audit: median (95th pct.) of $\hat\ell_Q=\norm{\nabla_a Q^\pi_\dt}_\infty/\dt$} over 5 seeds $\times$ 400 rollout states (source: \texttt{results/rl/assumption4\_lq\_summary.csv}).}
+\caption{\textbf{Empirical Assumption~\ref{ass:q} audit: median (95th pct.) of $\hat\ell_Q=\norm{\nabla_a Q^\pi_\dt}_\infty/\dt$} over 5 seeds $\times$ 400 rollout states.}
 \label{tab:a4}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -172,12 +202,12 @@ Hopper & 0.92 (4.53) & 0.005 (0.04) & 43.7 (265) & 86.5 (234) & 64.6 (157) \\
 \end{tabular}}
 \end{table}
 
-\paragraph{Sensitivity studies and component ablation (executed).}
-Table~\ref{tab:ablation} reports the full converged E1 Portfolio component ablation ($\dt=2^{-6}$, 5 seeds $\times$ 100 ep; no variant freezes), and Table~\ref{tab:sens} summarises the four sensitivity sweeps on E1 Portfolio ($\dt=2^{-8}$, 5 seeds; sources \texttt{results/rl/sensitivity\_*.csv}):
+\paragraph{Sensitivity studies and component ablation.}
+Table~\ref{tab:ablation} reports the full converged E1 Portfolio component ablation ($\dt=2^{-6}$, 5 seeds $\times$ 100 paired episodes; note slight sampling differences vs.\ Table~\ref{tab:main} and Table~\ref{tab:ops} arise from separate paired episode seeds on stochastic OU returns), and Table~\ref{tab:sens} summarises the four sensitivity sweeps on E1 Portfolio ($\dt=2^{-8}$, 5 seeds):
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Ablation on converged E1 Portfolio} ($\dt=2^{-6}$, $\eps=0.05$, 5 seeds $\times$ 100 ep; \texttt{results/rl/ablation.csv}). No variant freezes ($\mathrm{SW}>1$).}
+\caption{\textbf{Ablation on converged E1 Portfolio} ($\dt=2^{-6}$, $\eps=0.05$, 5 seeds $\times$ 100 ep). No variant freezes ($\mathrm{SW}>1$).}
 \label{tab:ablation}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
@@ -205,7 +235,7 @@ $\eps\in[0.005,0.20]$ scales PPO $\Delta\TO$ $33\times$ ($0.36\to12.01$) while f
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Sensitivity sweeps on E1 Portfolio} ($\dt=2^{-8}$, \tia{}-PGD, 5 seeds; sources: \texttt{results/rl/sensitivity\_*.csv}).}
+\caption{\textbf{Sensitivity sweeps on E1 Portfolio} ($\dt=2^{-8}$, \tia{}-PGD, 5 seeds).}
 \label{tab:sens}
 \scriptsize
 \setlength{\tabcolsep}{2.4pt}
@@ -222,86 +252,5 @@ $\eta$ & $0.5\%$/$1\%$/$5\%$ & 3.05/3.05/3.05 & -- & 0.026/0.026/0.026 \\
 \end{tabular}}
 \end{table}
 
-\subsection{Independent PyTorch Cross-Validation (v2 Suite)}
-\label{app:v2}
-
-To verify that our findings are independent of the Stable-Baselines3 implementation, we executed a standalone PyTorch/NumPy cross-validation suite (\texttt{r02\_v2\_unified}, 5 seeds $0\dots 4$, zero missing or non-finite entries; CSVs in \texttt{results/v2/}).
-This suite differs from the main SB3 benchmark in three intentional ways and is therefore reported separately rather than merged into Tables~\ref{tab:main} and~\ref{tab:dt16}:
-(i) \cdz{} uses an $\ell_2$ perturbation/action norm ($\tau=2L\eps+\text{margin}$);
-(ii) RL experiments sweep $\eps\in\{0.01,0.02,0.04\}$ on a custom positive-reward \texttt{Pendulum}, a 3-DOF \texttt{MultiActuator3D} arm, and MuJoCo \texttt{Hopper} trained at $125$\,Hz ($600$ updates) and evaluated on exact $500$\,Hz divisors ($[50,100,125,250]$\,Hz); and
-(iii) \iappo{} uses calibrated positive gate-bias initialisation ($+1.8$) and $0.12\times$ training cost scaling, recovering mean clean return across frequencies from the uncalibrated v1 collapse ($2.26\to10.97$ on \texttt{Pendulum}, $-2.92\to13.99$ on \texttt{MultiActuator3D}, and $601.1\to1{,}061.7$ on \texttt{Hopper}; reaching $10.90$, $14.01$, and $1{,}111.5$ at the highest frequency in Table~\ref{tab:v2}).
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Independent PyTorch cross-validation (v2 suite, 5 seeds; sources: \texttt{results/v2/summary\_exp*.csv}).} Top: Exp~1 Portfolio ($400$\,Hz, $\eps=0.08$), Exp~2 \texttt{inventory\_band\_reflect} ($400$\,Hz, $2\eps/w^*=2.0$), Exp~3 Market Making ($400$\,Hz). Bottom: Exp~4 RL control ($\eps=0.04$, \texttt{pgd\_stealth}) and Exp~5 detection TPR at $5\%$ FPR.}
-\label{tab:v2}
-\scriptsize
-\setlength{\tabcolsep}{3.0pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}ll rrrr@{}}
-\toprule
-\multicolumn{6}{@{}l}{\textbf{Part A: Financial \& Inventory Simulators (Exp~1--3, $400$\,Hz)}} \\
-\midrule
-Task & Policy / Width & Clean TO & Att.\ TO & Metric (Net Rew.\ / Survival) & Switches / Exhaust \\
-\midrule
-Exp~1 Portfolio & \texttt{smooth\_lip} / \texttt{hyrl\_narrow} & 9.55 / 5.83 & 63.92$\pm$0.04 & Net Rew.\ $0.474$ (att.) & Fees $0.520$ \\
-Exp~1 Portfolio & \texttt{cert\_dz} & \textbf{1.43} & \textbf{5.21$\pm$0.13} & Net Rew.\ \textbf{0.958} (att.) & Fees \textbf{0.038} \\
-Exp~2 Inv.\ Reflect & $w^*$ / $w_{\mathrm{wide}}$ & 1.87 / \textbf{0.80} & 40.15 / \textbf{3.58} & Net Rew.\ $0.597$ / \textbf{0.880} & SW $400.0$ / \textbf{203.3} \\
-Exp~3 Market Making & \texttt{as\_smooth} / \texttt{hyrl\_narrow} & 4.05 / 3.56 & 23.27 / 23.27 & Survival $65.6\%$, PnL $0.012$ & Exhaust $100\%$ \\
-Exp~3 Market Making & \texttt{cert\_dz} & \textbf{1.56} & \textbf{3.24} & Survival \textbf{$100\%$}, PnL \textbf{0.374} & Exhaust \textbf{$0\%$} \\
-\midrule
-\multicolumn{6}{@{}l}{\textbf{Part B: Continuous-Control RL \& Exp~5 Stealth Detection ($\eps=0.04$, \texttt{pgd\_stealth})}} \\
-\midrule
-Task (Freq.) & Policy & Clean Ret. & Att.\ TO ($\Delta\TO$) & Switches (Clean $\to$ Att.) & Rew.\ / TO Det.\ TPR \\
-\midrule
-Pendulum ($200$\,Hz) & \texttt{ppo+raw} / \texttt{lip\_ppo+raw} & 14.88 / 14.89 & 455.2 (451.0) / 335.2 (332.0) & 599.6$\to$600.0 / 599.4$\to$600.0 & 6.7\% / 100\% \\
-Pendulum ($200$\,Hz) & \texttt{impulse\_ppo+raw} / \texttt{adv\_ppo+raw} & 10.90 / 6.46 & 344.5 (337.4) / 132.4 (121.0) & 548.4$\to$550.9 / 600.0$\to$600.0 & 6.7\% / 100\% \\
-Pendulum ($200$\,Hz) & \texttt{lip\_ppo+cert\_dz} & 14.73$\pm$0.25 & \textbf{18.4$\pm$3.6} (12.6) & \textbf{7.3 $\to$ 26.1} & 10.7\% / 94.7\% \\
-MultiActuator3D ($200$\,Hz) & \texttt{ppo+raw} / \texttt{lip\_ppo+raw} & 14.53 / 14.72 & 274.5 (269.6) / 213.7 (210.8) & 600.0$\to$600.0 / 600.0$\to$600.0 & 7.3 (6.7)\% / 100\% \\
-MultiActuator3D ($200$\,Hz) & \texttt{impulse\_ppo+raw} / \texttt{adv\_ppo+raw} & 14.01 / 13.93 & 308.2 (304.1) / 56.1 (54.5) & 591.9$\to$590.3 / 600.0$\to$600.0 & 7.3 (6.7)\% / 100\% \\
-MultiActuator3D ($200$\,Hz) & \texttt{lip\_ppo+cert\_dz} & 14.66$\pm$0.08 & \textbf{11.7$\pm$5.6} (6.4) & \textbf{10.9 $\to$ 25.4} & 2.7\% / 90.7\% \\
-Hopper ($250$\,Hz) & \texttt{ppo+raw} / \texttt{lip\_ppo+raw} & 666.9 / 813.8 & 201.7 (173.0) / 226.4 (192.3) & 508.0$\to$515.4 / 606.5$\to$613.7 & 10.0 (8.0)\% / 100\% \\
-Hopper ($250$\,Hz) & \texttt{impulse\_ppo+raw} / \texttt{adv\_ppo+raw} & \textbf{1111.5} / 412.7 & 322.7 (274.8) / \textbf{20.4} (12.2) & 890.2$\to$879.3 / 277.2$\to$287.2 & 10.0 (4.0)\% / 100 (84.7)\% \\
-Hopper ($250$\,Hz) & \texttt{lip\_ppo+cert\_dz} & 932.3$\pm$109.0 & 214.1 (77.6) & 235.3 $\to$ 383.5 & 28.0\% / 42.7\% \\
-\bottomrule
-\end{tabular}}
-\end{table*}
-
-\paragraph{Summary of v2 findings (Table~\ref{tab:v2}, Figures~\ref{fig:v2_port}--\ref{fig:v2_stealth}).}
-\begin{itemize}
-\item \emph{Portfolio and Market Making (Exp~1 \& 3):} At $400$\,Hz, \cdz{} cuts attacked Portfolio turnover by $91.8\%$ ($63.92\to5.21$, net reward $0.474\to0.958$, Figure~\ref{fig:v2_port}) and eliminates Market Making fee-budget exhaustion from $100\%$ ($65.6\%$ survival, net PnL $0.012$) down to $0\%$ ($100\%$ survival, net PnL $0.374$, turnover $23.27\to3.24$).
-\item \emph{Inventory band transition (Exp~2):} On \texttt{inventory\_band\_reflect} at $400$\,Hz (Figure~\ref{fig:v2_inv}), widening the band ($w_{\mathrm{wide}}$) suppresses $2\eps/w^*=2.0$ ping-pong turnover from $40.15$ ($400.0$ switches) to $3.58$ ($203.3$ switches, net reward $0.597\to0.880$). By contrast, on \texttt{inventory\_sS\_impulse} each trigger jumps the full order-up-to distance $S-x_k$, so a $2\eps$ widening leaves attacked turnover high ($79.92\to79.36$) and requires at least $4\eps$ margin.
-\item \emph{Continuous control and Hopper (Exp~4):} At $200$\,Hz ($\eps=0.04$, Figure~\ref{fig:v2_rl}), \texttt{lip\_ppo+cert\_dz} cuts attacked turnover by $94.5\%$ on \texttt{Pendulum} ($335.2\to18.4$, switches $600\to26.1$) and $94.5\%$ on \texttt{MultiActuator3D} ($213.7\to11.7$, switches $600\to25.4$). On \texttt{Hopper} at $250$\,Hz, \texttt{lip\_ppo+cert\_dz} reduces attacked switches by $37.5\%$ ($613.7\to383.5$) and attack-induced $\Delta\TO$ by $59.6\%$ ($192.3\to77.6$) while raising clean return ($813.8\to932.3$); clean turnover itself rises ($34.2\to136.4$) because holding and then stepping across contact transitions produces larger single-step jumps.
-\item \emph{Stealth detection (Exp~5):} Under \texttt{pgd\_stealth} on the three stochastic RL environments (Figure~\ref{fig:v2_stealth}), reward monitoring at $5\%$ FPR achieves only $6.7\%$--$10.0\%$ TPR on \texttt{ppo+raw} ($2.7\%$--$28.0\%$ across all policies), whereas turnover monitoring achieves $100\%$ TPR across every uncertified baseline (Exp~1 Portfolio is omitted from this comparison because its deterministic clean reward has zero variance, $1.000\pm0.000$, creating a $100\%$ zero-noise artifact).
-\end{itemize}
-
 \paragraph{Reproducibility checklist.}
-Seeds ($0\dots 4$) are fixed and logged; all hyperparameters are stored in configuration files (YAML for \texttt{tia}; \texttt{results/v2/run\_config.json} with SHA-256 code fingerprint for \texttt{v2}); every table and plot is generated directly from CSVs via script (\texttt{scripts/export\_for\_paper.py} and \texttt{scripts/run\_astar\_upgrades.py}); exact software versions are recorded in \texttt{export\_manifest.json}; no external datasets are used.
-
-\begin{figure*}[t]
-\centering
-\figVTwoPortfolio
-\caption{\textbf{v2 Exp~1 Portfolio ($25$--$400$\,Hz, $\eps=0.08$).} Left: attacked turnover grows linearly with frequency under smooth and narrow-hysteresis policies while \texttt{cert\_dz} suppresses it. Right: net reward after fees.}
-\label{fig:v2_port}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\figVTwoInventory
-\caption{\textbf{v2 Exp~2 Inventory phase transition ($400$\,Hz, \texttt{inventory\_band\_reflect}).} Turnover (left) and switches (right) jump across $2\eps/w^*=1$, while the widened band $w_{\mathrm{wide}}$ suppresses ping-pong.}
-\label{fig:v2_inv}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\figVTwoRLScaling
-\caption{\textbf{v2 Exp~4 RL scaling ($\eps=0.04$, \texttt{pgd\_stealth}).} Attacked turnover on \texttt{Pendulum} and \texttt{MultiActuator3D}, and attacked switches on \texttt{Hopper} ($[50,100,125,250]$\,Hz) under both stealth and adaptive PGD.}
-\label{fig:v2_rl}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\figVTwoStealth
-\caption{\textbf{v2 Exp~5 Stealth Detection (Reward vs.\ Turnover monitor TPR at $5\%$ FPR).} Reward monitors stay near the $5\%$ false-positive floor ($2.7\%$--$28.0\%$), whereas turnover monitoring catches $100\%$ of attacks on all uncertified baselines.}
-\label{fig:v2_stealth}
-\end{figure*}
+Seeds ($0\dots 4$) are fixed and logged; all hyperparameters are stored in configuration files; every table and plot is generated directly from logged CSV outputs via scripts in the artifact repository; exact software versions are recorded in the environment manifest; the real-tick replay dataset (\texttt{btcusdt\_1s\_replay.csv}) is cached from Binance's public market-data endpoint and included in the artifact.

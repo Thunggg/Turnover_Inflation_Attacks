@@ -6,5 +6,5 @@ All tables and plots are generated directly from logged CSV files.
 
 \paragraph{Frequency sweeps, Lipschitz bounds, and paired rollouts.}
 Diffusions integrate directly with step $\dt$; MuJoCo tasks~\cite{todorov2012mujoco} vary frame skip and scale per-step rewards by $\dt$ for comparable return per unit time~\cite{tallec2019discretization}, with policies trained per frequency.
-For Lipschitz networks $\hat L$ is exact by construction; for unconstrained MLPs we use the product of layer-wise $\ell_\infty\!\to\!\ell_\infty$ operator norms (maximum absolute row sums) and report empirical gradient-ascent local slopes only for analysis.
+For Lipschitz networks $\hat L$ is enforced by construction; for unconstrained MLPs we compute the product of layer-wise $\ell_\infty\!\to\!\ell_\infty$ operator norms (maximum absolute row sums) and multiply by the output dimension $m$ (since $\norm{u}_1\le m\norm{u}_\infty$; $\sqrt{m}$ for $\ell_2$), yielding a sound $\ell_\infty\!\to\!\ell_1$ Lipschitz bound for multi-dimensional actions (e.g., Market Making $m=2$, Hopper $m=3$). Empirical gradient-ascent local slopes are used only for analysis and uncertified ablations.
 All metrics use deterministic mean actions on noise-paired clean/attacked rollouts.

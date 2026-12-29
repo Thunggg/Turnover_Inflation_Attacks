@@ -41,7 +41,7 @@ CFP cấm thu hẹp khoảng trắng hoặc đổi định dạng mặc định.
 - [x] [CFP] Trang đầu không có tên tác giả, đơn vị
 - [x] [CFP] Nội dung không làm lộ danh tính
 - [ ] [CFP] Trích dẫn bài cũ của mình ở ngôi thứ ba
-- [ ] [CFP] Link artifact và trang đích không lộ danh tính, không theo dõi người truy cập
+- [x] [CFP] Link artifact và trang đích không lộ danh tính, không theo dõi người truy cập
 - [ ] [CFP] Repo không lộ username, tên tổ chức, lịch sử commit
 - [x] [Mẹo] Bỏ Acknowledgments, mã grant
 - [x] [Mẹo] Kiểm tra metadata PDF, đường dẫn và logo trong hình, ảnh chụp màn hình
@@ -55,7 +55,7 @@ CFP cấm thu hẹp khoảng trắng hoặc đổi định dạng mặc định.
 
 ## 6. Artifact
 
-- [ ] [CFP] Dùng link ẩn danh, điền vào ô riêng trên HotCRP (nên ghi cả trong Open Science)
+- [x] [CFP] Dùng link ẩn danh, điền vào ô riêng trên HotCRP (nên ghi cả trong Open Science)
 - [ ] [CFP] Nếu dùng [anonymous.4open.science](https://anonymous.4open.science), nhập conference ID `SEC27`
 - [ ] [CFP] Link còn truy cập được đến hạn shepherd approval (18/05/2027)
 - [ ] [CFP] Không cập nhật artifact sau 29/01/2027
